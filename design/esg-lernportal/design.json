@@ -1,0 +1,27 @@
+{
+  "title": "LinguaCode · ESG-Lernportal",
+  "brief": "Öffentlicher Übungskatalog mit Schulbranding und sichtbarer Fachnavigation.",
+  "artboards": [
+    {
+      "file": "01-fachkompass.html",
+      "title": "Fachkompass",
+      "tradeoff": "Das Fach steht zuerst. Ideal für Unterrichtsaufträge; Lernziele erscheinen erst in der Karte.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-lernmagazin.html",
+      "title": "Lernmagazin",
+      "tradeoff": "Eine Übung steht im Rampenlicht; andere Angebote brauchen mehr Platz weiter unten.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-schnellzugriff.html",
+      "title": "Schnellzugriff",
+      "tradeoff": "Eine kompakte Liste spart Wege für wiederkehrende Nutzer; weniger Raum für Beschreibungen.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
