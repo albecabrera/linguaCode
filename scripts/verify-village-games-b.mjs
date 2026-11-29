@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { missions } from '../pages/weihnachtskalender/episodes/games-b.mjs';
+assert.deepEqual(missions.map(({ id }) => id), ['005', '006', '007', '008']);
+assert.deepEqual(missions.map(({ title }) => title), ['Das Weihnachtsmusikquiz', 'Verrückte Wintertiere', 'Gehirnjogging', 'Der Geschenkefänger']);
+class Node {
+  constructor(tag = 'div') { this.tagName = tag.toUpperCase(); this.children = []; this.listeners = {}; this.dataset = {}; this.className = ''; this.textContent = ''; this.disabled = false; this.value = ''; this.style = {}; this.classList = { add: (...n) => { this.className += ` ${n.join(' ')}`; }, remove: (...n) => { this.className = this.className.split(' ').filter((x) => !n.includes(x)).join(' '); } }; }
+  append(...nodes) { this.children.push(...nodes.filter(Boolean)); return this; } replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); } removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] ?? []).filter((x) => x !== fn); }
+  dispatch(type, detail = {}) { for (const fn of [...(this.listeners[type] ?? [])]) fn({ currentTarget: this, target: this, ...detail, preventDefault() {} }); }
+  setAttribute(name, value) { this[name] = String(value); if (name.startsWith('data-')) this.dataset[name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(value); }
+  walk() { return this.children.flatMap((x) => [x, ...(x.walk?.() ?? [])]); }
+  querySelectorAll(selector) { return this.walk().filter((n) => selector === 'button' ? n.tagName === 'BUTTON' : selector === 'canvas' ? n.tagName === 'CANVAS' : selector.startsWith('[data-') ? n.dataset[selector.slice(6, -1).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] !== undefined : false); }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+}
+class FakeAudio { static instances = []; constructor() { this.currentTime = 0; this.destination = {}; this.oscillators = []; this.closed = false; FakeAudio.instances.push(this); } createGain() { return {gain: {value: 0}, connect() {}}; } createOscillator() { const o = {frequency: {value: 0}, connect() {}, start: () => {}, stop: () => {}}; this.oscillators.push(o); return o; } close() { this.closed = true; } }
+const doc = {createElement: (tag) => new Node(tag)}; const old = {document: globalThis.document, AudioContext: globalThis.AudioContext, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame}; const frames = []; globalThis.document = doc; globalThis.AudioContext = FakeAudio; globalThis.requestAnimationFrame = (fn) => { frames.push(fn); return fn; }; globalThis.cancelAnimationFrame = () => {};
+try {
+  const render = (id, settings = {}) => { const root = new Node('main'); const completed = []; const context = {episodeId: id, progress: {completed: [], clues: []}, settings, complete: (...args) => completed.push(args), sound() {}}; const cleanup = missions.find((m) => m.id === id).render(root, context); return {root, completed, cleanup}; };
+  let game = render('005', {audioEnabled: true, volume: .4}); assert.equal(game.root.querySelectorAll('[data-melody]').length, 5); game.root.querySelectorAll('[data-melody]').find((item) => item.dataset.melody === '0').dispatch('click'); assert.ok(FakeAudio.instances.at(-1).oscillators.length >= 6); game.cleanup(); assert.equal(FakeAudio.instances.at(-1).closed, true);
+  const audioCount = FakeAudio.instances.length; game = render('005', {audioEnabled: false}); game.root.querySelectorAll('[data-melody]').find((item) => item.dataset.melody === '1').dispatch('click'); assert.equal(FakeAudio.instances.length, audioCount); game.cleanup();
+  game = render('006', {reducedMotion: true}); game.root.querySelectorAll('[data-animal]').find((item) => item.dataset.animal === 'eisfuchs').dispatch('click'); assert.deepEqual(game.completed[0].slice(0, 2), ['stern-006', {animal: 'eisfuchs'}]); game.cleanup();
+  game = render('007', {reducedMotion: true}); for (let i = 0; i < 5; i += 1) game.root.querySelectorAll('[data-riddle]').find((item) => item.dataset.riddle === `${i}-richtig`).dispatch('click'); assert.equal(game.completed[0][0], 'stern-007'); game.cleanup();
+  game = render('008', {untimed: true, reducedMotion: true}); const field = game.root.querySelector('[data-catcher-field]'); const basket = game.root.querySelector('[data-basket]'); game.root.querySelector('[data-start]').dispatch('click'); field.dispatch('pointerdown', {clientX: 10}); field.dispatch('pointermove', {clientX: 90}); field.dispatch('pointerup', {clientX: 90}); assert.notEqual(basket.dataset.x, '50'); for (let i = 0; i < 30; i += 1) frames.splice(0).at(-1)?.(i * 1000); assert.equal(game.completed.length, 0); game.cleanup();
+  game = render('008', {}); game.root.querySelector('[data-start]').dispatch('click'); frames.splice(0).at(-1)?.(1000); assert.match(game.root.walk().map((node) => node.textContent).join(' '), /60 Sekunden|Punkte/); assert.equal(game.completed.length, 0); game.cleanup();
+} finally { globalThis.document = old.document; globalThis.AudioContext = old.AudioContext; globalThis.requestAnimationFrame = old.raf; globalThis.cancelAnimationFrame = old.caf; }
+console.log('village games B checks passed');

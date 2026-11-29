@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+const root = new URL('../pages/weihnachtskalender/', import.meta.url);
+const html = await readFile(new URL('index.html', root), 'utf8');
+const village = await readFile(new URL('village.mjs', root), 'utf8');
+const css = await readFile(new URL('village.css', root), 'utf8');
+
+assert.match(html, /<script type="module" src="\.\/village-app\.mjs"><\/script>/);
+assert.doesNotMatch(html, /<script type="module" src="\.\/app\.mjs"><\/script>/);
+for (const hook of ['data-episode-modal','data-episode-title','data-episode-content','data-close-episode','data-restart','data-help','data-status','data-progress','data-date','data-teacher-panel','data-logo','data-snow','data-motion','data-music','data-effects','data-volume','data-fullscreen','data-sim-date','data-untimed','data-no-intro','data-reset-all']) assert.match(html, new RegExp(hook));
+for (const sheet of ['village.css','episodes/games-a.css','episodes/games-b.css','episodes/games-c.css','episodes/games-d.css']) assert.match(html, new RegExp(`href="\\.\\/${sheet.replaceAll('/', '\\/')}"`));
+assert.match(html, /id="village-map"/);
+assert.match(html, /assets\/village\/landscape\.svg/);
+assert.match(html, /Abenteuer beginnen/);
+assert.equal((html.match(/class="snow-layer/g) || []).length, 3);
+assert.match(html, /data-message="[^"]+"/);
+assert.match(village, /export function mountVillage/);
+assert.match(village, /export async function animateDoor/);
+assert.match(village, /onBonus/);
+assert.match(village, /reduced-motion/);
+assert.match(village, /sessionStorage/);
+assert.doesNotMatch(village, /localStorage/);
+assert.match(village, /setTimeout\(.*8000/);
+assert.doesNotMatch(village, /openCard = async/);
+assert.match(village, /open\(card\.id\)/);
+assert.match(css, /\.village-map/);
+assert.match(css, /prefers-reduced-motion/);
+assert.match(css, /touch-action:\s*manipulation/);
+assert.match(css, /font-size:1rem;line-height:1\.15/);
+assert.match(css, /house-window/);
+assert.match(css, /nth-child\(16\)/);
+assert.match(css, /background:#071a2c/);
+for (const id of Array.from({length: 16}, (_, index) => String(index + 1).padStart(3, '0'))) assert.match(village, /data-house-id = card\.id|dataset\.houseId = card\.id/);
+const bonuses = `${html}\n${village}`.match(/data-bonus/g) || [];
+assert.ok(bonuses.length >= 5, `expected five bonus hooks, got ${bonuses.length}`);
+console.log('village scene checks passed');
