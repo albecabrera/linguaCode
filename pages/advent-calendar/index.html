@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adventskalender</title>
+  <meta name="description" content="Ein moderner, animierter digitaler Adventskalender" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Ambient aurora glow -->
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora-blob b1"></span>
+    <span class="aurora-blob b2"></span>
+    <span class="aurora-blob b3"></span>
+  </div>
+
+  <!-- Snow canvas -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Stars background -->
+  <div class="stars" id="stars" aria-hidden="true"></div>
+
+  <!-- Theme toggle -->
+  <button class="theme-toggle" id="theme-toggle" aria-label="Theme umschalten">
+    <span class="theme-icon theme-icon-sun">☀</span>
+    <span class="theme-icon theme-icon-moon">☾</span>
+  </button>
+  <button class="preview-toggle" id="preview-toggle" type="button" aria-pressed="false" aria-label="Vorschau-Modus umschalten">Modus</button>
+
+  <!-- Admin badge -->
+  <div class="admin-badge hidden" id="admin-badge">Admin-Modus</div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-badge">✦ 1.–24. Dezember</div>
+    <h1 class="site-title">Advents<span class="site-title-accent">kalender</span></h1>
+    <p class="site-subtitle">Jeden Tag ein neues Türchen, eine neue kleine Geschichte</p>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-section" id="progress-section">
+    <div class="progress-row">
+      <span class="progress-label">Fortschritt</span>
+      <span class="progress-count"><span id="progress-opened">0</span>/24 geöffnet</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Countdown (non-December) -->
+  <div id="countdown-section" class="countdown-section hidden">
+    <div class="countdown-card">
+      <div class="countdown-icon">🎄</div>
+      <h2 class="countdown-title">Noch nicht ganz Zeit …</h2>
+      <p class="countdown-sub">Der Kalender öffnet sich am 1. Dezember</p>
+      <div class="countdown-number" id="countdown-days">—</div>
+      <p class="countdown-label">Tage bis zum Advent</p>
+    </div>
+  </div>
+
+  <!-- Calendar grid -->
+  <main class="calendar-wrapper">
+    <div class="calendar" id="calendar"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Schließen">✕</button>
+      <div class="modal-glow"></div>
+      <div class="modal-day-badge" id="modal-day">Tag 1</div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-divider"></div>
+      <p class="modal-text" id="modal-text"></p>
+      <section class="class-game hidden" id="class-game" aria-label="Mathe-Tauziehen">
+        <p>Spielt gemeinsam Mathe-Tauziehen – in kleinen Teams, mit der ganzen Klasse oder Mädchen gegen Jungs.</p>
+        <a href="https://edugames.uz/de/games/tug-of-war/math" target="_blank" rel="noopener noreferrer">Mathe-Tauziehen öffnen ↗</a>
+        <span>Das Spiel öffnet sich auf einer externen Website in einem neuen Tab.</span>
+      </section>
+      <section class="class-game hidden" id="math-board-game" aria-label="Mathe-Tafel">
+        <p>Spielt gemeinsam an der Mathe-Tafel.</p>
+        <a href="https://mathe-tafel.de/game/" target="_blank" rel="noopener noreferrer">Mathe-Tafel öffnen ↗</a>
+        <span>Das Spiel öffnet sich auf einer externen Website in einem neuen Tab.</span>
+      </section>
+      <section class="memory-game hidden" id="memory-game" aria-labelledby="memory-title">
+        <div class="memory-heading">
+          <span class="memory-kicker">Klassenaufgabe</span>
+          <h3 id="memory-title">❄️ Schnee-Memory</h3>
+          <p>Findet die passenden Paare aus dem Text. Zwei Karten aufdecken – passt es?</p>
+        </div>
+        <div class="memory-status" id="memory-status" aria-live="polite"></div>
+        <div class="memory-grid" id="memory-grid"></div>
+        <button class="memory-reset" id="memory-reset" type="button">Neu mischen</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/stories.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
