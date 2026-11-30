@@ -130,8 +130,24 @@ let memoryFirstCard = null;
 let memoryLocked = false;
 let memoryMatches = 0;
 let memoryTimer = null;
+let closeTimer = null;
+let activeDoor = null;
 
-function openModal(num) {
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+async function enterFullscreen() {
+  if (!document.fullscreenEnabled || !modal.requestFullscreen) return;
+  try { await modal.requestFullscreen(); } catch { /* Smartboard fallback remains active. */ }
+}
+
+async function exitFullscreen() {
+  if (!document.fullscreenElement || !document.exitFullscreen) return;
+  try { await document.exitFullscreen(); } catch { /* The browser may already have exited. */ }
+}
+
+function openModal(num, door = null) {
   const story = STORIES[num - 1] || { title: `Tag ${num}`, text: '' };
   modalDay.textContent = `${num}. Dezember`;
   modalTitle.textContent = story.title;
@@ -144,9 +160,14 @@ function openModal(num) {
   } else {
     memoryGame.classList.add('hidden');
   }
+  activeDoor = door;
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => modal.classList.add('open'));
+  requestAnimationFrame(() => {
+    modal.classList.add('open');
+    modalClose.focus();
+  });
+  enterFullscreen();
 }
 
 function startMemory() {
@@ -218,10 +239,14 @@ function revealMemoryCard(button, card) {
 memoryReset.addEventListener('click', startMemory);
 
 function closeModal() {
+  clearTimeout(closeTimer);
   modal.classList.remove('open');
-  setTimeout(() => {
+  exitFullscreen();
+  closeTimer = setTimeout(() => {
     modal.classList.add('hidden');
     document.body.style.overflow = '';
+    activeDoor?.focus();
+    activeDoor = null;
   }, 350);
 }
 
@@ -230,7 +255,13 @@ document.getElementById('modal').addEventListener('click', e => {
   if (e.target.classList.contains('modal-backdrop')) closeModal();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key !== 'Escape') return;
+  if (document.fullscreenElement) {
+    e.preventDefault();
+    exitFullscreen();
+    return;
+  }
+  closeModal();
 });
 
 // ─── Progress ────────────────────────────────────────────────────────────────
@@ -262,6 +293,9 @@ function buildCalendar() {
 
     const door = document.createElement('div');
     door.className = 'door';
+    door.setAttribute('role', 'button');
+    door.setAttribute('tabindex', '0');
+    door.setAttribute('aria-label', `Türchen ${num}${unlocked ? ' öffnen' : ', noch geschlossen'}`);
     door.style.animationDelay = `${idx * 30}ms`;
     if (alreadyOpen) door.classList.add('is-open');
     if (!unlocked) door.classList.add('is-locked');
@@ -292,12 +326,19 @@ function buildCalendar() {
         updateProgress(opened);
         door.classList.add('is-open');
         door.classList.add('just-opened');
-        spawnParticles(door);
+        if (!prefersReducedMotion()) {
+          spawnParticles(door);
+          try { new Audio('assets/open.wav').play(); } catch { }
+        }
         setTimeout(() => door.classList.remove('just-opened'), 800);
-        // optional audio
-        try { new Audio('assets/open.wav').play(); } catch { }
       }
-      openModal(num);
+      openModal(num, door);
+    });
+    door.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        door.click();
+      }
     });
 
     calendarEl.appendChild(door);
