@@ -10,6 +10,7 @@ const modalText = document.getElementById('modal-text');
 const modalClose = document.getElementById('modal-close');
 const toast = document.getElementById('toast');
 const themeToggle = document.getElementById('theme-toggle');
+const previewToggle = document.getElementById('preview-toggle');
 const adminBadge = document.getElementById('admin-badge');
 const progressSection = document.getElementById('progress-section');
 const progressFill = document.getElementById('progress-fill');
@@ -24,6 +25,7 @@ const memoryReset = document.getElementById('memory-reset');
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const STORAGE_KEY = `ac_opened_${new Date().getFullYear()}`;
 const THEME_KEY = 'ac_theme';
+let previewMode = false;
 
 function getOpened() {
   if (isAdmin()) return [];
@@ -42,6 +44,10 @@ function todayDay() {
 }
 function isAdmin() {
   return new URLSearchParams(window.location.search).has('admin');
+}
+
+function isPreviewMode() {
+  return previewMode;
 }
 
 function daysUntilDec() {
@@ -74,6 +80,26 @@ function applyTheme(theme) {
   } else {
     document.documentElement.removeAttribute('data-theme');
   }
+}
+
+function updateModeUI() {
+  const preview = isPreviewMode();
+  previewToggle.classList.toggle('is-active', preview);
+  previewToggle.setAttribute('aria-pressed', String(preview));
+  previewToggle.setAttribute('aria-label', preview
+    ? 'Normalen Modus aktivieren'
+    : 'Vorschau-Modus aktivieren');
+
+  const showCountdown = !isDecember() && !isAdmin() && !preview;
+  countdownSec.classList.toggle('hidden', !showCountdown);
+  progressSection.classList.toggle('hidden', showCountdown);
+}
+
+function togglePreviewMode() {
+  previewMode = !previewMode;
+  updateModeUI();
+  calendarEl.replaceChildren();
+  buildCalendar();
 }
 
 // ─── Toast ───────────────────────────────────────────────────────────────────
@@ -223,6 +249,7 @@ function buildCalendar() {
   const admin = isAdmin();
 
   if (admin) adminBadge.classList.remove('hidden');
+  updateModeUI();
   updateProgress(opened);
 
   // Shuffle door order for a non-linear layout (deterministic per year)
@@ -230,7 +257,7 @@ function buildCalendar() {
   const order = shuffle([...Array(24)].map((_, i) => i + 1), seed);
 
   order.forEach((num, idx) => {
-    const unlocked = admin || (isDecember() && num <= day);
+    const unlocked = admin || isPreviewMode() || (isDecember() && num <= day);
     const alreadyOpen = opened.includes(num);
 
     const door = document.createElement('div');
@@ -261,7 +288,7 @@ function buildCalendar() {
       // Mark opened
       if (!alreadyOpen) {
         opened.push(num);
-        if (!admin) saveOpened(opened);
+        if (!admin && !isPreviewMode()) saveOpened(opened);
         updateProgress(opened);
         door.classList.add('is-open');
         door.classList.add('just-opened');
@@ -381,13 +408,9 @@ function init() {
   initTheme();
   initStars();
   initSnow();
-
-  if (!isDecember() && !isAdmin()) {
-    countdownDay.textContent = daysUntilDec();
-    countdownSec.classList.remove('hidden');
-    progressSection.classList.add('hidden');
-  }
-
+  countdownDay.textContent = daysUntilDec();
+  previewToggle.addEventListener('click', togglePreviewMode);
+  updateModeUI();
   buildCalendar();
 }
 
