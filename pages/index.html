@@ -2,6 +2,11 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <script>
+    try {
+      if (!sessionStorage.getItem('linguacode-intro-seen') && !new URLSearchParams(location.search).has('intro')) location.replace('intro/');
+    } catch { /* Keep the catalog accessible when storage is unavailable. */ }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
   <link rel="stylesheet" href="assets/site.css">
@@ -10,10 +15,10 @@
 </head>
 <body class="catalog fachkompass">
   <a class="skip" href="#angebote">Zur Übungsauswahl springen</a>
-  <header class="fachkompass-header"><a class="school-mark" href="./"><img src="assets/esg-logo.svg" alt="Elisabeth-Selbert-Gesamtschule"></a><a class="brand" href="./">Lingua<span>Code</span></a><a class="header-link" href="#angebote">Übungen ↓</a><button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dunkles Design aktivieren">☾ Dunkel</button></header>
+  <header class="fachkompass-header"><a class="school-mark" href="./"><img src="assets/esg-logo.svg" alt="Elisabeth-Selbert-Gesamtschule"></a><a class="brand" href="./" aria-label="LinguaCode Startseite">Lingua<span>Code</span></a><a class="header-link" href="#angebote">Übungen ↓</a></header>
   <main>
     <p class="crumb">LinguaCode&nbsp; / &nbsp;Lernportal</p>
-    <section class="hero"><div><p class="eyebrow">Digitales Lernportal · ESG Bonn</p><h1>Welches Fach übst du heute?</h1><p>Wähle dein Fach und entdecke die passenden Übungen. Ohne Anmeldung.</p></div></section>
+    <section class="hero"><div><p class="eyebrow">Digitales Lernportal · ESG Bonn</p><h1>Welches Fach übst du heute?</h1><p>Wähle dein Fach und entdecke die passenden Übungen. Ohne Anmeldung.</p><a class="intro-link" href="intro/">Fuchs-Intro ansehen →</a></div></section>
     <article class="independent-catalog-entry"><span class="tag">Unterrichtsspiele · Informatik · Spanisch · Sport · Mathematik</span><h2>Spiele</h2><p>Eigene Tauziehen-, Glücksrad-, Jeopardy-, Memory- und Zuordnen-Spiele für den gemeinsamen Bildschirm erstellen. Lokal gespeichert, ohne automatische Veröffentlichung.</p><div class="actions"><a href="spiele/">Spiele öffnen</a><button data-share="spiele/">Link / QR</button></div></article>
     <div id="angebote" tabindex="-1" class="catalog-layout">
       <aside class="subject-filter" aria-label="Nach Unterrichtsfach filtern">
@@ -66,6 +71,6 @@
     </div>
   </main>
   <dialog id="share"><button class="close" aria-label="Schließen">×</button><h2>Link teilen</h2><img id="qr" alt="QR-Code zur Übung"><input id="url" readonly><button id="copy">Link kopieren</button></dialog>
-  <script src="assets/qrcode-generator.min.js"></script><script src="assets/site.js"></script><script src="assets/theme.js"></script>
+  <script src="assets/qrcode-generator.min.js"></script><script src="assets/site.js"></script>
 </body>
 </html>
