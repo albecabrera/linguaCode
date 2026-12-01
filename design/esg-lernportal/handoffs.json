@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-fachkompass.html",
+  "handoffs": {
+    "01-fachkompass.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-28T09:52:11.523Z",
+      "startedAt": "2026-11-28T09:52:17.003Z",
+      "implementedAt": "2026-11-28T09:56:20.374Z",
+      "note": "Im öffentlichen Übungskatalog umgesetzt. Fachkompass-Prüfung und vier bestehende Katalogtests bestanden.",
+      "previewUrl": "http://127.0.0.1:8874/"
+    }
+  }
+}

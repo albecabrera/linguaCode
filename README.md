@@ -1,8 +1,8 @@
 # LinguaCode
 
-Selbst gehostete, datensparsame Plattform für interaktive Übungen in Spanisch und Informatik.
+Selbst gehostetepi, datensparsame Plattform für interaktive Übungen in Spanisch und Informatik.
 
-## Start (lokal)
+## Start (lokal)pip
 
 ```bash
 php -S localhost:8091 -t public public/router.php

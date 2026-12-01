@@ -1,0 +1,9 @@
+{
+  "title": "LinguaCode catalog redesign",
+  "brief": "A wider, more expressive and dynamic LinguaCode learning catalog for students and teachers, preserving quick scanning, category filters, and direct launch actions.",
+  "artboards": [
+    {"file":"01-wide-command-deck.html","title":"Wide command deck","tradeoff":"Most scannable and efficient for a large catalog; less editorial drama.","width":1600,"height":1000},
+    {"file":"02-spotlight-grid.html","title":"Spotlight grid","tradeoff":"Creates stronger visual hierarchy with a featured destination; secondary cards receive less emphasis.","width":1600,"height":1000},
+    {"file":"03-learning-constellation.html","title":"Learning constellation","tradeoff":"Most distinctive and dynamic; the darker visual system is a larger change from the current catalog.","width":1600,"height":1000}
+  ]
+}

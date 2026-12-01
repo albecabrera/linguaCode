@@ -42,3 +42,5 @@
 .fachkompass .filter-empty{grid-column:1/-1}
 @media(max-width:1000px){.fachkompass .catalog-layout{grid-template-columns:1fr}.fachkompass .subject-filter{position:static}.fachkompass .filter-buttons{display:flex;flex-wrap:wrap}.fachkompass .filter-button{width:auto}.fachkompass .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.fachkompass .library-header{align-items:start;flex-direction:column;gap:4px}.fachkompass .library-hint{text-align:left}.fachkompass .grid{grid-template-columns:1fr}.fachkompass .grid article{min-height:0}.fachkompass .actions{flex-wrap:wrap}}
+
+.fachkompass .hero .intro-link{display:inline-block;padding:.65rem 1rem;border-radius:.65rem;background:white;color:var(--fk-navy);font-weight:750}

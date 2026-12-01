@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-wide-command-deck.html",
+  "handoffs": {
+    "01-wide-command-deck.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-30T21:28:19.439Z",
+      "startedAt": "2026-11-30T21:28:25.706Z",
+      "implementedAt": "2026-11-30T21:30:49.196Z",
+      "note": "Implemented the Wide command deck in the real catalog stack: wide sidebar filtering, larger three-column cards, stronger hover elevation, preserved QR sharing/theme behavior, and responsive collapse for tablet/mobile.",
+      "previewUrl": "http://127.0.0.1:8765/"
+    }
+  }
+}

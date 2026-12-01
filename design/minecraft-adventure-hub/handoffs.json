@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chosen": "01-expedition-trail.html",
+  "handoffs": {
+    "01-expedition-trail.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-01T21:50:06.789Z",
+      "startedAt": "2026-11-01T21:50:24.102Z",
+      "implementedAt": "2026-11-01T22:00:23.291Z",
+      "feature": "odd/tasks/minecraft-adventures.md",
+      "note": "S3 fix uses the shared catalog tokens directly; token-regression test passes and preview was refreshed.",
+      "previewUrl": "http://127.0.0.1:8766/minecraft-adventures/"
+    }
+  }
+}
