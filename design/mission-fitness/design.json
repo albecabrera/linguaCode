@@ -1,0 +1,28 @@
+{
+  "title": "MISSION FITNESS",
+  "brief": "Escape-Room für Sport Q2",
+  "feature": "odd/tasks/mission-fitness.md",
+  "artboards": [
+    {
+      "file": "01-command-deck.html",
+      "title": "Command deck",
+      "tradeoff": "Klarer Einstieg mit sichtbarem Missionsplan; weniger cineastischer Raum.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-lab-console.html",
+      "title": "Lab console",
+      "tradeoff": "Mehr Spielatmosphäre durch Konsole; weniger Überblick im ersten Bildschirm.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-mission-briefing.html",
+      "title": "Mission briefing",
+      "tradeoff": "Didaktische Orientierung zuerst; geringere dramatische Wirkung.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

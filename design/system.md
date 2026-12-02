@@ -1,6 +1,6 @@
 # LinguaCode design system
 
-_Synchronized inventory of values found in the current project stylesheets. This document records existing tokens; it does not introduce a replacement global theme._
+_Synchronized inventory of values found in the current project stylesheets. This document records existing tokens; it does not introduce a replacement global theme. Rechecked the current catalog layers before MISSION FITNESS design._
 
 ## Sources
 
@@ -51,7 +51,7 @@ _Synchronized inventory of values found in the current project stylesheets. This
 
 | Token / role | Value | Source |
 | --- | --- | --- |
-| Current Fachkompass content width | `1600px` | `pages/assets/fachkompass.css` |
+| `--fk-content-width` | `1600px` | `pages/assets/fachkompass.css` |
 | Current liquid catalog content width | `1440px` | `pages/assets/site.css` |
 | Card radius | `18px` / `1.5rem` | `pages/assets/fachkompass.css`, `pages/assets/site.css` |
 | Hero radius | `24px` / `2rem` | `pages/assets/fachkompass.css`, `pages/assets/site.css` |
