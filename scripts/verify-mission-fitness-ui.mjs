@@ -28,6 +28,13 @@ const check = async () => { await click('button[data-action="check"]'); await pa
 await page.goto(`${base.replace('/pages/mission-fitness/', '/pages/index.html')}`);
 await page.locator('button[data-filter="Sport"]').click();
 assert.equal(await page.locator('article[data-subject="Sport"] h2').filter({ hasText: 'Mission Fitness' }).isVisible(), true);
+await page.locator('.mission-fitness-card button[data-share]').click();
+assert.equal(await page.locator('#url').inputValue(), `http://127.0.0.1:${port}/pages/s/mf/`);
+assert.match(await page.locator('#qr').getAttribute('src'), /^data:image\//);
+await page.locator('#share .close').click();
+await page.goto(`http://127.0.0.1:${port}/pages/s/mf/`);
+await page.waitForURL(base);
+await page.goto(`http://127.0.0.1:${port}/pages/index.html`);
 await page.locator('button[data-filter="Spanisch"]').click();
 assert.equal(await page.locator('article[data-subject="Sport"] h2').filter({ hasText: 'Mission Fitness' }).isVisible(), false);
 await page.goto(base);
