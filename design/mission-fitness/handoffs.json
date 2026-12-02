@@ -12,13 +12,13 @@
       "note": "Umsetzung des gewählten Command Decks beginnt; die Spielmodule werden parallel vorbereitet."
     },
     "03-mission-briefing.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": true,
       "sentAt": "2026-12-02T09:35:36.943Z",
       "startedAt": "2026-12-02T09:38:27.586Z",
-      "implementedAt": null,
+      "implementedAt": "2026-12-02T10:31:32.861Z",
       "feature": "odd/tasks/mission-fitness.md",
-      "note": "Vorschau läuft; unabhängige Prüfung des Spielstands und der Missionen ist noch offen.",
+      "note": "Briefing im echten Spiel umgesetzt; Browser- und Zustandsprüfungen bestanden. Unterrichts-Probedurchlauf steht aus.",
       "previewUrl": "http://127.0.0.1:18947/mission-fitness/"
     }
   }
