@@ -16,6 +16,7 @@ Forecast: >400 authored lines; work-unit boundaries will be recorded here.
 - S15: „Kohlenhydrate“, „Proteine“, „Fette“, „Vitamine“, „Mineralstoffe“, „Wasser“, „Ballaststoffe“; „30-Meter-Sprint“, „400-Meter-Lauf“, „30-minütiger Dauerlauf“, „Hochintensive Dance-HIIT-Intervalle“, „90-minütige Radtour“; „Belastungsintensität“, „Belastungsdauer“; „Die Lernenden müssen anschließend zwei Verständnisfragen beantworten.“
 - S16: „Die Lernenden stellen aus einer interaktiven Lebensmittelauswahl eine geeignete Mahlzeit zusammen.“ „Die Lernenden stellen eine geeignete Mahlzeit für die Regeneration nach dem Training zusammen.“ „Eine fiktive Schülerin“ „Schläft regelmäßig nur fünf Stunden“ „Hat hohen schulischen Stress“ „Trainiert fast täglich intensiv“.
 - S17: „Wissenschaftlich zutreffend“, „Wissenschaftlich nicht zutreffend“, „Nur unter bestimmten Bedingungen zutreffend“.
+- S18: „wenn du fertig bist, mach ein commit + build + deploy + push. Denkt daran, dass die Card einen QR-Code und einen Kurzlink wie immer zeigen soll.“
 - S7: „Der Code darf nicht allein durch Ausprobieren zum erfolgreichen Abschluss führen. Alle sechs Missionen müssen tatsächlich erfolgreich bearbeitet worden sein.“
 - S8: „Entwickle einen separaten Lehrermodus“; „hinterlege konkrete, überprüfbare Quellenangaben im Lehrermodus.“
 - S9: „Keine personenbezogenen Daten an externe Dienste übertragen“; „Den Spielfortschritt lokal speichern“; „Verwende relative Asset-Pfade“; „Alternative Bedienung für Drag-and-drop-Aufgaben“; „Berücksichtige prefers-reduced-motion.“
@@ -27,6 +28,8 @@ Forecast: >400 authored lines; work-unit boundaries will be recorded here.
 - T3 [S3,S6,S8,S9,S10,S12,S13] Sechs Missionen und Lehrkraftinhalte — done — 4b56fde
 - T4 [S1,S2,S3,S4,S5,S6,S7,S8,S9,S10] Oberfläche, Integration und Gesamtprüfung — delegated — done; integrated browser checks passed — 6997524
 - T5 [S10] Unterrichts-Probedurchlauf — blocked: wartet auf realen Durchlauf mit der Lerngruppe — commit n/a
+- T6 [S18] Kurzlink und QR-Code ergänzen und prüfen — inline — done; browser RED/GREEN — 552c2d6
+- T7 [S18] Änderungen isoliert veröffentlichen und Deployment prüfen — done; Pages run 46864148672 success, live QR/shortlink verified — 30fd281
 
 ## Log
 - L1: Originalauftrag: siehe vollständige Nutzernachricht im Gespräch; die exakte Langfassung konnte hier nicht automatisch übernommen werden.
@@ -44,3 +47,5 @@ Forecast: >400 authored lines; work-unit boundaries will be recorded here.
 - L13: Scientific model and accessible supercompensation graph independently inspected; qualitative model and schematic framing met. Full browser suite exercises both sliders and graph selection. Six-room overview and six-field keypad implemented; integrated browser and existing game checks passed.
 - L14: Work-unit boundaries: eb7d412 (state + tests), 4b56fde (content + tests), ab6b2d5 (design), 6997524 (UI + browser tests + docs). Forecast exceeds 400 lines; delivery strategy ask-on-risk applies only if publishing is requested. Existing branch already contains substantial prior work.
 - L15: Integrated Node syntax, content and state checks, Playwright game and risk suites, existing Spiele model and UI checks and git diff --check passed. Design handoff implemented at `design/mission-fitness/03-mission-briefing.html`; local preview HTTP 200 and desktop screenshot checked. Existing Spiele routes check fails on HEAD's obsolete selector; no build (project rule), no classroom timing trial. Engram mirror unavailable (HTTP 404).
+- L16: „wenn du fertig bist, mach ein commit + build + deploy + push. Denkt daran, dass die Card einen QR-Code und einen Kurzlink wie immer zeigen soll.“ Build prohibited by project rule. RED: browser expected `/s/mf/` but card shared `/mission-fitness/`; GREEN after 552c2d6. Existing feature branch diverged 154 behind / 65 ahead of origin/main; isolated `publish/mission-fitness` worktree contains only four cherry-picked feature commits, ending 30fd281.
+- L17: Independent deployment-scope and browser checks passed; 30fd281 pushed fast-forward to main. GitHub Pages workflow 46864148672 succeeded. Live Playwright verified Sport filter, QR image/short URL and redirect to the game. Project rule prohibited build; classroom trial still pending.
