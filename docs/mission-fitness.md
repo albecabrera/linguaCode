@@ -4,6 +4,7 @@ Mission Fitness ist ein lokales Sport-Escape-Room-Lernspiel für Q2. Es nutzt se
 
 ## Start und Spielablauf
 
+- Der öffentliche Kurzlink lautet `s/mf/`. Der QR-Code der Sportkarte verweist auf denselben Kurzlink.
 - Der Countdown beginnt erst mit **Mission starten**.
 - Die verbleibende Zeit wird aus dem gespeicherten Startzeitpunkt berechnet.
 - Die Lehrkraft kann 30, 35 oder 40 Minuten konfigurieren; der Standardwert beträgt 40 Minuten.
