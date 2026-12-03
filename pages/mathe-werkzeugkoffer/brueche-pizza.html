@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Brüche an der Pizza: zwei Pizzen teilen, Anteile vergleichen, mit Bruchstreifen gegenprüfen und im Vergleichs-Quiz Fehlvorstellungen aufdecken.">
+<title>Brüche-Pizza</title>
+<style>
+/* =========================================================
+   1. FARBEN UND GRUNDWERTE (WCAG AA)
+   ========================================================= */
+:root {
+  --bg: #F6F4EF; --flaeche: #FFFFFF; --text: #1C2430; --text-leise: #3F4A5A; --rand: #D4D0C7;
+  --dunkel: #1E293B; --primaer: #1D4ED8;
+  --links: #B45309;    /* Farbe Pizza links */
+  --rechts: #6D28D9;   /* Farbe Pizza rechts */
+  --ok-hell: #DCFCE7; --ok-text: #14532D; --warn-hell: #FEF3C7; --warn-text: #78350F;
+  --fokus: #1D4ED8; --radius: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.kopf { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; padding: 8px 16px; background: var(--flaeche); border-bottom: 2px solid var(--rand); }
+.titel { font-size: 1.3rem; margin: 0; }
+.reiter { display: flex; gap: 6px; flex-wrap: wrap; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; }
+
+.knopf { min-height: 48px; min-width: 48px; padding: 8px 18px; border: 2px solid var(--text);
+  border-radius: 14px; background: var(--flaeche); font-weight: 600; }
+.knopf:active { transform: translateY(1px); }
+.knopf[aria-pressed="true"] { background: var(--dunkel); border-color: var(--dunkel); color: #fff; }
+.knopf-gross { min-height: 64px; padding: 12px 30px; font-size: 1.2rem; font-weight: 700; border: none;
+  border-radius: 18px; background: var(--dunkel); color: #fff; box-shadow: 0 5px 0 #000; }
+.knopf-gross:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+.knopf-gross:disabled { opacity: .45; }
+
+.leiste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--flaeche);
+  border: 2px solid var(--rand); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+.leiste label { font-weight: 600; }
+select { min-height: 48px; padding: 6px 10px; border: 2px solid var(--text); border-radius: 12px; background: #fff; }
+
+/* =========================================================
+   2. ZWEI PIZZEN NEBENEINANDER
+   ========================================================= */
+.tisch { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .tisch { grid-template-columns: 1fr; } }
+.teller { background: var(--flaeche); border: 3px solid var(--rand); border-radius: var(--radius); padding: 14px; text-align: center; position: relative; }
+.teller.links { border-color: var(--links); }
+.teller.rechts { border-color: var(--rechts); }
+.teller svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; touch-action: manipulation; }
+.bruch { display: inline-flex; flex-direction: column; align-items: center; font-size: 2.4rem; font-weight: 800; line-height: 1.05; min-height: 110px; justify-content: center; }
+.bruch .strich { width: 1.6em; height: 5px; background: currentColor; margin: 4px 0; border-radius: 3px; }
+.links .bruch { color: var(--links); } .rechts .bruch { color: var(--rechts); }
+.regler { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 8px; font-weight: 700; }
+.regler output { min-width: 2.2em; font-size: 1.3rem; }
+.abdeckung { position: absolute; inset: 0; border-radius: 15px; background: rgba(30,41,59,.94); color: #fff;
+  display: grid; place-items: center; font-size: 1.1rem; font-weight: 700; padding: 20px; }
+.abdeckung .bruch { color: #fff; font-size: 3.6rem; }
+
+/* Bruchstreifen */
+.streifen-box { background: var(--flaeche); border: 2px solid var(--rand); border-radius: var(--radius); padding: 16px; margin-top: 16px; }
+.streifen { display: flex; height: 54px; border: 3px solid var(--text); border-radius: 8px; overflow: hidden; margin: 8px 0 14px; }
+.streifen div { flex: 1; border-right: 2px solid var(--text); background: #fff; }
+.streifen div:last-child { border-right: none; }
+.streifen.links div.an { background: var(--links); }
+.streifen.rechts div.an { background: var(--rechts); }
+.streifen-titel { font-weight: 700; }
+
+.hinweis { border-radius: 14px; padding: 12px 16px; margin-top: 14px; font-weight: 600; text-align: center; }
+.hinweis.ok { background: var(--ok-hell); color: var(--ok-text); }
+.hinweis.warn { background: var(--warn-hell); color: var(--warn-text); }
+.zentriert { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.leise { color: var(--text-leise); font-size: .9rem; text-align: center; }
+
+/* =========================================================
+   3. TAFEL-MODUS (16:9, ohne Scrollen)
+   Feste Bühne 1600 × 900, per JS skaliert. Die zwei Pizzen
+   nehmen die volle Höhe ein, alles andere steht rechts daneben.
+   ========================================================= */
+html.tafel, html.tafel body { height: 100%; overflow: hidden; }
+html.tafel #tafelbuehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+  display: flex; flex-direction: column; overflow: hidden; }
+html.tafel #tafelbuehne > .kopf { position: static; flex: none; }
+html.tafel #tafelbuehne > main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 16px 20px;
+  display: grid; grid-template-columns: 1fr 430px; grid-template-rows: repeat(7, min-content) 1fr;
+  column-gap: 20px; row-gap: 0; }
+html.tafel main > * { grid-column: 2; margin: 0 0 12px !important; }
+html.tafel main > .tisch { grid-column: 1; grid-row: 1 / -1; margin: 0 !important; min-height: 0; }
+html.tafel .teller { display: flex; flex-direction: column; min-height: 0; }
+html.tafel .teller svg { flex: 1; min-height: 0; width: 100%; max-width: none; height: 100%; }
+html.tafel .bruch { min-height: 0; font-size: 2.6rem; }
+html.tafel main > .leiste { padding: 10px; }
+html.tafel main > .leiste select { width: 100%; }
+html.tafel #quizFrage p { text-align: left !important; }
+html.tafel main > .zentriert { flex-direction: column; align-items: stretch; }
+html.tafel .streifen-box { padding: 12px 14px; }
+html.tafel .streifen { height: 46px; margin: 4px 0 10px; }
+</style>
+</head>
+<body>
+<div id="tafelbuehne">
+
+<header class="kopf">
+  <h1 class="titel">🍕 Brüche-Pizza</h1>
+  <nav class="reiter" aria-label="Modus wählen">
+    <button class="knopf" data-modus="frei" aria-pressed="true">Pizzen teilen</button>
+    <button class="knopf" data-modus="quiz" aria-pressed="false">Wer bekommt mehr?</button>
+    <button class="knopf" id="vollbild">⛶ Vollbild</button>
+  </nav>
+</header>
+
+<main>
+  <div class="leiste">
+    <button class="knopf" id="bruchZeigen" aria-pressed="true">Bruch zeigen</button>
+    <button class="knopf" id="streifenZeigen" aria-pressed="false">Bruchstreifen zeigen</button>
+    <span id="quizLeiste" hidden style="display:contents">
+      <label for="quizArt">Vergleich:</label>
+      <select id="quizArt">
+        <option value="stamm">Stammbrüche (1/3 oder 1/5?)</option>
+        <option value="nenner">gleicher Nenner (2/7 oder 5/7?)</option>
+        <option value="zaehler">gleicher Zähler (3/4 oder 3/8?)</option>
+        <option value="gleich">gleichwertig? (1/2 oder 3/6?)</option>
+        <option value="mix">gemischt</option>
+      </select>
+    </span>
+  </div>
+
+  <!-- Quiz: Frage und Abstimmung -->
+  <div id="quizFrage" hidden>
+    <p style="text-align:center;font-size:1.4rem;font-weight:700;margin:0 0 12px">
+      Zwei Kinder bekommen Pizza. Wer bekommt mehr?
+    </p>
+  </div>
+
+  <div class="tisch">
+    <section class="teller links" aria-label="Pizza links">
+      <svg id="pizzaL" viewBox="0 0 340 340" role="img"></svg>
+      <div class="bruch" id="bruchL"></div>
+      <div class="regler" id="reglerL">
+        <span>Stücke:</span>
+        <button class="knopf" data-seite="L" data-schritt="-1" aria-label="Weniger Stücke links">−</button>
+        <output id="nL">3</output>
+        <button class="knopf" data-seite="L" data-schritt="1" aria-label="Mehr Stücke links">+</button>
+      </div>
+      <div class="abdeckung" id="deckeL" hidden></div>
+    </section>
+    <section class="teller rechts" aria-label="Pizza rechts">
+      <svg id="pizzaR" viewBox="0 0 340 340" role="img"></svg>
+      <div class="bruch" id="bruchR"></div>
+      <div class="regler" id="reglerR">
+        <span>Stücke:</span>
+        <button class="knopf" data-seite="R" data-schritt="-1" aria-label="Weniger Stücke rechts">−</button>
+        <output id="nR">5</output>
+        <button class="knopf" data-seite="R" data-schritt="1" aria-label="Mehr Stücke rechts">+</button>
+      </div>
+      <div class="abdeckung" id="deckeR" hidden></div>
+    </section>
+  </div>
+
+  <div class="zentriert" id="quizKnoepfe" hidden>
+    <button class="knopf-gross" data-tipp="L">⬅ Links mehr</button>
+    <button class="knopf-gross" data-tipp="=">Gleich viel</button>
+    <button class="knopf-gross" data-tipp="R">Rechts mehr ➡</button>
+  </div>
+  <div class="zentriert" id="quizWeiter" hidden>
+    <button class="knopf knopf-primaer" id="neueFrage" style="background:var(--primaer);color:#fff;border-color:var(--primaer)">Nächster Vergleich →</button>
+  </div>
+
+  <div class="hinweis" id="hinweis" hidden aria-live="polite"></div>
+
+  <div class="streifen-box" id="streifenBox" hidden>
+    <div class="streifen-titel" style="color:var(--links)">Links</div>
+    <div class="streifen links" id="streifenL"></div>
+    <div class="streifen-titel" style="color:var(--rechts)">Rechts</div>
+    <div class="streifen rechts" id="streifenR"></div>
+    <p class="leise" style="margin:0">Gleich lange Streifen = gleich große Ganze. So sieht man direkt, welcher Anteil länger ist.</p>
+  </div>
+
+  <p class="leise" style="margin-top:16px" id="fussText">Tippe auf ein Stück, um es auf den Teller zu legen oder wegzunehmen.</p>
+</main>
+</div>
+
+<script>
+/* =========================================================
+   ZUSTAND
+   Jede Pizza: n = Anzahl gleich großer Stücke (Nenner),
+   an = Menge der ausgewählten Stücke (Zähler = an.size).
+   ========================================================= */
+const P = {
+  L: { n: 3, an: new Set([0]) },
+  R: { n: 5, an: new Set([0]) },
+};
+const S = { zeigeBruch: true, zeigeStreifen: false, modus: 'frei', quiz: null };
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s) => document.querySelector(s);
+const MAX = 12;
+
+function el(name, attrs, eltern) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (eltern) eltern.appendChild(e);
+  return e;
+}
+
+/* ---------- Pizza zeichnen ---------- */
+const MX = 170, MY = 170, RAD = 150;
+function stueckPfad(i, n, r) {
+  if (n === 1) return null;   // ganze Pizza: Kreis statt Pfad
+  const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+  const x0 = MX + r * Math.cos(a0), y0 = MY + r * Math.sin(a0);
+  const x1 = MX + r * Math.cos(a1), y1 = MY + r * Math.sin(a1);
+  return `M ${MX} ${MY} L ${x0} ${y0} A ${r} ${r} 0 ${n === 2 ? 0 : 0} 1 ${x1} ${y1} Z`;
+}
+
+function pizzaZeichnen(seite) {
+  const svg = $('#pizza' + seite), p = P[seite];
+  svg.innerHTML = '';
+  // Teller
+  el('circle', { cx: MX, cy: MY, r: RAD + 12, fill: '#F1EFEA', stroke: '#8A8577', 'stroke-width': 3 }, svg);
+  for (let i = 0; i < p.n; i++) {
+    const an = p.an.has(i);
+    const g = el('g', { tabindex: 0, role: 'button', 'aria-pressed': an,
+      'aria-label': `Stück ${i + 1} von ${p.n}, ${an ? 'auf dem Teller' : 'leer'}`, style: 'cursor:pointer' }, svg);
+    const form = p.n === 1
+      ? el('circle', { cx: MX, cy: MY, r: RAD }, g)
+      : el('path', { d: stueckPfad(i, p.n, RAD) }, g);
+    if (an) {
+      form.setAttribute('fill', '#F4B740');      // Käse
+      form.setAttribute('stroke', '#9A5B13');
+      form.setAttribute('stroke-width', 4);
+      // Salami in der Stückmitte – Größe passt sich der Stückgröße an
+      const am = -Math.PI / 2 + (i + .5) * 2 * Math.PI / p.n;
+      const rr = p.n === 1 ? 0 : RAD * .6;
+      const gr = Math.max(8, Math.min(26, 110 / p.n));
+      el('circle', { cx: MX + rr * Math.cos(am), cy: MY + rr * Math.sin(am), r: gr, fill: '#B3261E', 'pointer-events': 'none' }, g);
+    } else {
+      form.setAttribute('fill', '#FFFFFF');
+      form.setAttribute('stroke', '#8A8577');
+      form.setAttribute('stroke-width', 3);
+      form.setAttribute('stroke-dasharray', '8 6');
+    }
+    const umschalten = () => {
+      if (S.modus === 'quiz') return;
+      p.an.has(i) ? p.an.delete(i) : p.an.add(i);
+      allesZeichnen();
+    };
+    g.addEventListener('click', umschalten);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); umschalten(); } });
+  }
+  svg.setAttribute('aria-label', `Pizza in ${p.n} Stücke geteilt, ${p.an.size} davon auf dem Teller`);
+}
+
+function bruchHtml(z, n) {
+  return `<span>${z}</span><span class="strich"></span><span>${n}</span>`;
+}
+
+function allesZeichnen() {
+  for (const s of ['L', 'R']) {
+    pizzaZeichnen(s);
+    $('#n' + s).textContent = P[s].n;
+    $('#bruch' + s).innerHTML = S.zeigeBruch ? bruchHtml(P[s].an.size, P[s].n) : '';
+    // Bruchstreifen
+    const st = $('#streifen' + s); st.innerHTML = '';
+    for (let i = 0; i < P[s].n; i++) {
+      const d = document.createElement('div');
+      if (i < P[s].an.size) d.className = 'an';
+      st.appendChild(d);
+    }
+  }
+}
+
+/* ---------- Stücke ändern ---------- */
+document.querySelectorAll('[data-schritt]').forEach(k => k.addEventListener('click', () => {
+  const p = P[k.dataset.seite];
+  const neu = Math.max(1, Math.min(MAX, p.n + +k.dataset.schritt));
+  if (neu === p.n) return;
+  const anzahl = Math.min(p.an.size, neu);
+  p.n = neu;
+  p.an = new Set([...Array(anzahl).keys()]);   // Anzahl gewählter Stücke bleibt möglichst gleich
+  allesZeichnen();
+  vergleichsHinweis();
+}));
+
+/* Kurzer Impuls im freien Modus, wenn beide Pizzen je ein Stück haben */
+function vergleichsHinweis() {
+  if (S.modus !== 'frei') return;
+  const { L, R } = P;
+  if (L.an.size === 1 && R.an.size === 1 && L.n !== R.n) {
+    hinweis(`Mehr Stücke heißt kleinere Stücke: 1/${Math.max(L.n, R.n)} ist kleiner als 1/${Math.min(L.n, R.n)}.`, 'ok');
+  } else hinweis('');
+}
+
+function hinweis(text, art = 'ok') {
+  const h = $('#hinweis'); h.hidden = !text; h.textContent = text; h.className = 'hinweis ' + art;
+}
+
+function umschalter(id, fn) {
+  const k = $('#' + id);
+  k.addEventListener('click', () => { const an = k.getAttribute('aria-pressed') !== 'true'; k.setAttribute('aria-pressed', an); fn(an); });
+}
+umschalter('bruchZeigen', (an) => { S.zeigeBruch = an; allesZeichnen(); });
+umschalter('streifenZeigen', (an) => { S.zeigeStreifen = an; $('#streifenBox').hidden = !an; });
+
+/* =========================================================
+   QUIZ „WER BEKOMMT MEHR?“
+   Didaktik: Erst schätzen und begründen (nur Zahlen sichtbar),
+   dann aufdecken. Die Typen zielen auf bekannte Fehlvorstellungen:
+   – Stammbrüche: „1/5 > 1/3, weil 5 > 3“
+   – gleicher Zähler: Nenner-Vergleich wird umgedreht
+   – gleichwertig: „2/4 ist mehr als 1/2, weil die Zahlen größer sind“
+   ========================================================= */
+function zufall(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+function frageErzeugen(art) {
+  if (art === 'mix') art = ['stamm', 'nenner', 'zaehler', 'gleich'][zufall(0, 3)];
+  let a, b, c, d;
+  if (art === 'stamm') { a = 1; c = 1; b = zufall(2, 10); do { d = zufall(2, 10); } while (d === b); }
+  if (art === 'nenner') { b = d = zufall(4, 12); a = zufall(1, b - 1); do { c = zufall(1, b - 1); } while (c === a); }
+  if (art === 'zaehler') { a = c = zufall(2, 4); b = zufall(a + 1, 12); do { d = zufall(a + 1, 12); } while (d === b); }
+  if (art === 'gleich') {
+    const basis = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]][zufall(0, 4)];
+    const k = zufall(2, 3);
+    [a, b] = basis; [c, d] = [basis[0] * k, basis[1] * k];
+    if (d > MAX) { c = basis[0] * 2; d = basis[1] * 2; }
+    if (Math.random() < .5) [a, b, c, d] = [c, d, a, b];
+  }
+  return { a, b, c, d, art };
+}
+
+function neueFrage() {
+  const q = frageErzeugen($('#quizArt').value);
+  S.quiz = q;
+  P.L = { n: q.b, an: new Set([...Array(q.a).keys()]) };
+  P.R = { n: q.d, an: new Set([...Array(q.c).keys()]) };
+  allesZeichnen();
+  $('#deckeL').innerHTML = `<div class="bruch">${bruchHtml(q.a, q.b)}</div>`;
+  $('#deckeR').innerHTML = `<div class="bruch">${bruchHtml(q.c, q.d)}</div>`;
+  $('#deckeL').hidden = $('#deckeR').hidden = false;
+  $('#quizKnoepfe').hidden = false; $('#quizWeiter').hidden = true;
+  $('#streifenBox').hidden = true;
+  hinweis('Erst überlegen: Wer bekommt mehr? Begründe deine Wahl.', 'warn');
+}
+
+document.querySelectorAll('[data-tipp]').forEach(k => k.addEventListener('click', () => {
+  const q = S.quiz; if (!q) return;
+  const links = q.a * q.d, rechts = q.c * q.b;          // Kreuzweise vergleichen, ohne Rundungsfehler
+  const richtig = links > rechts ? 'L' : links < rechts ? 'R' : '=';
+  $('#deckeL').hidden = $('#deckeR').hidden = true;
+  $('#quizKnoepfe').hidden = true; $('#quizWeiter').hidden = false;
+  if (S.zeigeStreifen) $('#streifenBox').hidden = false;
+  const ok = k.dataset.tipp === richtig;
+  hinweis((ok ? 'Richtig! ' : 'Schau genau hin! ') + begruendung(q, richtig), ok ? 'ok' : 'warn');
+  $('#neueFrage').focus();
+}));
+
+function begruendung(q, richtig) {
+  const gross = richtig === 'L' ? `${q.a}/${q.b}` : `${q.c}/${q.d}`;
+  if (richtig === '=') return `${q.a}/${q.b} und ${q.c}/${q.d} sind gleich viel – nur anders geschnitten.`;
+  if (q.art === 'stamm') return `${gross} ist mehr. Je mehr Stücke, desto kleiner ist jedes Stück.`;
+  if (q.art === 'nenner') return `${gross} ist mehr. Die Stücke sind gleich groß, also zählt, wie viele es sind.`;
+  if (q.art === 'zaehler') return `${gross} ist mehr. Gleich viele Stücke – aber diese sind größer.`;
+  return `${gross} ist mehr.`;
+}
+$('#neueFrage').addEventListener('click', neueFrage);
+$('#quizArt').addEventListener('change', () => { if (S.modus === 'quiz') neueFrage(); });
+
+/* ---------- Modus-Wechsel ---------- */
+document.querySelectorAll('[data-modus]').forEach(k => k.addEventListener('click', () => {
+  S.modus = k.dataset.modus;
+  document.querySelectorAll('[data-modus]').forEach(x => x.setAttribute('aria-pressed', x === k));
+  const quiz = S.modus === 'quiz';
+  $('#quizLeiste').hidden = !quiz; $('#quizFrage').hidden = !quiz;
+  $('#reglerL').hidden = $('#reglerR').hidden = quiz;
+  $('#fussText').hidden = quiz;
+  if (quiz) neueFrage();
+  else {
+    $('#deckeL').hidden = $('#deckeR').hidden = true;
+    $('#quizKnoepfe').hidden = $('#quizWeiter').hidden = true;
+    $('#streifenBox').hidden = !S.zeigeStreifen;
+    hinweis('');
+  }
+}));
+
+/* =========================================================
+   TAFEL-MODUS (16:9, ohne Scrollen)
+   Querformat ab 900 px Breite: feste Bühne 1600 × 900, skaliert.
+   ========================================================= */
+const BUEHNE_B = 1600, BUEHNE_H = 900;
+function buehneAnpassen() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const tafel = w >= 900 && w / h >= 1.3;
+  document.documentElement.classList.toggle('tafel', tafel);
+  const b = document.getElementById('tafelbuehne');
+  if (!tafel) { b.style.transform = ''; return; }
+  const s = Math.min(w / BUEHNE_B, h / BUEHNE_H);
+  b.style.transform = `translate(${(w - BUEHNE_B * s) / 2}px, ${(h - BUEHNE_H * s) / 2}px) scale(${s})`;
+}
+window.addEventListener('resize', buehneAnpassen);
+$('#vollbild').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+});
+
+buehneAnpassen();
+allesZeichnen();
+</script>
+</body>
+</html>

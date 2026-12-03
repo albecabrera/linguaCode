@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Winkel messen wie am Geodreieck: Tafelmodus zum gemeinsamen Erklären und Winkel-Minigolf zum Üben – mit Rückmeldung zur falschen Skala.">
+<title>Winkel &amp; Winkel-Minigolf</title>
+<style>
+/* =========================================================
+   1. FARBEN UND GRUNDWERTE (WCAG AA)
+   ========================================================= */
+:root {
+  --bg: #F6F4EF; --flaeche: #FFFFFF; --text: #1C2430; --text-leise: #3F4A5A; --rand: #D4D0C7;
+  --dunkel: #1E293B; --primaer: #1D4ED8;
+  --skala-aussen: #1D4ED8;   /* äußere Skala: 0° rechts */
+  --skala-innen: #B91C1C;    /* innere Skala: 0° links */
+  --winkel: #7C2D12;
+  --ok-hell: #DCFCE7; --ok-text: #14532D; --warn-hell: #FEF3C7; --warn-text: #78350F;
+  --fokus: #1D4ED8; --radius: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.kopf { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; padding: 8px 16px; background: var(--flaeche); border-bottom: 2px solid var(--rand); }
+.titel { font-size: 1.3rem; margin: 0; }
+.reiter { display: flex; gap: 6px; flex-wrap: wrap; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; }
+
+.knopf { min-height: 48px; min-width: 48px; padding: 8px 18px; border: 2px solid var(--text);
+  border-radius: 14px; background: var(--flaeche); font-weight: 600; }
+.knopf:active { transform: translateY(1px); }
+.knopf[aria-pressed="true"] { background: var(--dunkel); border-color: var(--dunkel); color: #fff; }
+.knopf-primaer { background: var(--primaer); border-color: var(--primaer); color: #fff; }
+.knopf-gross { min-height: 64px; padding: 12px 34px; font-size: 1.25rem; font-weight: 700; border: none;
+  border-radius: 18px; background: var(--dunkel); color: #fff; box-shadow: 0 5px 0 #000; }
+.knopf-gross:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+.knopf-gross:disabled { opacity: .5; }
+
+.leiste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--flaeche);
+  border: 2px solid var(--rand); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+.leiste label { font-weight: 600; }
+select { min-height: 48px; padding: 6px 10px; border: 2px solid var(--text); border-radius: 12px; background: #fff; }
+
+.buehne { background: var(--flaeche); border: 2px solid var(--rand); border-radius: var(--radius); padding: 10px; }
+.buehne.rasen { background: #2F6B2F; border-color: #1F4D1F; }
+svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+.info { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 12px; font-size: 1.3rem; font-weight: 700; }
+.hinweis { border-radius: 14px; padding: 12px 16px; margin-top: 14px; font-weight: 600; text-align: center; }
+.hinweis.ok { background: var(--ok-hell); color: var(--ok-text); }
+.hinweis.warn { background: var(--warn-hell); color: var(--warn-text); }
+.zentriert { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.eingabe { width: 130px; min-height: 60px; font-size: 1.7rem; text-align: center; border: 2px solid var(--text); border-radius: 12px; }
+.legende { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 8px; font-weight: 600; }
+.legende .a { color: var(--skala-aussen); } .legende .i { color: var(--skala-innen); }
+.punkte { font-size: 1.1rem; }
+
+/* =========================================================
+   TAFEL-MODUS (16:9, ohne Scrollen)
+   Feste Bühne 1600 × 900, per JS skaliert. Bedienung links,
+   Geodreieck bzw. Minigolf-Bahn füllt den Rest.
+   ========================================================= */
+html.tafel, html.tafel body { height: 100%; overflow: hidden; }
+html.tafel #tafelbuehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+  display: flex; flex-direction: column; overflow: hidden; }
+html.tafel #tafelbuehne > .kopf { position: static; flex: none; }
+html.tafel #tafelbuehne > main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 16px 20px; }
+html.tafel main > section { height: 100%; display: grid; grid-template-columns: 320px 1fr; grid-auto-rows: min-content;
+  column-gap: 20px; row-gap: 12px; align-content: start; }
+html.tafel main > section > * { grid-column: 1; margin: 0; }
+html.tafel main > section > .buehne { grid-column: 2; grid-row: 1 / -1; height: 100%; min-height: 0;
+  display: flex; align-items: center; justify-content: center; }
+/* Seitenleiste hat höchstens 4 Elemente – genau so viele Zeilen, damit keine leeren Abstände entstehen */
+html.tafel main > section { grid-template-rows: repeat(4, min-content) 1fr; }
+html.tafel .buehne svg { width: 100%; height: 100%; }
+html.tafel .leiste { flex-direction: column; align-items: stretch; margin: 0; }
+html.tafel .leiste select { width: 100%; }
+html.tafel .leiste { gap: 8px; padding: 10px; }
+html.tafel .info { gap: 4px 14px; align-items: baseline; font-size: 1.5rem; }
+html.tafel #tafel > .hinweis { font-size: .9rem; padding: 10px 12px; text-align: left; }
+html.tafel .legende { flex-direction: column; gap: 4px; align-items: flex-start; }
+html.tafel #golf .zentriert { justify-content: flex-start; }
+html.tafel #golf .hinweis { text-align: left; }
+</style>
+</head>
+<body>
+<div id="tafelbuehne">
+
+<header class="kopf">
+  <h1 class="titel">Winkel &amp; Winkel-Minigolf</h1>
+  <nav class="reiter" aria-label="Modus wählen">
+    <button class="knopf" data-modus="tafel" aria-pressed="true">Tafel: Winkel zeigen</button>
+    <button class="knopf" data-modus="golf" aria-pressed="false">⛳ Winkel-Minigolf</button>
+    <button class="knopf" id="vollbild">⛶ Vollbild</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= TAFELMODUS ================= -->
+  <section id="tafel">
+    <div class="leiste">
+      <button class="knopf" id="schenkelSeite" aria-pressed="false">Fester Schenkel: rechts</button>
+      <button class="knopf" id="gradZeigen" aria-pressed="true">Gradzahl zeigen</button>
+      <button class="knopf" id="geoZeigen" aria-pressed="true">Geodreieck zeigen</button>
+      <button class="knopf" id="skalaHilfe" aria-pressed="false">Richtige Skala hervorheben</button>
+      <button class="knopf" id="einrasten" aria-pressed="false">Auf 5° einrasten</button>
+    </div>
+    <div class="buehne">
+      <svg id="tafelSvg" viewBox="0 0 800 470" role="img" aria-label="Winkel mit Geodreieck. Ziehe den beweglichen Schenkel."></svg>
+    </div>
+    <div class="info" aria-live="polite">
+      <span id="tafelGrad">60°</span>
+      <span id="tafelArt">spitzer Winkel</span>
+    </div>
+    <div class="legende">
+      <span class="a">■ äußere Skala: 0° rechts</span>
+      <span class="i">■ innere Skala: 0° links</span>
+    </div>
+    <p class="hinweis warn" style="margin-top:14px">
+      Merksatz: Lies an der Skala ab, die beim <strong>liegenden Schenkel bei 0</strong> anfängt.
+    </p>
+  </section>
+
+  <!-- ================= MINIGOLF ================= -->
+  <section id="golf" hidden>
+    <div class="leiste">
+      <label for="stufe">Stufe:</label>
+      <select id="stufe">
+        <option value="1">1 – Zehnerwinkel, Schenkel rechts</option>
+        <option value="2">2 – Fünferwinkel, Schenkel wechselt</option>
+        <option value="3">3 – jeder Winkel, Schenkel wechselt</option>
+      </select>
+      <button class="knopf" id="golfGeo" aria-pressed="true">Geodreieck zeigen</button>
+      <span class="punkte" id="punkte" aria-live="polite"></span>
+    </div>
+    <div class="buehne rasen">
+      <svg id="golfSvg" viewBox="0 0 800 470" role="img" aria-label="Minigolf-Bahn: Miss den Winkel zum Loch."></svg>
+    </div>
+    <div class="zentriert">
+      <label for="golfEingabe" style="font-weight:700;font-size:1.2rem">Winkel:</label>
+      <input id="golfEingabe" class="eingabe" inputmode="numeric" autocomplete="off" aria-describedby="golfHinweis">
+      <span style="font-size:1.6rem;font-weight:700">°</span>
+      <button class="knopf-gross" id="abschlag">Abschlag! ⛳</button>
+      <button class="knopf" id="naechstesLoch" hidden>Nächstes Loch →</button>
+    </div>
+    <div class="hinweis warn" id="golfHinweis" aria-live="polite">Miss den Winkel zwischen Start-Schenkel und Loch.</div>
+  </section>
+</main>
+</div>
+
+<script>
+/* =========================================================
+   GEOMETRIE-HILFEN
+   Mittelpunkt des Geodreiecks: (CX, CY). Winkel werden vom
+   festen Schenkel aus gemessen, gegen den Uhrzeigersinn (rechts)
+   bzw. im Uhrzeigersinn (links) – genau wie beim echten Messen.
+   ========================================================= */
+const CX = 400, CY = 430, R = 340;
+const NS = 'http://www.w3.org/2000/svg';
+const rad = (g) => g * Math.PI / 180;
+
+/** Punkt auf dem Kreis für einen Winkel, gemessen vom festen Schenkel. */
+function punkt(grad, r, seite) {
+  const echt = seite === 'links' ? 180 - grad : grad;  // Bildschirmwinkel ab rechts
+  return [CX + r * Math.cos(rad(echt)), CY - r * Math.sin(rad(echt))];
+}
+
+function el(name, attrs = {}, eltern) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (eltern) eltern.appendChild(e);
+  return e;
+}
+
+/** Zeichnet ein Geodreieck-Halbrund mit äußerer und innerer Skala. */
+function geodreieck(svg, hervorheben) {
+  const g = el('g', { 'aria-hidden': 'true' }, svg);
+  el('path', { d: `M ${CX - R - 20} ${CY} A ${R + 20} ${R + 20} 0 0 1 ${CX + R + 20} ${CY} Z`,
+    fill: 'rgba(219,234,254,.55)', stroke: '#64748B', 'stroke-width': 2 }, g);
+  for (let a = 0; a <= 180; a++) {
+    const lang = a % 10 === 0 ? 26 : a % 5 === 0 ? 17 : 9;
+    const [x1, y1] = punkt(a, R + 20, 'rechts');
+    const [x2, y2] = punkt(a, R + 20 - lang, 'rechts');
+    el('line', { x1, y1, x2, y2, stroke: '#1C2430', 'stroke-width': a % 10 === 0 ? 2 : 1 }, g);
+    if (a % 10 === 0) {
+      // äußere Skala (0 rechts)
+      const [ax, ay] = punkt(a, R - 22, 'rechts');
+      el('text', { x: ax, y: ay + 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700,
+        fill: '#1D4ED8', opacity: hervorheben === 'innen' ? .25 : 1 }, g).textContent = a;
+      // innere Skala (0 links)
+      const [ix, iy] = punkt(a, R - 50, 'rechts');
+      el('text', { x: ix, y: iy + 6, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700,
+        fill: '#B91C1C', opacity: hervorheben === 'aussen' ? .25 : 1 }, g).textContent = 180 - a;
+    }
+  }
+  el('circle', { cx: CX, cy: CY, r: 5, fill: '#1C2430' }, g);
+  return g;
+}
+
+/** Winkelbogen mit Beschriftung zwischen festem Schenkel und Winkel. */
+function bogen(svg, grad, seite, beschriften) {
+  const r = 70;
+  const [x0, y0] = punkt(0, r, seite);
+  const [x1, y1] = punkt(grad, r, seite);
+  const sweep = seite === 'links' ? 1 : 0;
+  el('path', { d: `M ${CX} ${CY} L ${x0} ${y0} A ${r} ${r} 0 0 ${sweep} ${x1} ${y1} Z`,
+    fill: 'rgba(124,45,18,.18)', stroke: '#7C2D12', 'stroke-width': 3 }, svg);
+  if (beschriften) {
+    const [tx, ty] = punkt(grad / 2, r + 38, seite);
+    el('text', { x: tx, y: ty + 8, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#7C2D12' }, svg)
+      .textContent = grad + '°';
+  }
+}
+
+function winkelArt(g) {
+  if (g === 0) return 'Nullwinkel';
+  if (g < 90) return 'spitzer Winkel';
+  if (g === 90) return 'rechter Winkel';
+  if (g < 180) return 'stumpfer Winkel';
+  return 'gestreckter Winkel';
+}
+
+/* =========================================================
+   TAFELMODUS
+   ========================================================= */
+const T = { grad: 60, seite: 'rechts', zeigeGrad: true, zeigeGeo: true, hilfe: false, raster: 1 };
+const tafelSvg = document.getElementById('tafelSvg');
+
+function tafelZeichnen() {
+  tafelSvg.innerHTML = '';
+  if (T.zeigeGeo) geodreieck(tafelSvg, T.hilfe ? (T.seite === 'rechts' ? 'aussen' : 'innen') : null);
+  bogen(tafelSvg, T.grad, T.seite, T.zeigeGrad);
+  const [fx, fy] = punkt(0, 380, T.seite);
+  el('line', { x1: CX, y1: CY, x2: fx, y2: fy, stroke: '#1C2430', 'stroke-width': 6, 'stroke-linecap': 'round' }, tafelSvg);
+  const [bx, by] = punkt(T.grad, 380, T.seite);
+  el('line', { x1: CX, y1: CY, x2: bx, y2: by, stroke: '#1C2430', 'stroke-width': 6, 'stroke-linecap': 'round' }, tafelSvg);
+  // Griff zum Ziehen
+  const griff = el('circle', { cx: bx, cy: by, r: 22, fill: '#7C2D12', stroke: '#fff', 'stroke-width': 4,
+    tabindex: 0, role: 'slider', 'aria-label': 'Beweglicher Schenkel', 'aria-valuemin': 0, 'aria-valuemax': 180,
+    'aria-valuenow': T.grad, style: 'cursor:grab' }, tafelSvg);
+  griff.addEventListener('keydown', (e) => {
+    T.fokusGriff = true;
+    if (['ArrowUp', 'ArrowRight'].includes(e.key)) { T.grad = Math.min(180, T.grad + 1); e.preventDefault(); tafelZeichnen(); }
+    if (['ArrowDown', 'ArrowLeft'].includes(e.key)) { T.grad = Math.max(0, T.grad - 1); e.preventDefault(); tafelZeichnen(); }
+  });
+  document.getElementById('tafelGrad').textContent = T.zeigeGrad ? T.grad + '°' : '?°';
+  document.getElementById('tafelArt').textContent = winkelArt(T.grad);
+  if (T.fokusGriff) { griff.focus(); T.fokusGriff = false; }
+}
+
+function svgPunkt(svg, e) {
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+let zieht = false;
+tafelSvg.addEventListener('pointerdown', (e) => { zieht = true; tafelSvg.setPointerCapture(e.pointerId); ziehen(e); });
+tafelSvg.addEventListener('pointermove', (e) => { if (zieht) ziehen(e); });
+['pointerup', 'pointercancel'].forEach(t => tafelSvg.addEventListener(t, () => { zieht = false; }));
+function ziehen(e) {
+  const p = svgPunkt(tafelSvg, e);
+  let g = Math.atan2(CY - p.y, p.x - CX) * 180 / Math.PI;
+  if (g < 0) g = p.x > CX ? 0 : 180;          // unterhalb der Grundlinie festhalten
+  if (T.seite === 'links') g = 180 - g;
+  g = Math.round(g / T.raster) * T.raster;
+  T.grad = Math.max(0, Math.min(180, g));
+  tafelZeichnen();
+}
+
+function umschalter(id, fn) {
+  const k = document.getElementById(id);
+  k.addEventListener('click', () => { const an = k.getAttribute('aria-pressed') !== 'true'; k.setAttribute('aria-pressed', an); fn(an, k); });
+}
+umschalter('gradZeigen', (an) => { T.zeigeGrad = an; tafelZeichnen(); });
+umschalter('geoZeigen', (an) => { T.zeigeGeo = an; tafelZeichnen(); });
+umschalter('skalaHilfe', (an) => { T.hilfe = an; tafelZeichnen(); });
+umschalter('einrasten', (an) => { T.raster = an ? 5 : 1; T.grad = Math.round(T.grad / T.raster) * T.raster; tafelZeichnen(); });
+umschalter('schenkelSeite', (an, k) => { T.seite = an ? 'links' : 'rechts'; k.textContent = 'Fester Schenkel: ' + T.seite; tafelZeichnen(); });
+
+/* =========================================================
+   WINKEL-MINIGOLF
+   Didaktik: Das Kind misst den Winkel und „schlägt“ in genau diese
+   Richtung. Die Rückmeldung ist nicht nur richtig/falsch, sondern
+   benennt typische Fehler (v. a. die falsche Skala: 30° statt 150°).
+   ========================================================= */
+const G = { loch: 1, maxLoecher: 9, schlaege: 0, treffer: 0, grad: 0, seite: 'rechts', abstand: 260,
+  zeigeGeo: true, ball: null, fertig: false, versucheLoch: 0 };
+const golfSvg = document.getElementById('golfSvg');
+const TOLERANZ = 2;   // so viele Grad Abweichung zählen noch als Treffer
+
+function zufall(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+function neuesLoch() {
+  const stufe = +document.getElementById('stufe').value;
+  if (stufe === 1) { G.grad = zufall(1, 17) * 10; G.seite = 'rechts'; }
+  else if (stufe === 2) { G.grad = zufall(1, 35) * 5; G.seite = Math.random() < .5 ? 'rechts' : 'links'; }
+  else { G.grad = zufall(5, 175); G.seite = Math.random() < .5 ? 'rechts' : 'links'; }
+  if (G.grad === 90 && stufe > 1) G.grad = 95;     // 90° ist auf beiden Skalen gleich – kein Lerneffekt
+  G.abstand = zufall(200, 290);
+  G.ball = [CX, CY]; G.fertig = false; G.versucheLoch = 0;
+  document.getElementById('golfEingabe').value = '';
+  document.getElementById('abschlag').disabled = false;
+  document.getElementById('naechstesLoch').hidden = true;
+  golfHinweis('Miss den Winkel zwischen Start-Schenkel und Loch.', 'warn');
+  golfZeichnen();
+  punkteZeigen();
+}
+
+function golfZeichnen(schussGrad) {
+  golfSvg.innerHTML = '';
+  // Bahnrand
+  el('path', { d: `M 30 ${CY + 20} L 30 60 Q 30 20 70 20 L 730 20 Q 770 20 770 60 L 770 ${CY + 20} Z`,
+    fill: '#3F8A3F', stroke: '#1F4D1F', 'stroke-width': 8 }, golfSvg);
+  if (G.zeigeGeo) geodreieck(golfSvg, null);
+  // Start-Schenkel (fest)
+  const [fx, fy] = punkt(0, 360, G.seite);
+  el('line', { x1: CX, y1: CY, x2: fx, y2: fy, stroke: '#FFFFFF', 'stroke-width': 6, 'stroke-linecap': 'round' }, golfSvg);
+  const [lx, ly] = punkt(0, 300, G.seite);
+  el('text', { x: lx, y: ly - 14, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#fff' }, golfSvg)
+    .textContent = 'Start-Schenkel';
+  // Linie zum Loch (zweiter Schenkel)
+  const [hx, hy] = punkt(G.grad, G.abstand, G.seite);
+  el('line', { x1: CX, y1: CY, x2: hx, y2: hy, stroke: '#FDE68A', 'stroke-width': 4, 'stroke-dasharray': '10 8' }, golfSvg);
+  // Loch mit Fahne
+  el('circle', { cx: hx, cy: hy, r: 16, fill: '#0B0B0B' }, golfSvg);
+  el('line', { x1: hx + 4, y1: hy, x2: hx + 4, y2: hy - 62, stroke: '#F8FAFC', 'stroke-width': 4 }, golfSvg);
+  el('path', { d: `M ${hx + 6} ${hy - 62} L ${hx + 42} ${hy - 50} L ${hx + 6} ${hy - 38} Z`, fill: '#DC2626' }, golfSvg);
+  // Schussbahn des letzten Versuchs
+  if (schussGrad != null) {
+    const [sx, sy] = punkt(schussGrad, G.abstand + 40, G.seite);
+    el('line', { x1: CX, y1: CY, x2: sx, y2: sy, stroke: '#FFFFFF', 'stroke-width': 2, 'stroke-dasharray': '4 6', opacity: .8 }, golfSvg);
+  }
+  // Abschlag + Ball
+  el('rect', { x: CX - 22, y: CY - 8, width: 44, height: 16, rx: 6, fill: '#1F4D1F' }, golfSvg);
+  G.ballEl = el('circle', { cx: G.ball[0], cy: G.ball[1], r: 11, fill: '#FFFFFF', stroke: '#1C2430', 'stroke-width': 2 }, golfSvg);
+}
+
+function golfHinweis(text, art) {
+  const h = document.getElementById('golfHinweis'); h.textContent = text; h.className = 'hinweis ' + art;
+}
+function punkteZeigen() {
+  document.getElementById('punkte').textContent = `Loch ${G.loch}/${G.maxLoecher} · Schläge: ${G.schlaege} · Treffer: ${G.treffer}`;
+}
+
+/**
+ * Rückmeldung, wenn der Schlag daneben ging.
+ * @param {number} eingabe  – der Winkel, den das Kind eingegeben hat
+ * @param {number} richtig  – der tatsächliche Winkel zum Loch
+ * @param {string} seite    – 'rechts' oder 'links' (wo der Start-Schenkel liegt)
+ * @returns {string} ein kurzer, kindgerechter Hinweis
+ *
+ * Didaktik: Die Rückmeldung nennt nie die Lösung, sondern lenkt den
+ * Blick auf die Ursache. Geprüft wird vom häufigsten Fehler abwärts:
+ *  1. falsche Skala (Eingabe ≈ 180° − richtig)
+ *  2. Winkelart verwechselt (spitz ↔ stumpf) → erst schätzen
+ *  3. knapp daneben → Ablesefehler bei den kleinen Strichen
+ *  4. sonst: Richtung angeben (zu groß / zu klein)
+ */
+function diagnoseFehler(eingabe, richtig, seite) {
+  const abweichung = Math.abs(eingabe - richtig);
+  const skala = seite === 'rechts' ? 'blaue äußere' : 'rote innere';
+
+  // 1. Falsche Skala: Der Fehler, für den das Spiel gemacht ist
+  if (Math.abs(eingabe - (180 - richtig)) <= 3) {
+    return `Fast! Du hast an der falschen Skala abgelesen. Dein Start-Schenkel liegt ${seite} – ` +
+           `such die Skala, die dort bei 0 anfängt (die ${skala}).`;
+  }
+  // 2. Winkelart verwechselt: Schätzen hätte den Fehler verhindert
+  if ((richtig < 90) !== (eingabe < 90) && eingabe !== 90) {
+    return `Schätz erst einmal: Ist der Winkel zum Loch spitz (kleiner als 90°) oder stumpf (größer als 90°)?`;
+  }
+  // 3. Knapp daneben: Ablesefehler bei den Gradstrichen
+  if (abweichung <= 6) {
+    return `Ganz knapp – nur ${abweichung}° daneben! Zähl die kleinen Striche genau: Jeder Strich ist 1°.`;
+  }
+  // 4. Sonst: Richtung angeben
+  return `Daneben – dein Winkel war zu ${eingabe > richtig ? 'groß' : 'klein'}. ` +
+         `Leg das Geodreieck in Gedanken an und miss noch einmal.`;
+}
+
+function abschlag() {
+  if (G.fertig) return;
+  const roh = document.getElementById('golfEingabe').value.replace(',', '.').trim();
+  const eingabe = Math.round(parseFloat(roh));
+  if (isNaN(eingabe) || eingabe < 0 || eingabe > 180) {
+    golfHinweis('Gib einen Winkel zwischen 0° und 180° ein.', 'warn'); return;
+  }
+  G.schlaege++; G.versucheLoch++;
+  document.getElementById('abschlag').disabled = true;
+  const treffer = Math.abs(eingabe - G.grad) <= TOLERANZ;
+  const ziel = punkt(eingabe, treffer ? G.abstand : G.abstand + 30, G.seite);
+  golfZeichnen(eingabe);
+  // Ball rollen lassen
+  const start = performance.now(), dauer = 900;
+  function schritt(t) {
+    const f = Math.min(1, (t - start) / dauer), e = 1 - Math.pow(1 - f, 3);
+    G.ballEl.setAttribute('cx', CX + (ziel[0] - CX) * e);
+    G.ballEl.setAttribute('cy', CY + (ziel[1] - CY) * e);
+    if (f < 1) return requestAnimationFrame(schritt);
+    if (treffer) {
+      G.ballEl.setAttribute('r', 6);
+      G.treffer++; G.fertig = true;
+      golfHinweis(G.versucheLoch === 1 ? `Hole in one! ${G.grad}° 🎉` : `Eingelocht! Es waren ${G.grad}°.`, 'ok');
+      document.getElementById('naechstesLoch').hidden = false;
+      document.getElementById('naechstesLoch').focus();
+    } else {
+      G.ball = [CX, CY];
+      golfHinweis(diagnoseFehler(eingabe, G.grad, G.seite), 'warn');
+      document.getElementById('abschlag').disabled = false;
+      setTimeout(() => golfZeichnen(eingabe), 700);
+    }
+    punkteZeigen();
+  }
+  requestAnimationFrame(schritt);
+}
+
+document.getElementById('abschlag').addEventListener('click', abschlag);
+document.getElementById('golfEingabe').addEventListener('keydown', (e) => { if (e.key === 'Enter') abschlag(); });
+document.getElementById('naechstesLoch').addEventListener('click', () => {
+  if (G.loch >= G.maxLoecher) {
+    golfHinweis(`Runde geschafft: ${G.treffer} Löcher mit ${G.schlaege} Schlägen. Neue Runde startet.`, 'ok');
+    G.loch = 1; G.schlaege = 0; G.treffer = 0;
+    setTimeout(neuesLoch, 2500); return;
+  }
+  G.loch++; neuesLoch();
+});
+document.getElementById('stufe').addEventListener('change', () => { G.loch = 1; G.schlaege = 0; G.treffer = 0; neuesLoch(); });
+umschalter('golfGeo', (an) => { G.zeigeGeo = an; golfZeichnen(); });
+
+/* =========================================================
+   MODUS-WECHSEL & START
+   ========================================================= */
+document.querySelectorAll('[data-modus]').forEach(k => k.addEventListener('click', () => {
+  const m = k.dataset.modus;
+  document.querySelectorAll('[data-modus]').forEach(x => x.setAttribute('aria-pressed', x.dataset.modus === m));
+  document.getElementById('tafel').hidden = m !== 'tafel';
+  document.getElementById('golf').hidden = m !== 'golf';
+  if (m === 'golf' && G.ball === null) neuesLoch();
+}));
+/* =========================================================
+   TAFEL-MODUS (16:9, ohne Scrollen)
+   Querformat ab 900 px Breite: feste Bühne 1600 × 900, skaliert.
+   Die Zieh-Logik rechnet über getScreenCTM – funktioniert auch skaliert.
+   ========================================================= */
+const BUEHNE_B = 1600, BUEHNE_H = 900;
+function buehneAnpassen() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const tafel = w >= 900 && w / h >= 1.3;
+  document.documentElement.classList.toggle('tafel', tafel);
+  const b = document.getElementById('tafelbuehne');
+  if (!tafel) { b.style.transform = ''; return; }
+  const s = Math.min(w / BUEHNE_B, h / BUEHNE_H);
+  b.style.transform = `translate(${(w - BUEHNE_B * s) / 2}px, ${(h - BUEHNE_H * s) / 2}px) scale(${s})`;
+}
+window.addEventListener('resize', buehneAnpassen);
+document.getElementById('vollbild').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+});
+
+buehneAnpassen();
+tafelZeichnen();
+</script>
+</body>
+</html>
