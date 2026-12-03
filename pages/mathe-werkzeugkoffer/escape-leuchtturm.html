@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mathe-Escape-Room für den Beamer (Klasse 3–4): Das Licht im Leuchtturm – fünf Rätsel zu Zahlenmauer, Zahlenfolge, Stellenwert, Geometrie und Uhrzeit, mit gestuften Hilfen.">
+<title>Escape-Room: Das Licht im Leuchtturm</title>
+<style>
+/* =========================================================
+   1. FARBEN UND GRUNDWERTE (WCAG AA)
+   Dunkles Beamer-Design: helle Schrift auf Nachtblau.
+   ========================================================= */
+:root {
+  --nacht: #0F1B2D; --nacht-2: #1B2B44; --karte: #F8F5EC; --text: #1C2430; --hell: #F8FAFC;
+  --gold: #FACC15; --gold-dunkel: #854D0E; --rand: #334155;
+  --ok-hell: #DCFCE7; --ok-text: #14532D; --warn-hell: #FEF3C7; --warn-text: #78350F;
+  --fokus: #FACC15; --radius: 20px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--nacht); color: var(--hell); min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h2 { font-size: 1.6rem; margin: 0 0 8px; }
+
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px; background: var(--nacht-2); border-bottom: 2px solid var(--rand); }
+.titel { font-size: 1.25rem; margin: 0; }
+.fortschritt { display: flex; gap: 8px; }
+.schluessel { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  border: 3px solid var(--rand); color: #94A3B8; }
+.schluessel.offen { background: var(--gold); border-color: var(--gold); color: #1C2430; }
+.schluessel.jetzt { border-color: var(--gold); color: var(--gold); }
+.uhr { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.2em; text-align: right; }
+.uhr.knapp { color: #FCA5A5; }
+
+main { max-width: 1150px; margin: 0 auto; padding: 22px 16px 60px; }
+
+.knopf { min-height: 48px; min-width: 48px; padding: 8px 18px; border: 2px solid var(--hell); border-radius: 14px;
+  background: transparent; font-weight: 600; }
+.knopf:active { transform: translateY(1px); }
+.knopf-gold { min-height: 64px; padding: 12px 34px; font-size: 1.25rem; font-weight: 800; border: none; border-radius: 18px;
+  background: var(--gold); color: #1C2430; box-shadow: 0 5px 0 var(--gold-dunkel); }
+.knopf-gold:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gold-dunkel); }
+
+/* =========================================================
+   2. RAUM-KARTE
+   ========================================================= */
+.raum { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 860px) { .raum { grid-template-columns: 1fr; } }
+.geschichte { background: var(--nacht-2); border: 2px solid var(--rand); border-radius: var(--radius); padding: 20px; }
+.geschichte p { margin: 0 0 12px; font-size: 1.05rem; }
+.raetsel { background: var(--karte); color: var(--text); border-radius: var(--radius); padding: 20px; }
+.raetsel .frage { font-size: 1.25rem; font-weight: 700; margin: 0 0 14px; }
+.raetsel svg { width: 100%; height: auto; display: block; }
+
+.eingabe-zeile { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+.code { width: 200px; min-height: 64px; font-size: 2rem; font-weight: 800; text-align: center; letter-spacing: .15em;
+  border: 3px solid var(--text); border-radius: 14px; background: #fff; color: var(--text); }
+.raetsel .knopf { border-color: var(--text); color: var(--text); }
+
+.hinweis { border-radius: 14px; padding: 12px 16px; margin-top: 14px; font-weight: 600; }
+.hinweis.ok { background: var(--ok-hell); color: var(--ok-text); }
+.hinweis.warn { background: var(--warn-hell); color: var(--warn-text); }
+.hilfen { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.hilfe { background: #E0E7FF; color: #1E1B4B; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.wackeln { animation: wackeln .4s; }
+@keyframes wackeln { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+/* Zahlenmauer als Raster */
+.mauer { display: grid; gap: 6px; justify-content: center; margin: 6px auto; }
+.mauer .reihe { display: flex; gap: 6px; justify-content: center; }
+.stein { width: 110px; height: 62px; display: grid; place-items: center; font-size: 1.7rem; font-weight: 800;
+  background: #FDE2C4; border: 3px solid #9A3412; border-radius: 6px; color: #1C2430; }
+.stein.leer { background: #fff; color: #9A3412; }
+
+/* Start- und Zielbildschirm */
+.buehne { text-align: center; max-width: 820px; margin: 10px auto; }
+.buehne p { font-size: 1.15rem; }
+.leuchtturm { width: min(320px, 70vw); margin: 0 auto 10px; display: block; }
+.strahl { opacity: 0; transition: opacity 1.2s; }
+.an .strahl { opacity: 1; animation: drehen 3s linear infinite; transform-origin: 160px 92px; }
+@keyframes drehen { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .an .strahl { animation: none; } }
+.lehrkraft { background: var(--nacht-2); border: 2px dashed var(--rand); border-radius: 16px; padding: 14px 18px; text-align: left; margin-top: 20px; font-size: .9rem; }
+.lehrkraft summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; }
+.lehrkraft table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+.lehrkraft td, .lehrkraft th { border-bottom: 1px solid var(--rand); padding: 6px 8px; text-align: left; vertical-align: top; }
+
+/* =========================================================
+   3. TAFEL-MODUS (16:9, ohne Scrollen)
+   Feste Bühne 1600 × 900, per JS skaliert.
+   ========================================================= */
+html.tafel, html.tafel body { height: 100%; min-height: 0; overflow: hidden; }
+html.tafel #tafelbuehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+  display: flex; flex-direction: column; overflow: hidden; }
+html.tafel #tafelbuehne > .kopf { flex: none; }
+html.tafel #tafelbuehne > main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 18px 24px; overflow: auto; }
+html.tafel .raum { grid-template-columns: 1fr 1.15fr; height: 100%; }
+html.tafel .geschichte p { font-size: 1.15rem; }
+html.tafel .hilfe { font-size: 1rem; }
+html.tafel .raetsel svg { max-height: 400px; max-width: 100% !important; }
+html.tafel .raetsel .frage { font-size: 1.4rem; }
+html.tafel .stein { width: 140px; height: 80px; font-size: 2.2rem; }
+html.tafel .buehne { margin: 0 auto; }
+html.tafel .buehne p { margin: 6px 0; }
+html.tafel .leuchtturm { width: 210px; margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<div id="tafelbuehne">
+<header class="kopf">
+  <h1 class="titel">🔦 Das Licht im Leuchtturm</h1>
+  <div class="fortschritt" id="fortschritt" aria-label="Geöffnete Schlösser"></div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <span class="uhr" id="uhr" aria-live="off">30:00</span>
+    <button class="knopf" id="vollbild">Vollbild</button>
+  </div>
+</header>
+
+<main id="inhalt"></main>
+</div>
+
+<script>
+/* =========================================================
+   1. DIE RÄUME
+   Jeder Raum: Geschichte, Rätsel (HTML/SVG), Lösung, 3 gestufte Hilfen.
+   Kompetenzen nach den Bildungsstandards (Primarstufe):
+   Problemlösen, Muster & Strukturen, Zahlen & Operationen,
+   Raum & Form, Größen & Messen.
+   ========================================================= */
+const RAEUME = [
+  {
+    titel: 'Die Tür unten',
+    geschichte: [
+      'Leuchtturmwärterin Ida hat ein Problem: Ein Sturm zieht auf, und heute Abend muss das Licht oben im Turm leuchten – sonst finden die Fischerboote nicht nach Hause.',
+      'Aber Ida hat sich ausgesperrt! Die Tür ist mit einer Zahlenmauer verschlossen. Jeder Stein ist die Summe der beiden Steine darunter.',
+    ],
+    frage: 'Welche Zahl gehört in den unteren mittleren Stein?',
+    bild: () => `
+      <div class="mauer" aria-label="Zahlenmauer: oben 47, Mitte zwei leere Steine, unten 9, leer, 14">
+        <div class="reihe"><div class="stein">47</div></div>
+        <div class="reihe"><div class="stein leer">?</div><div class="stein leer">?</div></div>
+        <div class="reihe"><div class="stein">9</div><div class="stein leer">?</div><div class="stein">14</div></div>
+      </div>`,
+    loesung: '12',
+    hilfen: [
+      'Probiert eine Zahl aus! Setzt z. B. 10 unten in die Mitte und rechnet die Mauer nach oben aus. Ist es zu viel oder zu wenig?',
+      'Der mittlere Stein unten wird für BEIDE Steine in der Mitte gebraucht. Er zählt also doppelt nach oben.',
+      '9 + 14 = 23. Bis 47 fehlen noch 24. Der mittlere Stein zählt doppelt: Welche Zahl ist doppelt genommen 24?',
+    ],
+    kompetenz: 'Problemlösen, Zahlenmauern (Kl. 3)',
+  },
+  {
+    titel: 'Das Blinkzeichen',
+    geschichte: [
+      'Die Tür springt auf! Im Erdgeschoss steht ein alter Signalkasten. Ein Lämpchen blinkt immer wieder in Gruppen.',
+      'Ida hat die Gruppen notiert. Die nächste Zahl ist der Code für die Kellerklappe.',
+    ],
+    frage: 'Wie geht die Zahlenfolge weiter?',
+    bild: () => {
+      const z = [1, 3, 7, 15, 31, '?'];
+      return `<svg viewBox="0 0 600 140" role="img" aria-label="Zahlenfolge 1, 3, 7, 15, 31, Fragezeichen">
+        ${z.map((n, i) => `
+          <circle cx="${55 + i * 98}" cy="62" r="42" fill="${n === '?' ? '#fff' : '#FACC15'}" stroke="#854D0E" stroke-width="5"/>
+          <text x="${55 + i * 98}" y="76" text-anchor="middle" font-size="38" font-weight="800" fill="#1C2430">${n}</text>`).join('')}
+        <text x="300" y="132" text-anchor="middle" font-size="18" fill="#3F4A5A">Blinkgruppen der Signallampe</text>
+      </svg>`;
+    },
+    loesung: '63',
+    hilfen: [
+      'Schaut, wie viel von einer Zahl zur nächsten dazukommt. Schreibt die Unterschiede auf.',
+      'Die Unterschiede sind +2, +4, +8, +16 … Was fällt euch an diesen Zahlen auf?',
+      'Die Unterschiede verdoppeln sich. Nach +16 kommt +32. Oder anders: Jede Zahl verdoppeln und 1 dazu.',
+    ],
+    kompetenz: 'Muster und Strukturen (Kl. 3–4)',
+  },
+  {
+    titel: 'Das Zahlenschloss',
+    geschichte: [
+      'Im Keller liegt die Werkzeugkiste mit der neuen Glühbirne. Sie hat ein Zahlenschloss mit drei Rädchen.',
+      'Auf einem Zettel hat Ida sich drei Hinweise aufgeschrieben – die Zahl selbst hat sie natürlich vergessen.',
+    ],
+    frage: 'Welche dreistellige Zahl öffnet das Schloss?',
+    bild: () => `
+      <svg viewBox="0 0 560 150" role="img" aria-label="Zahlenschloss mit drei Rädchen H, Z, E">
+        <rect x="120" y="10" width="320" height="130" rx="22" fill="#475569"/>
+        ${['H', 'Z', 'E'].map((b, i) => `
+          <rect x="${150 + i * 90}" y="34" width="70" height="82" rx="10" fill="#fff" stroke="#1C2430" stroke-width="4"/>
+          <text x="${185 + i * 90}" y="90" text-anchor="middle" font-size="44" font-weight="800" fill="#1C2430">?</text>
+          <text x="${185 + i * 90}" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${b}</text>`).join('')}
+      </svg>
+      <ol style="font-size:1.15rem;font-weight:600;margin:12px 0 0;padding-left:1.4em">
+        <li>Die Zahl liegt zwischen 300 und 400.</li>
+        <li>Die Zehnerziffer ist doppelt so groß wie die Hunderterziffer.</li>
+        <li>Wenn man alle drei Ziffern addiert, kommt 14 heraus.</li>
+      </ol>`,
+    loesung: '365',
+    hilfen: [
+      'Fangt mit dem ersten Hinweis an: Welche Ziffer steht dann ganz sicher bei den Hundertern?',
+      'Die Hunderterziffer ist 3. Was ist das Doppelte von 3? Das ist die Zehnerziffer.',
+      '3 + 6 = 9. Welche Ziffer fehlt noch bis 14?',
+    ],
+    kompetenz: 'Stellenwerte, logisches Schließen (Kl. 3)',
+  },
+  {
+    titel: 'Das Fenster im Treppenhaus',
+    geschichte: [
+      'Mit der Glühbirne geht es nach oben. Doch auf halber Höhe ist die Treppe durch ein Gitter versperrt. Daneben ein Fenster mit Sprossen.',
+      'Auf dem Gitter steht: „Zähle ALLE Quadrate in diesem Fenster. Die Zahl ist der Code.“',
+    ],
+    frage: 'Wie viele Quadrate seht ihr insgesamt?',
+    bild: () => {
+      let s = '<svg viewBox="0 0 320 320" role="img" aria-label="Fenster mit 3 mal 3 Feldern" style="max-width:330px;margin:0 auto">';
+      s += '<rect x="20" y="20" width="280" height="280" fill="#BFDBFE" stroke="#78350F" stroke-width="12"/>';
+      for (let i = 1; i < 3; i++) {
+        s += `<line x1="${20 + i * 93.3}" y1="20" x2="${20 + i * 93.3}" y2="300" stroke="#78350F" stroke-width="9"/>`;
+        s += `<line x1="20" y1="${20 + i * 93.3}" x2="300" y2="${20 + i * 93.3}" stroke="#78350F" stroke-width="9"/>`;
+      }
+      return s + '</svg>';
+    },
+    loesung: '14',
+    hilfen: [
+      'Es sind mehr als 9! Auch größere Quadrate zählen, die aus mehreren kleinen bestehen.',
+      'Zählt geordnet: erst die kleinen (1 × 1), dann die mittleren (2 × 2), dann das ganz große (3 × 3).',
+      '9 kleine Quadrate, 4 mittlere Quadrate und 1 großes. Zusammen?',
+    ],
+    kompetenz: 'Raum und Form, systematisch zählen (Kl. 3–4)',
+  },
+  {
+    titel: 'Wettlauf mit der Sonne',
+    geschichte: [
+      'Das Gitter ist offen! Jetzt nur noch die Wendeltreppe hinauf zur Lampe. Die Sonne geht heute um 16:35 Uhr unter.',
+      'Ida startet unten um 16:28 Uhr. Die Treppe hat 120 Stufen. Ida schafft 20 Stufen in einer Minute.',
+    ],
+    frage: 'Um wie viel Uhr ist Ida oben? Gebt die Uhrzeit ohne Doppelpunkt ein (z. B. 1645).',
+    bild: () => `
+      <svg viewBox="0 0 560 190" role="img" aria-label="Start 16:28 Uhr, 120 Stufen, 20 Stufen pro Minute, Sonnenuntergang 16:35 Uhr">
+        <rect x="10" y="20" width="160" height="80" rx="14" fill="#fff" stroke="#1C2430" stroke-width="4"/>
+        <text x="90" y="52" text-anchor="middle" font-size="18" font-weight="700" fill="#3F4A5A">Start</text>
+        <text x="90" y="86" text-anchor="middle" font-size="34" font-weight="800" fill="#1C2430">16:28</text>
+        <g transform="translate(200,10)">
+          ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${i * 26}" y="${150 - (i + 1) * 24}" width="30" height="${(i + 1) * 24}" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>`).join('')}
+          <text x="80" y="176" text-anchor="middle" font-size="18" font-weight="700" fill="#1C2430">120 Stufen</text>
+        </g>
+        <rect x="390" y="20" width="160" height="80" rx="14" fill="#FDBA74" stroke="#9A3412" stroke-width="4"/>
+        <text x="470" y="52" text-anchor="middle" font-size="18" font-weight="700" fill="#7C2D12">Sonnenuntergang</text>
+        <text x="470" y="86" text-anchor="middle" font-size="34" font-weight="800" fill="#1C2430">16:35</text>
+        <text x="470" y="140" text-anchor="middle" font-size="20" font-weight="700" fill="#1C2430">20 Stufen</text>
+        <text x="470" y="166" text-anchor="middle" font-size="20" font-weight="700" fill="#1C2430">pro Minute</text>
+      </svg>`,
+    loesung: '1634',
+    hilfen: [
+      'Rechnet zuerst aus, wie viele Minuten Ida für die ganze Treppe braucht.',
+      '20 Stufen in 1 Minute, 40 Stufen in 2 Minuten … Wie viele Minuten für 120 Stufen?',
+      'Ida braucht 6 Minuten. Rechnet 16:28 Uhr plus 6 Minuten. Schafft sie es vor 16:35 Uhr?',
+    ],
+    kompetenz: 'Größen und Messen: Zeitspannen, Sachrechnen (Kl. 3–4)',
+  },
+];
+
+/* =========================================================
+   2. ZUSTAND & TIMER
+   ========================================================= */
+const S = { raum: -1, hilfenOffen: 0, start: null, dauer: 30 * 60, timer: null, versuche: 0 };
+const $ = (s) => document.querySelector(s);
+
+function fortschrittZeigen() {
+  $('#fortschritt').innerHTML = RAEUME.map((_, i) =>
+    `<span class="schluessel ${i < S.raum || S.raum >= RAEUME.length ? 'offen' : i === S.raum ? 'jetzt' : ''}"
+       aria-label="Schloss ${i + 1} ${i < S.raum ? 'offen' : 'zu'}">${i < S.raum || S.raum >= RAEUME.length ? '🔑' : i + 1}</span>`).join('');
+}
+
+function timerStarten() {
+  S.start = Date.now();
+  clearInterval(S.timer);
+  S.timer = setInterval(timerZeigen, 500);
+  timerZeigen();
+}
+function timerZeigen() {
+  if (!S.start) return;
+  const rest = Math.max(0, S.dauer - Math.floor((Date.now() - S.start) / 1000));
+  $('#uhr').textContent = `${String(Math.floor(rest / 60)).padStart(2, '0')}:${String(rest % 60).padStart(2, '0')}`;
+  $('#uhr').classList.toggle('knapp', rest <= 300);
+  if (rest === 0) clearInterval(S.timer);   // Kein Abbruch: Die Klasse darf weiterknobeln.
+}
+
+/* =========================================================
+   3. BILDSCHIRME
+   ========================================================= */
+const LEUCHTTURM = (an) => `
+  <svg class="leuchtturm ${an ? 'an' : ''}" viewBox="0 0 320 340" aria-hidden="true">
+    <polygon class="strahl" points="160,92 0,40 0,150" fill="#FDE68A" opacity=".8"/>
+    <polygon class="strahl" points="160,92 320,40 320,150" fill="#FDE68A" opacity=".8"/>
+    <polygon points="120,320 200,320 186,120 134,120" fill="#F8FAFC" stroke="#1C2430" stroke-width="4"/>
+    <polygon points="126,240 194,240 190,200 130,200" fill="#DC2626"/>
+    <polygon points="132,170 188,170 186,140 134,140" fill="#DC2626"/>
+    <rect x="128" y="74" width="64" height="46" fill="${an ? '#FACC15' : '#334155'}" stroke="#1C2430" stroke-width="4"/>
+    <polygon points="122,74 198,74 160,44" fill="#DC2626" stroke="#1C2430" stroke-width="4"/>
+    <rect x="148" y="280" width="24" height="40" fill="#78350F"/>
+    <rect x="40" y="318" width="240" height="14" rx="6" fill="#475569"/>
+  </svg>`;
+
+function startBildschirm() {
+  S.raum = -1; fortschrittZeigen();
+  $('#inhalt').innerHTML = `
+    <section class="buehne">
+      ${LEUCHTTURM(false)}
+      <h2>Das Licht im Leuchtturm</h2>
+      <p>Ein Sturm zieht auf. Heute Abend muss das Licht im Leuchtturm brennen – sonst finden die Fischerboote nicht nach Hause.
+      Löst fünf Rätsel und bringt Ida rechtzeitig nach oben!</p>
+      <p><strong>So geht's:</strong> Die ganze Klasse knobelt gemeinsam. Wenn ihr euch auf eine Lösung geeinigt habt, tippt die Lehrkraft den Code ein.</p>
+      <button class="knopf-gold" id="los">Los geht's! (30 Minuten)</button>
+      <details class="lehrkraft">
+        <summary>Für die Lehrkraft: Lösungen &amp; Kompetenzen</summary>
+        <table>
+          <tr><th>Raum</th><th>Lösung</th><th>Kompetenz</th></tr>
+          ${RAEUME.map((r, i) => `<tr><td>${i + 1}. ${r.titel}</td><td><strong>${r.loesung}</strong></td><td>${r.kompetenz}</td></tr>`).join('')}
+        </table>
+        <p style="margin-top:10px">Jedes Rätsel hat drei gestufte Hilfen: erst ein Denkanstoß, dann eine Strategie, zuletzt fast die Lösung.
+        Tipp: Lasst die Kinder nach jedem Raum kurz erklären, <em>wie</em> sie es gelöst haben.</p>
+      </details>
+    </section>`;
+  $('#los').addEventListener('click', () => { timerStarten(); raumZeigen(0); });
+}
+
+function raumZeigen(i) {
+  S.raum = i; S.hilfenOffen = 0; S.versuche = 0;
+  fortschrittZeigen();
+  if (i >= RAEUME.length) return zielBildschirm();
+  const r = RAEUME[i];
+  $('#inhalt').innerHTML = `
+    <section class="raum">
+      <div class="geschichte">
+        <h2>Raum ${i + 1}: ${r.titel}</h2>
+        ${r.geschichte.map(p => `<p>${p}</p>`).join('')}
+        <!-- Hilfen stehen links unter der Geschichte: So bleibt das Rätsel rechts
+             auch mit allen drei Hilfen vollständig sichtbar (wichtig für die Tafel). -->
+        <div class="eingabe-zeile">
+          <button class="knopf" id="hilfeKnopf">💡 Hilfe (${r.hilfen.length} übrig)</button>
+        </div>
+        <div class="hilfen" id="hilfen" aria-live="polite"></div>
+      </div>
+      <div class="raetsel" id="raetselBox">
+        <p class="frage">${r.frage}</p>
+        ${r.bild()}
+        <div class="eingabe-zeile">
+          <label for="code" style="font-weight:700">Code:</label>
+          <input id="code" class="code" inputmode="numeric" autocomplete="off" maxlength="6">
+          <button class="knopf-gold" id="pruefen">Öffnen</button>
+        </div>
+        <div class="hinweis" id="meldung" hidden aria-live="assertive"></div>
+      </div>
+    </section>`;
+  $('#code').focus();
+  $('#pruefen').addEventListener('click', pruefen);
+  $('#code').addEventListener('keydown', (e) => { if (e.key === 'Enter') pruefen(); });
+  $('#hilfeKnopf').addEventListener('click', hilfeZeigen);
+}
+
+function pruefen() {
+  const r = RAEUME[S.raum];
+  const eingabe = $('#code').value.replace(/\D/g, '');
+  const m = $('#meldung');
+  if (!eingabe) return;
+  if (eingabe === r.loesung) {
+    m.hidden = false; m.className = 'hinweis ok';
+    m.textContent = S.raum === RAEUME.length - 1 ? 'Ida ist um 16:34 Uhr oben – eine Minute vor Sonnenuntergang!' : 'Klick! Das Schloss ist offen. 🔓';
+    $('#pruefen').disabled = true;
+    setTimeout(() => raumZeigen(S.raum + 1), 1800);
+  } else {
+    S.versuche++;
+    m.hidden = false; m.className = 'hinweis warn';
+    m.textContent = S.versuche >= 2 && S.hilfenOffen === 0 ? 'Leider falsch. Vielleicht hilft euch eine Hilfe weiter?' : 'Leider falsch. Prüft eure Rechnung noch einmal!';
+    const box = $('#raetselBox'); box.classList.remove('wackeln'); void box.offsetWidth; box.classList.add('wackeln');
+    $('#code').select();
+  }
+}
+
+function hilfeZeigen() {
+  const r = RAEUME[S.raum];
+  if (S.hilfenOffen >= r.hilfen.length) return;
+  const d = document.createElement('div');
+  d.className = 'hilfe';
+  d.textContent = `Hilfe ${S.hilfenOffen + 1}: ${r.hilfen[S.hilfenOffen]}`;
+  $('#hilfen').appendChild(d);
+  S.hilfenOffen++;
+  const rest = r.hilfen.length - S.hilfenOffen;
+  $('#hilfeKnopf').textContent = rest ? `💡 Hilfe (${rest} übrig)` : '💡 Keine Hilfe mehr';
+  $('#hilfeKnopf').disabled = !rest;
+}
+
+function zielBildschirm() {
+  clearInterval(S.timer);
+  const zeit = S.start ? Math.floor((Date.now() - S.start) / 1000) : 0;
+  $('#inhalt').innerHTML = `
+    <section class="buehne">
+      ${LEUCHTTURM(true)}
+      <h2>Das Licht brennt! 🎉</h2>
+      <p>Ihr habt es geschafft – alle Fischerboote finden sicher in den Hafen. Ida bedankt sich bei der ganzen Klasse!</p>
+      <p><strong>Eure Zeit: ${Math.floor(zeit / 60)} Minuten ${zeit % 60} Sekunden</strong></p>
+      <p>Welches Rätsel war am schwierigsten? Wie habt ihr es gelöst?</p>
+      <button class="knopf-gold" id="nochmal">Noch einmal spielen</button>
+    </section>`;
+  $('#nochmal').addEventListener('click', () => { S.start = null; $('#uhr').textContent = '30:00'; startBildschirm(); });
+}
+
+/* ---------- Vollbild für den Beamer ---------- */
+$('#vollbild').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+});
+
+/* =========================================================
+   TAFEL-MODUS (16:9, ohne Scrollen)
+   Querformat ab 900 px Breite: feste Bühne 1600 × 900, skaliert.
+   ========================================================= */
+const BUEHNE_B = 1600, BUEHNE_H = 900;
+function buehneAnpassen() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const tafel = w >= 900 && w / h >= 1.3;
+  document.documentElement.classList.toggle('tafel', tafel);
+  const b = document.getElementById('tafelbuehne');
+  if (!tafel) { b.style.transform = ''; return; }
+  const s = Math.min(w / BUEHNE_B, h / BUEHNE_H);
+  b.style.transform = `translate(${(w - BUEHNE_B * s) / 2}px, ${(h - BUEHNE_H * s) / 2}px) scale(${s})`;
+}
+window.addEventListener('resize', buehneAnpassen);
+
+buehneAnpassen();
+startBildschirm();
+</script>
+</body>
+</html>

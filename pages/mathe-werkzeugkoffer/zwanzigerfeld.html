@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Zwanzigerfeld und Hunderterfeld mit Wendeplättchen: Mengen strukturiert legen, im Blitzblick erfassen und Plusaufgaben mit Zehnerübergang darstellen.">
+<title>Zwanzigerfeld &amp; Hunderterfeld</title>
+<style>
+/* =========================================================
+   1. FARBEN UND GRUNDWERTE
+   Alle Farben haben mit Weiß bzw. Schwarz mind. 4,5 : 1 Kontrast (WCAG AA).
+   ========================================================= */
+:root {
+  --bg: #F6F4EF;
+  --flaeche: #FFFFFF;
+  --text: #1C2430;
+  --text-leise: #3F4A5A;
+  --rand: #D4D0C7;
+  --dunkel: #1E293B;
+  --primaer: #1D4ED8;
+  --rot: #C81E1E;        /* Wendeplättchen rot */
+  --blau: #1D4ED8;       /* Wendeplättchen blau */
+  --ok: #15803D;
+  --ok-hell: #DCFCE7;
+  --ok-text: #14532D;
+  --warn-hell: #FEF3C7;
+  --warn-text: #78350F;
+  --fokus: #1D4ED8;
+  --radius: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+p { margin: 0 0 10px; }
+
+/* =========================================================
+   2. KOPFZEILE UND REITER
+   ========================================================= */
+.kopf {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 16px; background: var(--flaeche); border-bottom: 2px solid var(--rand);
+}
+.titel { font-size: 1.3rem; margin: 0; }
+.reiter { display: flex; gap: 6px; flex-wrap: wrap; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; }
+
+/* =========================================================
+   3. KNÖPFE (Touch-Ziele mind. 48 × 48 px)
+   ========================================================= */
+.knopf {
+  min-height: 48px; min-width: 48px; padding: 8px 18px;
+  border: 2px solid var(--text); border-radius: 14px; background: var(--flaeche); font-weight: 600;
+}
+.knopf:active { transform: translateY(1px); }
+.knopf[aria-pressed="true"] { background: var(--dunkel); border-color: var(--dunkel); color: #fff; }
+.knopf-primaer { background: var(--primaer); border-color: var(--primaer); color: #fff; }
+.knopf-gross {
+  min-height: 64px; padding: 12px 34px; font-size: 1.25rem; font-weight: 700;
+  border: none; border-radius: 18px; background: var(--dunkel); color: #fff; box-shadow: 0 5px 0 #000;
+}
+.knopf-gross:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+.werkzeug-rot[aria-pressed="true"] { background: var(--rot); border-color: var(--rot); }
+.werkzeug-blau[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); }
+
+.leiste {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  background: var(--flaeche); border: 2px solid var(--rand); border-radius: var(--radius);
+  padding: 12px; margin-bottom: 16px;
+}
+.leiste .trenner { width: 2px; align-self: stretch; background: var(--rand); margin: 0 4px; }
+.leiste label { font-weight: 600; }
+select { min-height: 48px; padding: 6px 10px; border: 2px solid var(--text); border-radius: 12px; background: #fff; }
+
+/* =========================================================
+   4. DAS FELD
+   Fünferstruktur: nach der 5. Spalte (und beim Hunderterfeld nach
+   der 5. Zeile) ist eine deutliche Lücke – „Kraft der 5“.
+   ========================================================= */
+.feld-rahmen {
+  position: relative; background: var(--flaeche); border: 2px solid var(--rand);
+  border-radius: var(--radius); padding: 18px; display: flex; justify-content: center;
+}
+.feld { display: grid; gap: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.feld.zwanzig { grid-template-columns: repeat(5, var(--zelle)) 18px repeat(5, var(--zelle)); --zelle: clamp(44px, 7.5vw, 86px); }
+.feld.hundert { grid-template-columns: repeat(5, var(--zelle)) 14px repeat(5, var(--zelle)); --zelle: clamp(30px, 5.4vw, 54px); }
+.luecke-spalte { width: 100%; }
+.luecke-zeile { grid-column: 1 / -1; height: 10px; }
+.zelle {
+  width: var(--zelle); height: var(--zelle); border: 2px solid #8A8577; border-radius: 6px;
+  background: #FBFAF7; display: grid; place-items: center; padding: 0;
+}
+.plaettchen {
+  width: 78%; height: 78%; border-radius: 50%; transform: scale(0); transition: transform .12s ease-out;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,.25);
+}
+.zelle[data-w="1"] .plaettchen { background: var(--rot); transform: scale(1); }
+.zelle[data-w="2"] .plaettchen { background: var(--blau); transform: scale(1); }
+
+.abdeckung {
+  position: absolute; inset: 0; border-radius: var(--radius); background: var(--dunkel); color: #fff;
+  display: grid; place-items: center; font-size: 4rem; font-weight: 800;
+}
+
+.anzeige { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 14px; font-size: 1.3rem; font-weight: 700; }
+.anzeige .r { color: var(--rot); }
+.anzeige .b { color: var(--blau); }
+
+.aufgabe {
+  text-align: center; font-size: 2.6rem; font-weight: 800; margin: 6px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.hinweis { border-radius: 14px; padding: 12px 16px; margin-top: 14px; font-weight: 600; text-align: center; }
+.hinweis.ok { background: var(--ok-hell); color: var(--ok-text); }
+.hinweis.warn { background: var(--warn-hell); color: var(--warn-text); }
+.zentriert { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.ergebnis-feld { width: 140px; min-height: 56px; font-size: 1.6rem; text-align: center; border: 2px solid var(--text); border-radius: 12px; }
+.leise { color: var(--text-leise); font-size: .9rem; }
+
+/* =========================================================
+   5. TAFEL-MODUS (16:9, ohne Scrollen)
+   Feste Bühne 1600 × 900, wird per JS auf den Bildschirm skaliert.
+   Werkzeuge links in der Seitenleiste, das Feld in der Mitte.
+   ========================================================= */
+html.tafel, html.tafel body { height: 100%; overflow: hidden; }
+html.tafel #tafelbuehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+  display: flex; flex-direction: column; overflow: hidden; }
+html.tafel #tafelbuehne > .kopf { position: static; flex: none; }
+html.tafel #tafelbuehne > main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 16px 20px;
+  display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+html.tafel .seite { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+html.tafel .seite .leiste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 10px; }
+html.tafel .seite .leiste > label, html.tafel .seite .leiste > select { grid-column: 1 / -1; }
+html.tafel .seite .leiste > select { width: 100%; }
+html.tafel .seite .trenner { display: none; }
+html.tafel .zentrum { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+html.tafel .feld.zwanzig { --zelle: 104px; }
+html.tafel .feld.hundert { --zelle: 45px; gap: 5px; }
+html.tafel .zentrum > .leise { display: none; }
+</style>
+</head>
+<body>
+<div id="tafelbuehne">
+
+<header class="kopf">
+  <h1 class="titel">Zwanzigerfeld &amp; Hunderterfeld</h1>
+  <nav class="reiter" aria-label="Modus wählen">
+    <button class="knopf" data-modus="frei" aria-pressed="true">Frei legen</button>
+    <button class="knopf" data-modus="blitz" aria-pressed="false">Blitzblick</button>
+    <button class="knopf" data-modus="aufgabe" aria-pressed="false">Aufgabe legen</button>
+    <button class="knopf" id="vollbild">⛶ Vollbild</button>
+  </nav>
+</header>
+
+<main>
+  <aside class="seite">
+  <!-- Werkzeugleiste: gilt in allen Modi -->
+  <div class="leiste" role="toolbar" aria-label="Werkzeuge">
+    <label for="groesse">Feld:</label>
+    <select id="groesse">
+      <option value="20">Zwanzigerfeld</option>
+      <option value="100">Hunderterfeld</option>
+    </select>
+    <span class="trenner" aria-hidden="true"></span>
+    <button class="knopf werkzeug-rot" data-werkzeug="1" aria-pressed="true">● Rot</button>
+    <button class="knopf werkzeug-blau" data-werkzeug="2" aria-pressed="false">● Blau</button>
+    <button class="knopf" data-werkzeug="wenden" aria-pressed="false">⟲ Wenden</button>
+    <button class="knopf" data-werkzeug="0" aria-pressed="false">✕ Wegnehmen</button>
+    <span class="trenner" aria-hidden="true"></span>
+    <button class="knopf" id="leeren">Feld leeren</button>
+    <button class="knopf" id="zahlenKnopf" aria-pressed="false">Zahlen zeigen</button>
+  </div>
+
+  <!-- Blitzblick-Steuerung -->
+  <div class="leiste" id="blitzLeiste" hidden>
+    <label for="blitzBis">Zahlen bis</label>
+    <select id="blitzBis">
+      <option value="10">10</option>
+      <option value="20" selected>20</option>
+      <option value="100">100</option>
+    </select>
+    <label for="blitzZeit">Zeit</label>
+    <select id="blitzZeit">
+      <option value="1000">1 Sekunde</option>
+      <option value="2000" selected>2 Sekunden</option>
+      <option value="3000">3 Sekunden</option>
+    </select>
+    <label for="blitzArt">Anordnung</label>
+    <select id="blitzArt">
+      <option value="geordnet">geordnet (Fünferstruktur)</option>
+      <option value="verstreut">verstreut</option>
+    </select>
+  </div>
+
+  <!-- Aufgaben-Steuerung -->
+  <div class="leiste" id="aufgabeLeiste" hidden>
+    <label for="aufgabeArt">Aufgaben:</label>
+    <select id="aufgabeArt">
+      <option value="plus10">Plus bis 10</option>
+      <option value="ueber" selected>Plus mit Zehnerübergang</option>
+      <option value="doppel">Verdoppeln &amp; Fast-Verdoppeln</option>
+      <option value="zahl">Zahl legen (Hunderterfeld)</option>
+    </select>
+  </div>
+  </aside>
+
+  <div class="zentrum">
+
+  <div class="aufgabe" id="aufgabeText" hidden aria-live="polite"></div>
+
+  <div class="feld-rahmen">
+    <div class="feld zwanzig" id="feld" role="grid" aria-label="Plättchenfeld"></div>
+    <div class="abdeckung" id="abdeckung" hidden>?</div>
+  </div>
+
+  <div class="anzeige" id="anzeige" hidden aria-live="polite">
+    <span class="r">Rot: <span id="zRot">0</span></span>
+    <span class="b">Blau: <span id="zBlau">0</span></span>
+    <span>Zusammen: <span id="zGes">0</span></span>
+  </div>
+
+  <!-- Blitzblick-Knöpfe -->
+  <div class="zentriert" id="blitzKnoepfe" hidden>
+    <button class="knopf-gross" id="blitzStart">⚡ Blitz zeigen</button>
+    <button class="knopf" id="blitzAufloesen">Auflösen</button>
+  </div>
+
+  <!-- Aufgaben-Knöpfe -->
+  <div id="aufgabeKnoepfe" hidden>
+    <div class="zentriert">
+      <button class="knopf-gross" id="neueAufgabe">Neue Aufgabe</button>
+      <button class="knopf knopf-primaer" id="legenPruefen">Gelegt? Prüfen</button>
+      <button class="knopf" id="tippKnopf">Tipp</button>
+    </div>
+    <div class="zentriert" id="ergebnisZeile" hidden>
+      <label for="ergebnis" style="font-weight:700;font-size:1.2rem">Ergebnis:</label>
+      <input id="ergebnis" class="ergebnis-feld" inputmode="numeric" autocomplete="off">
+      <button class="knopf knopf-primaer" id="ergebnisPruefen">Prüfen</button>
+    </div>
+  </div>
+
+  <div class="hinweis" id="hinweis" hidden aria-live="polite"></div>
+
+  <p class="leise" style="margin-top:18px;text-align:center">
+    Tippen legt ein Plättchen, Wischen legt mehrere. Die Lücke nach der 5 hilft, Mengen ohne Zählen zu erkennen.
+  </p>
+  </div>
+</main>
+</div>
+
+<script>
+/* =========================================================
+   ZUSTAND
+   werte[i]: 0 = leer, 1 = rot, 2 = blau
+   ========================================================= */
+const z = {
+  groesse: 20,
+  werte: [],
+  werkzeug: 1,
+  modus: 'frei',
+  zahlenSichtbar: false,
+  aufgabe: null,        // { a, b, text, art }
+  gelegtOk: false,
+  blitzZahl: null,
+};
+
+const $ = (s) => document.querySelector(s);
+const feld = $('#feld');
+
+/* ---------- Feld aufbauen ---------- */
+function feldBauen() {
+  z.werte = new Array(z.groesse).fill(0);
+  feld.className = 'feld ' + (z.groesse === 20 ? 'zwanzig' : 'hundert');
+  feld.innerHTML = '';
+  const zeilen = z.groesse / 10;
+  for (let zeile = 0; zeile < zeilen; zeile++) {
+    // Lücke nach der 5. Zeile (nur Hunderterfeld)
+    if (zeile === 5) { const l = document.createElement('div'); l.className = 'luecke-zeile'; feld.appendChild(l); }
+    for (let sp = 0; sp < 10; sp++) {
+      if (sp === 5) { const l = document.createElement('div'); l.className = 'luecke-spalte'; feld.appendChild(l); }
+      const i = zeile * 10 + sp;
+      const c = document.createElement('button');
+      c.className = 'zelle';
+      c.dataset.i = i;
+      c.dataset.w = 0;
+      c.setAttribute('aria-label', 'Feld ' + (i + 1) + ', leer');
+      c.innerHTML = '<span class="plaettchen"></span>';
+      feld.appendChild(c);
+    }
+  }
+  zaehlen();
+}
+
+function setzen(i, w) {
+  z.werte[i] = w;
+  const c = feld.querySelector('[data-i="' + i + '"]');
+  c.dataset.w = w;
+  c.setAttribute('aria-label', 'Feld ' + (i + 1) + ', ' + ['leer', 'rot', 'blau'][w]);
+}
+
+function anwenden(i) {
+  if (z.werkzeug === 'wenden') {
+    const w = z.werte[i];
+    if (w) setzen(i, w === 1 ? 2 : 1);
+  } else {
+    setzen(i, z.werkzeug);
+  }
+  zaehlen();
+}
+
+function zaehlen() {
+  const r = z.werte.filter(w => w === 1).length;
+  const b = z.werte.filter(w => w === 2).length;
+  $('#zRot').textContent = r; $('#zBlau').textContent = b; $('#zGes').textContent = r + b;
+  return { r, b };
+}
+
+/* ---------- Malen mit Finger/Maus (Tippen + Wischen) ---------- */
+let malt = false, besucht = new Set();
+feld.addEventListener('pointerdown', (e) => {
+  const c = e.target.closest('.zelle'); if (!c) return;
+  malt = true; besucht = new Set([c.dataset.i]);
+  anwenden(+c.dataset.i);
+  feld.setPointerCapture(e.pointerId);
+});
+feld.addEventListener('pointermove', (e) => {
+  if (!malt || z.werkzeug === 'wenden') return;   // Wenden nur einzeln, sonst flackert es
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const c = el && el.closest('.zelle');
+  if (c && !besucht.has(c.dataset.i)) { besucht.add(c.dataset.i); anwenden(+c.dataset.i); }
+});
+['pointerup', 'pointercancel'].forEach(t => feld.addEventListener(t, () => { malt = false; }));
+// Tastatur: Enter/Leertaste auf einer Zelle
+feld.addEventListener('keydown', (e) => {
+  const c = e.target.closest('.zelle');
+  if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); anwenden(+c.dataset.i); }
+});
+
+/* ---------- Werkzeuge ---------- */
+document.querySelectorAll('[data-werkzeug]').forEach(k => k.addEventListener('click', () => {
+  const w = k.dataset.werkzeug;
+  z.werkzeug = w === 'wenden' ? 'wenden' : +w;
+  document.querySelectorAll('[data-werkzeug]').forEach(x => x.setAttribute('aria-pressed', x === k));
+}));
+$('#leeren').addEventListener('click', () => { z.werte.forEach((_, i) => setzen(i, 0)); zaehlen(); hinweis(''); });
+$('#zahlenKnopf').addEventListener('click', () => {
+  z.zahlenSichtbar = !z.zahlenSichtbar;
+  $('#zahlenKnopf').setAttribute('aria-pressed', z.zahlenSichtbar);
+  $('#anzeige').hidden = !z.zahlenSichtbar;
+});
+$('#groesse').addEventListener('change', (e) => { z.groesse = +e.target.value; feldBauen(); });
+
+/* ---------- Hinweis-Box ---------- */
+function hinweis(text, art = 'ok') {
+  const h = $('#hinweis');
+  h.hidden = !text; h.textContent = text; h.className = 'hinweis ' + art;
+}
+
+/* =========================================================
+   MODUS-WECHSEL
+   ========================================================= */
+document.querySelectorAll('[data-modus]').forEach(k => k.addEventListener('click', () => modusSetzen(k.dataset.modus)));
+function modusSetzen(m) {
+  z.modus = m;
+  document.querySelectorAll('[data-modus]').forEach(x => x.setAttribute('aria-pressed', x.dataset.modus === m));
+  $('#blitzLeiste').hidden = $('#blitzKnoepfe').hidden = m !== 'blitz';
+  $('#aufgabeLeiste').hidden = $('#aufgabeKnoepfe').hidden = $('#aufgabeText').hidden = m !== 'aufgabe';
+  $('#abdeckung').hidden = true;
+  hinweis('');
+  if (m === 'aufgabe') neueAufgabe();
+  if (m === 'blitz') { z.werte.forEach((_, i) => setzen(i, 0)); zaehlen(); }
+}
+
+/* =========================================================
+   BLITZBLICK
+   Didaktik: quasi-simultane Zahlerfassung. Die Menge ist nur kurz
+   sichtbar – Zählen ist unmöglich, die Kinder MÜSSEN strukturieren
+   („5 und 3“, „10 und 2“). Der Vergleich geordnet/verstreut zeigt,
+   warum die Fünferstruktur hilft.
+   ========================================================= */
+function zufall(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+$('#blitzStart').addEventListener('click', () => {
+  const bis = +$('#blitzBis').value;
+  if (bis === 100 && z.groesse !== 100) { $('#groesse').value = '100'; z.groesse = 100; feldBauen(); }
+  if (bis <= 20 && z.groesse !== 20) { $('#groesse').value = '20'; z.groesse = 20; feldBauen(); }
+  const n = zufall(bis === 10 ? 2 : 3, bis);
+  z.blitzZahl = n;
+  z.werte.forEach((_, i) => setzen(i, 0));
+
+  if ($('#blitzArt').value === 'geordnet') {
+    // Zeilenweise von links füllen = Standarddarstellung
+    for (let i = 0; i < n; i++) setzen(i, 1);
+  } else {
+    const plaetze = [...Array(z.groesse).keys()].sort(() => Math.random() - .5).slice(0, n);
+    plaetze.forEach(i => setzen(i, 1));
+  }
+  zaehlen();
+  hinweis('');
+  $('#abdeckung').hidden = true;
+  setTimeout(() => { $('#abdeckung').hidden = false; }, +$('#blitzZeit').value);
+});
+
+$('#blitzAufloesen').addEventListener('click', () => {
+  if (z.blitzZahl == null) return;
+  $('#abdeckung').hidden = true;
+  const n = z.blitzZahl;
+  let zerlegung;
+  if (n <= 5) zerlegung = '';
+  else if (n <= 10) zerlegung = ` = 5 + ${n - 5}`;
+  else if (z.groesse === 20) zerlegung = ` = 10 + ${n - 10}`;
+  else zerlegung = ` = ${Math.floor(n / 10)} Zehner und ${n % 10} Einer`;
+  hinweis(`Es waren ${n}${zerlegung}. Wie hast du es gesehen?`);
+});
+
+/* =========================================================
+   AUFGABE LEGEN
+   Didaktik: Erst die Handlung (legen), dann das Symbol (Ergebnis).
+   Beim Zehnerübergang soll das Kind sehen: Erst den Zehner voll
+   machen, dann den Rest – „8 + 5 = 8 + 2 + 3“.
+   ========================================================= */
+function aufgabeErzeugen(art) {
+  let a, b;
+  if (art === 'plus10') { a = zufall(1, 8); b = zufall(1, 10 - a); }
+  else if (art === 'ueber') { a = zufall(6, 9); b = zufall(11 - a, 9); }
+  else if (art === 'doppel') {
+    a = zufall(3, 9); b = Math.random() < .5 ? a : a + 1;
+    if (a + b > 20) b = a;
+  }
+  else { a = zufall(11, 99); b = 0; }
+  return { a, b, art };
+}
+
+function neueAufgabe() {
+  const art = $('#aufgabeArt').value;
+  const zielGroesse = art === 'zahl' ? 100 : 20;
+  if (z.groesse !== zielGroesse) { z.groesse = zielGroesse; $('#groesse').value = String(zielGroesse); }
+  feldBauen();
+  z.aufgabe = aufgabeErzeugen(art);
+  z.gelegtOk = false;
+  const { a, b } = z.aufgabe;
+  $('#aufgabeText').textContent = art === 'zahl' ? `Lege die Zahl ${a}` : `${a} + ${b} = ?`;
+  $('#ergebnisZeile').hidden = true;
+  $('#ergebnis').value = '';
+  // Werkzeug auf Rot stellen – die erste Zahl wird rot gelegt
+  document.querySelector('[data-werkzeug="1"]').click();
+  hinweis(art === 'zahl' ? 'Lege die Zahl mit möglichst wenig Zählen: ganze Zehner-Reihen zuerst.' :
+                           `Lege ${a} rote und ${b} blaue Plättchen.`, 'warn');
+}
+
+$('#neueAufgabe').addEventListener('click', neueAufgabe);
+$('#aufgabeArt').addEventListener('change', neueAufgabe);
+
+$('#legenPruefen').addEventListener('click', () => {
+  if (!z.aufgabe) return;
+  const { r, b } = zaehlen();
+  const A = z.aufgabe;
+  if (A.art === 'zahl') {
+    if (r + b === A.a) {
+      // Ist die Zahl auch strukturiert gelegt (volle Zehnerreihen)?
+      const volleReihen = [...Array(10).keys()].filter(zeile => z.werte.slice(zeile * 10, zeile * 10 + 10).every(w => w)).length;
+      hinweis(volleReihen === Math.floor(A.a / 10)
+        ? `Richtig! ${A.a} = ${Math.floor(A.a / 10)} Zehner und ${A.a % 10} Einer. 🎉`
+        : `Es sind ${A.a} Plättchen – richtig! Kannst du sie so legen, dass man die Zehner sofort sieht?`);
+    } else hinweis(`Da liegen ${r + b} Plättchen. Schau noch einmal: Wie viele Zehner brauchst du?`, 'warn');
+    return;
+  }
+  if (r === A.a && b === A.b) {
+    z.gelegtOk = true;
+    hinweis('Gut gelegt! Wie viele sind es zusammen? Versuch es ohne einzeln zu zählen.');
+    $('#ergebnisZeile').hidden = false;
+    $('#ergebnis').focus();
+  } else {
+    hinweis(`Du hast ${r} rote und ${b} blaue gelegt. Gesucht: ${A.a} rote und ${A.b} blaue.`, 'warn');
+  }
+});
+
+$('#ergebnisPruefen').addEventListener('click', ergebnisPruefen);
+$('#ergebnis').addEventListener('keydown', (e) => { if (e.key === 'Enter') ergebnisPruefen(); });
+function ergebnisPruefen() {
+  const A = z.aufgabe; if (!A) return;
+  const eingabe = parseInt($('#ergebnis').value, 10);
+  if (eingabe === A.a + A.b) hinweis(`Richtig: ${A.a} + ${A.b} = ${A.a + A.b} 🎉  Wie hast du gerechnet?`);
+  else hinweis('Noch nicht. Schau aufs Feld: Ist die erste Reihe schon voll? Was fehlt bis zur 10?', 'warn');
+}
+
+$('#tippKnopf').addEventListener('click', () => {
+  const A = z.aufgabe; if (!A) return;
+  if (A.art === 'ueber') {
+    const bisZehn = 10 - A.a;
+    hinweis(`Tipp: Mach erst die 10 voll. ${A.a} + ${bisZehn} = 10. Dann bleiben noch ${A.b - bisZehn} übrig.`, 'warn');
+  } else if (A.art === 'doppel') {
+    hinweis(A.a === A.b ? `Tipp: Das ist eine Verdopplung. Leg beide Zahlen genau untereinander.`
+                        : `Tipp: ${A.a} + ${A.b} ist fast ${A.a} + ${A.a}. Rechne das und dann noch 1 dazu.`, 'warn');
+  } else if (A.art === 'zahl') {
+    hinweis(`Tipp: ${A.a} hat ${Math.floor(A.a / 10)} Zehner. Jede volle Reihe ist ein Zehner.`, 'warn');
+  } else {
+    hinweis('Tipp: Erkennst du die 5? Die Lücke in der Mitte hilft dir.', 'warn');
+  }
+});
+
+/* =========================================================
+   TAFEL-MODUS (16:9, ohne Scrollen)
+   Querformat ab 900 px Breite: Die Seite wird als feste Bühne
+   1600 × 900 gezeichnet und passend skaliert. Hochformat bleibt normal.
+   ========================================================= */
+const BUEHNE_B = 1600, BUEHNE_H = 900;
+function buehneAnpassen() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const tafel = w >= 900 && w / h >= 1.3;
+  document.documentElement.classList.toggle('tafel', tafel);
+  const b = document.getElementById('tafelbuehne');
+  if (!tafel) { b.style.transform = ''; return; }
+  const s = Math.min(w / BUEHNE_B, h / BUEHNE_H);
+  b.style.transform = `translate(${(w - BUEHNE_B * s) / 2}px, ${(h - BUEHNE_H * s) / 2}px) scale(${s})`;
+}
+window.addEventListener('resize', buehneAnpassen);
+$('#vollbild').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+});
+
+/* ---------- Start ---------- */
+buehneAnpassen();
+feldBauen();
+</script>
+</body>
+</html>
