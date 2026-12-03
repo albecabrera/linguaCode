@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mathe-Memory mit Darstellungswechsel: Punktefeld, Uhr, Zehnerstangen und Bruchbilder zu Zahlen zuordnen. Eigene Paare anlegen und per Link teilen.">
+<title>Mathe-Memory</title>
+<style>
+/* =========================================================
+   1. FARBEN UND GRUNDWERTE (WCAG AA)
+   ========================================================= */
+:root {
+  --bg: #F6F4EF; --flaeche: #FFFFFF; --text: #1C2430; --text-leise: #3F4A5A; --rand: #D4D0C7;
+  --dunkel: #1E293B; --primaer: #1D4ED8;
+  --team1: #B91C1C; --team1-hell: #FEE2E2;
+  --team2: #1D4ED8; --team2-hell: #DBEAFE;
+  --ok-hell: #DCFCE7; --ok-text: #14532D; --warn-hell: #FEF3C7; --warn-text: #78350F;
+  --fokus: #1D4ED8; --radius: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h2 { font-size: 1.2rem; margin: 0 0 10px; }
+
+.kopf { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; padding: 8px 16px; background: var(--flaeche); border-bottom: 2px solid var(--rand); }
+.titel { font-size: 1.3rem; margin: 0; }
+.reiter { display: flex; gap: 6px; flex-wrap: wrap; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; }
+
+.knopf { min-height: 48px; min-width: 48px; padding: 8px 18px; border: 2px solid var(--text);
+  border-radius: 14px; background: var(--flaeche); font-weight: 600; }
+.knopf:active { transform: translateY(1px); }
+.knopf[aria-pressed="true"] { background: var(--dunkel); border-color: var(--dunkel); color: #fff; }
+.knopf-primaer { background: var(--primaer); border-color: var(--primaer); color: #fff; }
+.knopf-warn { border-color: #B91C1C; color: #B91C1C; }
+
+.leiste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--flaeche);
+  border: 2px solid var(--rand); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+.leiste label { font-weight: 600; }
+select { min-height: 48px; padding: 6px 10px; border: 2px solid var(--text); border-radius: 12px; background: #fff; max-width: 100%; }
+
+/* =========================================================
+   2. SPIELSTAND
+   ========================================================= */
+.stand { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.team { padding: 8px 18px; border-radius: 14px; font-weight: 700; font-size: 1.1rem; border: 3px solid transparent; }
+.team.t1 { background: var(--team1-hell); color: var(--team1); }
+.team.t2 { background: var(--team2-hell); color: var(--team2); }
+.team.dran { border-color: currentColor; }
+
+/* =========================================================
+   3. KARTEN
+   ========================================================= */
+.brett { display: grid; gap: 12px; grid-template-columns: repeat(var(--spalten, 4), minmax(0, 1fr)); }
+.karte {
+  aspect-ratio: 1 / 1; border: none; padding: 0; background: transparent; perspective: 900px; min-height: 90px;
+}
+.karte .innen { position: relative; width: 100%; height: 100%; transition: transform .35s; transform-style: preserve-3d; }
+.karte.offen .innen, .karte.gefunden .innen { transform: rotateY(180deg); }
+.seite { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: grid; place-items: center; padding: 8px; }
+.rueck { background: var(--dunkel); color: #fff; font-size: 2.2rem; font-weight: 800;
+  background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,.12) 0 12%, transparent 13%),
+                    radial-gradient(circle at 75% 75%, rgba(255,255,255,.12) 0 12%, transparent 13%); }
+.vorn { background: var(--flaeche); border: 3px solid var(--rand); transform: rotateY(180deg);
+  font-size: clamp(1rem, 2.6vw, 1.9rem); font-weight: 700; text-align: center; line-height: 1.2; overflow: hidden; }
+.vorn svg { width: 92%; height: 92%; }
+.karte.gefunden.t1 .vorn { border-color: var(--team1); background: var(--team1-hell); }
+.karte.gefunden.t2 .vorn { border-color: var(--team2); background: var(--team2-hell); }
+.karte.gefunden.solo .vorn { border-color: #15803D; background: var(--ok-hell); }
+.karte.gewaehlt .vorn { border-color: var(--primaer); box-shadow: 0 0 0 4px var(--primaer) inset; }
+.karte.falsch .vorn { animation: wackeln .4s; }
+@keyframes wackeln { 25% { transform: rotateY(180deg) translateX(-6px); } 75% { transform: rotateY(180deg) translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .karte .innen { transition: none; } .karte.falsch .vorn { animation: none; } }
+
+.hinweis { border-radius: 14px; padding: 12px 16px; margin-top: 14px; font-weight: 600; text-align: center; }
+.hinweis.ok { background: var(--ok-hell); color: var(--ok-text); }
+.hinweis.warn { background: var(--warn-hell); color: var(--warn-text); }
+
+/* =========================================================
+   4. EDITOR
+   ========================================================= */
+.editor { background: var(--flaeche); border: 2px solid var(--rand); border-radius: var(--radius); padding: 16px; }
+.editor textarea { width: 100%; min-height: 260px; padding: 12px; border: 2px solid var(--text); border-radius: 12px; font-family: Consolas, "Courier New", monospace; font-size: .9rem; }
+.editor input[type=text] { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid var(--text); border-radius: 12px; }
+.spalten2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+@media (max-width: 800px) { .spalten2 { grid-template-columns: 1fr; } }
+.hilfe code { background: #EEF2F7; padding: 1px 6px; border-radius: 6px; }
+.hilfe li { margin-bottom: 6px; }
+.vorschau { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vorschau .mini { width: 92px; height: 92px; border: 2px solid var(--rand); border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: .9rem; text-align: center; padding: 4px; }
+.vorschau .mini svg { width: 90%; height: 90%; }
+.zeile { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.leise { color: var(--text-leise); font-size: .9rem; }
+
+/* =========================================================
+   5. TAFEL-MODUS (16:9, ohne Scrollen)
+   Feste Bühne 1600 × 900, per JS skaliert. Das Kartenbrett füllt
+   den Rest; Spalten/Zeilen werden in brettAnordnen() berechnet.
+   ========================================================= */
+html.tafel, html.tafel body { height: 100%; overflow: hidden; }
+html.tafel #tafelbuehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+  display: flex; flex-direction: column; overflow: hidden; }
+html.tafel #tafelbuehne > .kopf { position: static; flex: none; }
+html.tafel #tafelbuehne > main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 14px 20px; }
+html.tafel #spiel { height: 100%; display: flex; flex-direction: column; }
+html.tafel #spiel > .leiste { margin-bottom: 10px; padding: 8px 12px; }
+html.tafel #spiel > .stand { margin-bottom: 10px; }
+html.tafel .brett { flex: 1; min-height: 0; grid-template-rows: repeat(var(--zeilen, 4), minmax(0, 1fr)); }
+html.tafel .karte { aspect-ratio: auto; height: 100%; min-height: 0; }
+html.tafel .vorn { font-size: 1.7rem; }
+html.tafel #spiel > .hinweis { margin-top: 10px; padding: 8px 14px; min-height: 2.6em; }
+/* Platz für die Rückmeldung freihalten, damit die Karten nicht springen */
+html.tafel #spiel > .hinweis[hidden] { display: block !important; visibility: hidden; }
+html.tafel #editor { height: 100%; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="tafelbuehne">
+
+<header class="kopf">
+  <h1 class="titel">🧠 Mathe-Memory</h1>
+  <nav class="reiter" aria-label="Bereich wählen">
+    <button class="knopf" data-bereich="spiel" aria-pressed="true">Spielen</button>
+    <button class="knopf" data-bereich="editor" aria-pressed="false">Eigene Paare</button>
+    <button class="knopf" id="vollbild">⛶ Vollbild</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= SPIEL ================= -->
+  <section id="spiel">
+    <div class="leiste">
+      <label for="satzWahl">Thema:</label>
+      <select id="satzWahl"></select>
+      <label for="spielArt">Spielart:</label>
+      <select id="spielArt">
+        <option value="memory">Memory (verdeckt)</option>
+        <option value="offen">Zuordnen (alle Karten offen)</option>
+      </select>
+      <label for="teams">Spieler:</label>
+      <select id="teams">
+        <option value="1">allein</option>
+        <option value="2">2 Teams</option>
+      </select>
+      <button class="knopf knopf-primaer" id="neuStart">Neu mischen</button>
+    </div>
+
+    <div class="stand" id="stand" aria-live="polite"></div>
+    <div class="brett" id="brett"></div>
+    <div class="hinweis" id="hinweis" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- ================= EDITOR ================= -->
+  <section id="editor" class="editor" hidden>
+    <div class="spalten2">
+      <div>
+        <h2>Eigenes Thema anlegen</h2>
+        <label for="edName" style="font-weight:700">Name des Themas</label>
+        <input type="text" id="edName" placeholder="z. B. Einmaleins mit 6">
+        <label for="edPaare" style="font-weight:700;display:block;margin-top:12px">Paare – eine Zeile pro Paar: <code>links | rechts</code></label>
+        <textarea id="edPaare" spellcheck="false" placeholder="[punkte 7] | 7&#10;6 · 4 | 24&#10;[uhr 7:30] | halb acht"></textarea>
+        <div class="zeile">
+          <button class="knopf knopf-primaer" id="edSpeichern">Speichern &amp; spielen</button>
+          <button class="knopf" id="edTeilen">Link zum Teilen kopieren</button>
+          <button class="knopf knopf-warn" id="edLoeschen">Eigenes Thema löschen</button>
+        </div>
+        <p class="leise" id="edMeldung" aria-live="polite" style="margin-top:10px"></p>
+        <div class="vorschau" id="edVorschau" aria-label="Vorschau der Karten"></div>
+      </div>
+      <div class="hilfe">
+        <h2>Bildkarten</h2>
+        <p>Schreib eine dieser Formen statt Text – das Memory zeichnet dann ein Bild:</p>
+        <ul>
+          <li><code>[punkte 8]</code> – Zehnerfeld mit 8 Punkten (bis 20)</li>
+          <li><code>[dienes 34]</code> – Zehnerstangen und Einerwürfel (bis 999)</li>
+          <li><code>[uhr 7:30]</code> – Uhr mit Zeigern</li>
+          <li><code>[bruch 3/4]</code> – Kreis, 3 von 4 Teilen gefärbt</li>
+        </ul>
+        <p><strong>Didaktik-Tipp:</strong> Am meisten lernen Kinder, wenn die zwei Karten eines Paares
+        <em>verschiedene Darstellungen</em> zeigen – Bild ↔ Zahl, Zahl ↔ Wort, Aufgabe ↔ Ergebnis.
+        Achte darauf, dass jede Karte nur zu <em>einer</em> anderen passt.</p>
+        <p class="leise">Eigene Themen bleiben in diesem Browser gespeichert. Mit „Link teilen“ steckt das Thema im Link – ideal für einen QR-Code an der Tafel.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+/* =========================================================
+   1. FERTIGE THEMEN
+   Jede Zeile: "links | rechts". Bildkarten in [eckigen Klammern].
+   ========================================================= */
+const FERTIG = [
+  { name: 'Kraft der 5: Punkte ↔ Zahl (Kl. 1)',
+    paare: '[punkte 4] | 4\n[punkte 6] | 6\n[punkte 7] | 7\n[punkte 8] | 8\n[punkte 9] | 9\n[punkte 10] | 10\n[punkte 13] | 13\n[punkte 17] | 17' },
+  { name: 'Zahlenpaare zur 10 (Kl. 1)',
+    paare: '1 + ▢ = 10 | 9\n2 + ▢ = 10 | 8\n3 + ▢ = 10 | 7\n4 + ▢ = 10 | 6\n5 + ▢ = 10 | 5\n6 + ▢ = 10 | 4\n7 + ▢ = 10 | 3\n8 + ▢ = 10 | 2' },
+  { name: 'Verdoppeln (Kl. 1–2)',
+    paare: '2 + 2 | 4\n3 + 3 | 6\n4 + 4 | 8\n5 + 5 | 10\n6 + 6 | 12\n7 + 7 | 14\n8 + 8 | 16\n9 + 9 | 18' },
+  { name: 'Zehner und Einer – Vorsicht Zahlendreher! (Kl. 1–2)',
+    paare: '[dienes 34] | 34\n[dienes 43] | 43\n[dienes 27] | 27\n[dienes 72] | 72\n[dienes 50] | 50\n[dienes 15] | 15\n[dienes 61] | 61\n[dienes 16] | 16' },
+  { name: 'Einmaleins mit 7 (Kl. 2–3)',
+    paare: '2 · 7 | 14\n3 · 7 | 21\n4 · 7 | 28\n5 · 7 | 35\n6 · 7 | 42\n7 · 7 | 49\n8 · 7 | 56\n9 · 7 | 63' },
+  { name: 'Uhrzeiten lesen (Kl. 2–3)',
+    paare: '[uhr 3:00] | drei Uhr\n[uhr 7:30] | halb acht\n[uhr 6:30] | halb sieben\n[uhr 9:15] | Viertel nach neun\n[uhr 2:15] | Viertel nach zwei\n[uhr 4:45] | Viertel vor fünf\n[uhr 10:45] | Viertel vor elf\n[uhr 12:00] | zwölf Uhr' },
+  { name: 'Hunderter, Zehner, Einer (Kl. 3)',
+    paare: '[dienes 245] | 245\n[dienes 254] | 254\n[dienes 425] | 425\n[dienes 306] | 306\n[dienes 360] | 360\n[dienes 111] | 111\n[dienes 190] | 190\n[dienes 209] | 209' },
+  { name: 'Brüche ↔ Dezimalzahlen (Kl. 5–6)',
+    paare: '[bruch 1/2] | 0,5\n[bruch 1/4] | 0,25\n[bruch 3/4] | 0,75\n[bruch 1/5] | 0,2\n[bruch 2/5] | 0,4\n[bruch 1/10] | 0,1\n[bruch 3/10] | 0,3\n[bruch 1/8] | 0,125' },
+];
+
+const SPEICHER_KEY = 'mathememory-eigene';
+const $ = (s) => document.querySelector(s);
+
+function eigeneLaden() {
+  try { return JSON.parse(localStorage.getItem(SPEICHER_KEY)) || []; } catch { return []; }
+}
+function eigeneSpeichern(liste) { localStorage.setItem(SPEICHER_KEY, JSON.stringify(liste)); }
+
+/** Zerlegt den Text in Paare und meldet doppelte Karten. */
+function paareLesen(text) {
+  const paare = [], fehler = [];
+  text.split('\n').forEach((zeile, nr) => {
+    if (!zeile.trim()) return;
+    const teile = zeile.split('|');
+    if (teile.length !== 2 || !teile[0].trim() || !teile[1].trim()) {
+      fehler.push(`Zeile ${nr + 1}: Es fehlt der Strich | zwischen links und rechts.`); return;
+    }
+    paare.push([teile[0].trim(), teile[1].trim()]);
+  });
+  const alle = paare.flat().map(s => s.toLowerCase());
+  const doppelt = alle.filter((s, i) => alle.indexOf(s) !== i);
+  if (doppelt.length) fehler.push(`Doppelte Karte: „${doppelt[0]}“ – dann passt eine Karte zu zwei anderen.`);
+  return { paare, fehler };
+}
+
+/* =========================================================
+   2. BILDKARTEN ZEICHNEN
+   Jede Funktion liefert ein SVG als Text.
+   ========================================================= */
+function inhalt(text) {
+  const m = text.match(/^\[(\w+)\s+([^\]]+)\]$/);
+  if (!m) return `<span>${text.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]))}</span>`;
+  const [, art, wert] = m;
+  if (art === 'punkte') return bildPunkte(parseInt(wert, 10));
+  if (art === 'dienes') return bildDienes(parseInt(wert, 10));
+  if (art === 'uhr') return bildUhr(wert);
+  if (art === 'bruch') return bildBruch(wert);
+  return `<span>${text}</span>`;
+}
+
+function beschreibung(text) {
+  const m = text.match(/^\[(\w+)\s+([^\]]+)\]$/);
+  if (!m) return text;
+  const [, art, wert] = m;
+  if (art === 'punkte') return `Punktefeld mit ${wert} Punkten`;
+  if (art === 'dienes') return `Zehnerstangen und Würfel (${wert})`;
+  if (art === 'uhr') return `Uhr zeigt ${wert}`;
+  if (art === 'bruch') return `Kreis, ${wert.replace('/', ' von ')} Teilen gefärbt`;
+  return text;
+}
+
+/** Zehnerfeld(er) 2 × 5, zeilenweise gefüllt – Fünferstruktur gut sichtbar */
+function bildPunkte(n) {
+  n = Math.max(0, Math.min(20, n || 0));
+  const felder = n > 10 ? 2 : 1, h = felder * 70 + (felder - 1) * 14;
+  let s = `<svg viewBox="0 0 190 ${h}" aria-hidden="true">`;
+  for (let f = 0; f < felder; f++) {
+    const oy = f * 84;
+    s += `<rect x="2" y="${oy + 2}" width="186" height="66" rx="6" fill="#fff" stroke="#1C2430" stroke-width="3"/>`;
+    s += `<line x1="2" y1="${oy + 35}" x2="188" y2="${oy + 35}" stroke="#1C2430" stroke-width="2"/>`;
+    for (let i = 1; i < 5; i++) s += `<line x1="${2 + i * 37.2}" y1="${oy + 2}" x2="${2 + i * 37.2}" y2="${oy + 68}" stroke="#1C2430" stroke-width="2"/>`;
+    for (let i = 0; i < 10; i++) {
+      const nr = f * 10 + i;
+      if (nr >= n) break;
+      const x = 20.6 + (i % 5) * 37.2, y = oy + 18.5 + Math.floor(i / 5) * 33;
+      s += `<circle cx="${x}" cy="${y}" r="12" fill="${f === 0 ? '#C81E1E' : '#1D4ED8'}"/>`;
+    }
+  }
+  return s + '</svg>';
+}
+
+/** Hunderterplatten, Zehnerstangen und Einerwürfel */
+function bildDienes(zahl) {
+  zahl = Math.max(0, Math.min(999, zahl || 0));
+  const H = Math.floor(zahl / 100), Z = Math.floor(zahl / 10) % 10, E = zahl % 10;
+  const k = 9;                                    // Kantenlänge eines Würfels
+  const breite = H * (10 * k + 8) + Z * (k + 5) + (E ? Math.ceil(E / 5) * (k + 4) : 0) + 10;
+  const hoehe = 10 * k + 4;
+  let s = `<svg viewBox="0 0 ${Math.max(breite, 40)} ${hoehe}" aria-hidden="true">`;
+  let x = 2;
+  for (let h = 0; h < H; h++) {
+    s += `<rect x="${x}" y="2" width="${10 * k}" height="${10 * k}" fill="#FDE68A" stroke="#78350F" stroke-width="2"/>`;
+    for (let i = 1; i < 10; i++) {
+      s += `<line x1="${x + i * k}" y1="2" x2="${x + i * k}" y2="${2 + 10 * k}" stroke="#B45309" stroke-width=".8"/>`;
+      s += `<line x1="${x}" y1="${2 + i * k}" x2="${x + 10 * k}" y2="${2 + i * k}" stroke="#B45309" stroke-width=".8"/>`;
+    }
+    x += 10 * k + 8;
+  }
+  for (let z = 0; z < Z; z++) {
+    s += `<rect x="${x}" y="2" width="${k}" height="${10 * k}" fill="#93C5FD" stroke="#1E3A8A" stroke-width="2"/>`;
+    for (let i = 1; i < 10; i++) s += `<line x1="${x}" y1="${2 + i * k}" x2="${x + k}" y2="${2 + i * k}" stroke="#1E3A8A" stroke-width=".8"/>`;
+    x += k + 5;
+  }
+  x += 3;
+  for (let e = 0; e < E; e++) {
+    const spalte = Math.floor(e / 5), zeile = e % 5;
+    s += `<rect x="${x + spalte * (k + 4)}" y="${2 + 10 * k - (zeile + 1) * (k + 3)}" width="${k}" height="${k}" fill="#86EFAC" stroke="#14532D" stroke-width="2"/>`;
+  }
+  return s + '</svg>';
+}
+
+/** Analoge Uhr */
+function bildUhr(wert) {
+  const [h, m] = wert.split(':').map(Number);
+  const wStd = ((h % 12) + (m || 0) / 60) * 30, wMin = (m || 0) * 6;
+  let s = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#1C2430" stroke-width="6"/>';
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180, lang = i % 5 === 0 ? 14 : 6;
+    s += `<line x1="${100 + 86 * Math.sin(a)}" y1="${100 - 86 * Math.cos(a)}" x2="${100 + (86 - lang) * Math.sin(a)}" y2="${100 - (86 - lang) * Math.cos(a)}" stroke="#1C2430" stroke-width="${i % 5 === 0 ? 3 : 1.2}"/>`;
+  }
+  for (let z = 1; z <= 12; z++) {
+    const a = z * 30 * Math.PI / 180;
+    s += `<text x="${100 + 60 * Math.sin(a)}" y="${100 - 60 * Math.cos(a) + 7}" text-anchor="middle" font-size="20" font-weight="700" fill="#1C2430">${z}</text>`;
+  }
+  const zeiger = (w, l, b, f) => { const a = w * Math.PI / 180;
+    return `<line x1="100" y1="100" x2="${100 + l * Math.sin(a)}" y2="${100 - l * Math.cos(a)}" stroke="${f}" stroke-width="${b}" stroke-linecap="round"/>`; };
+  s += zeiger(wStd, 46, 9, '#1C2430') + zeiger(wMin, 74, 5, '#C81E1E');
+  return s + '<circle cx="100" cy="100" r="7" fill="#1C2430"/></svg>';
+}
+
+/** Kreis mit n Teilen, z davon gefärbt */
+function bildBruch(wert) {
+  const [z, n] = wert.split('/').map(Number);
+  if (!n) return `<span>${wert}</span>`;
+  let s = '<svg viewBox="0 0 200 200" aria-hidden="true">';
+  for (let i = 0; i < n; i++) {
+    const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+    const f = i < z ? '#F4B740' : '#FFFFFF';
+    if (n === 1) { s += `<circle cx="100" cy="100" r="90" fill="${f}" stroke="#1C2430" stroke-width="4"/>`; continue; }
+    s += `<path d="M100 100 L${100 + 90 * Math.cos(a0)} ${100 + 90 * Math.sin(a0)} A90 90 0 0 1 ${100 + 90 * Math.cos(a1)} ${100 + 90 * Math.sin(a1)} Z" fill="${f}" stroke="#1C2430" stroke-width="4" stroke-linejoin="round"/>`;
+  }
+  return s + '</svg>';
+}
+
+/* =========================================================
+   3. SPIEL
+   ========================================================= */
+const SP = { karten: [], gewaehlt: [], sperre: false, teams: 1, dran: 0, punkte: [0, 0], zuege: 0, art: 'memory', name: '' };
+
+function alleThemen() {
+  return [...FERTIG, ...eigeneLaden().map(t => ({ ...t, eigen: true }))];
+}
+function themenListeFuellen(auswahlName) {
+  const sel = $('#satzWahl'); sel.innerHTML = '';
+  alleThemen().forEach((t, i) => {
+    const o = document.createElement('option'); o.value = i; o.textContent = (t.eigen ? '★ ' : '') + t.name;
+    if (t.name === auswahlName) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function mischen(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function spielStarten() {
+  const thema = alleThemen()[+$('#satzWahl').value];
+  if (!thema) return;
+  const { paare } = paareLesen(thema.paare);
+  SP.name = thema.name;
+  SP.teams = +$('#teams').value; SP.art = $('#spielArt').value;
+  SP.dran = 0; SP.punkte = [0, 0]; SP.zuege = 0; SP.gewaehlt = []; SP.sperre = false;
+  SP.karten = mischen(paare.flatMap((p, id) => [{ id, text: p[0] }, { id, text: p[1] }]));
+  $('#brett').innerHTML = '';
+  SP.karten.forEach((k, i) => {
+    const b = document.createElement('button');
+    b.className = 'karte' + (SP.art === 'offen' ? ' offen' : '');
+    b.dataset.i = i;
+    b.setAttribute('aria-label', SP.art === 'offen' ? beschreibung(k.text) : `Karte ${i + 1}, verdeckt`);
+    b.innerHTML = `<div class="innen"><div class="seite rueck" aria-hidden="true">?</div><div class="seite vorn">${inhalt(k.text)}</div></div>`;
+    b.addEventListener('click', () => karteWaehlen(i));
+    $('#brett').appendChild(b);
+  });
+  hinweis('');
+  standZeigen();
+  brettAnordnen();
+}
+
+/**
+ * Spalten und Zeilen des Kartenbretts festlegen.
+ * Normal: feste Spaltenzahl, Karten quadratisch, Seite scrollt.
+ * Tafel-Modus: Brett hat eine feste Fläche – die Spaltenzahl wird so gewählt,
+ * dass die Karten möglichst groß und annähernd quadratisch werden
+ * (bei 16 Karten z. B. 6 × 3 statt 4 × 4).
+ */
+function brettAnordnen() {
+  const brett = $('#brett'), n = SP.karten.length;
+  if (!n) return;
+  if (!document.documentElement.classList.contains('tafel')) {
+    brett.style.setProperty('--spalten', n <= 16 ? 4 : n <= 20 ? 5 : 6);
+    return;
+  }
+  const B = brett.clientWidth, H = brett.clientHeight, LUECKE = 12;
+  let beste = { flaeche: 0, spalten: 4, zeilen: Math.ceil(n / 4) };
+  for (let spalten = 2; spalten <= n; spalten++) {
+    const zeilen = Math.ceil(n / spalten);
+    const w = (B - (spalten - 1) * LUECKE) / spalten, h = (H - (zeilen - 1) * LUECKE) / zeilen;
+    if (w <= 0 || h <= 0) continue;
+    const seite = Math.min(w, h * 1.4);          // Karten dürfen bis 1,4 : 1 breit werden
+    const flaeche = seite * Math.min(h, seite);
+    if (flaeche > beste.flaeche) beste = { flaeche, spalten, zeilen };
+  }
+  brett.style.setProperty('--spalten', beste.spalten);
+  brett.style.setProperty('--zeilen', beste.zeilen);
+}
+
+function karteEl(i) { return $(`.karte[data-i="${i}"]`); }
+
+function karteWaehlen(i) {
+  if (SP.sperre) return;
+  const k = SP.karten[i], el = karteEl(i);
+  if (k.gefunden || SP.gewaehlt.includes(i)) return;
+  SP.gewaehlt.push(i);
+  if (SP.art === 'memory') { el.classList.add('offen'); el.setAttribute('aria-label', beschreibung(k.text)); }
+  else el.classList.add('gewaehlt');
+  if (SP.gewaehlt.length < 2) return;
+
+  SP.zuege++;
+  const [a, b] = SP.gewaehlt.map(j => SP.karten[j]);
+  if (a.id === b.id) {
+    const klasse = SP.teams === 1 ? 'solo' : 't' + (SP.dran + 1);
+    SP.gewaehlt.forEach(j => {
+      SP.karten[j].gefunden = true;
+      karteEl(j).classList.remove('gewaehlt');
+      karteEl(j).classList.add('gefunden', klasse, 'offen');
+    });
+    SP.punkte[SP.dran]++;
+    SP.gewaehlt = [];
+    hinweis(`Passt: ${beschreibung(a.text)} ↔ ${beschreibung(b.text)}`, 'ok');
+    if (SP.karten.every(k => k.gefunden)) spielEnde();
+  } else {
+    SP.sperre = true;
+    SP.gewaehlt.forEach(j => karteEl(j).classList.add('falsch'));
+    setTimeout(() => {
+      SP.gewaehlt.forEach(j => {
+        const e = karteEl(j);
+        e.classList.remove('falsch', 'gewaehlt');
+        if (SP.art === 'memory') { e.classList.remove('offen'); e.setAttribute('aria-label', `Karte ${j + 1}, verdeckt`); }
+      });
+      SP.gewaehlt = []; SP.sperre = false;
+      if (SP.teams === 2) SP.dran = 1 - SP.dran;
+      standZeigen();
+    }, SP.art === 'memory' ? 1300 : 600);
+  }
+  standZeigen();
+}
+
+function standZeigen() {
+  const st = $('#stand');
+  if (SP.teams === 1) {
+    st.innerHTML = `<span class="team t2">Züge: ${SP.zuege} · Paare: ${SP.punkte[0]} / ${SP.karten.length / 2}</span>`;
+  } else {
+    st.innerHTML = `<span class="team t1 ${SP.dran === 0 ? 'dran' : ''}">Team Rot: ${SP.punkte[0]}</span>
+                    <span class="team t2 ${SP.dran === 1 ? 'dran' : ''}">Team Blau: ${SP.punkte[1]}</span>`;
+  }
+}
+
+function spielEnde() {
+  if (SP.teams === 1) hinweis(`Geschafft! Alle Paare in ${SP.zuege} Zügen gefunden. 🎉`, 'ok');
+  else {
+    const [r, b] = SP.punkte;
+    hinweis(r === b ? `Unentschieden – ${r} zu ${b}! 🎉` : `Team ${r > b ? 'Rot' : 'Blau'} gewinnt ${Math.max(r, b)} zu ${Math.min(r, b)}! 🎉`, 'ok');
+  }
+}
+
+function hinweis(text, art = 'ok') {
+  const h = $('#hinweis'); h.hidden = !text; h.textContent = text; h.className = 'hinweis ' + art;
+}
+
+['#satzWahl', '#spielArt', '#teams'].forEach(s => $(s).addEventListener('change', spielStarten));
+$('#neuStart').addEventListener('click', spielStarten);
+
+/* =========================================================
+   4. EDITOR
+   ========================================================= */
+function vorschau() {
+  const { paare, fehler } = paareLesen($('#edPaare').value);
+  const v = $('#edVorschau'); v.innerHTML = '';
+  paare.slice(0, 12).forEach(p => p.forEach(t => {
+    const d = document.createElement('div'); d.className = 'mini'; d.innerHTML = inhalt(t); v.appendChild(d);
+  }));
+  $('#edMeldung').textContent = fehler.length ? '⚠ ' + fehler[0]
+    : paare.length ? `${paare.length} Paare = ${paare.length * 2} Karten.` + (paare.length > 12 ? ' Mehr als 12 Paare werden sehr eng.' : '') : '';
+  return { paare, fehler };
+}
+$('#edPaare').addEventListener('input', vorschau);
+
+$('#edSpeichern').addEventListener('click', () => {
+  const name = $('#edName').value.trim() || 'Mein Thema';
+  const { paare, fehler } = vorschau();
+  if (fehler.length || paare.length < 2) { $('#edMeldung').textContent = '⚠ ' + (fehler[0] || 'Mindestens 2 Paare eintragen.'); return; }
+  const liste = eigeneLaden().filter(t => t.name !== name);
+  liste.push({ name, paare: paare.map(p => p.join(' | ')).join('\n') });
+  eigeneSpeichern(liste);
+  themenListeFuellen(name);
+  bereich('spiel');
+  spielStarten();
+});
+
+$('#edLoeschen').addEventListener('click', () => {
+  const name = $('#edName').value.trim();
+  const liste = eigeneLaden();
+  if (!liste.some(t => t.name === name)) { $('#edMeldung').textContent = 'Kein eigenes Thema mit diesem Namen gefunden.'; return; }
+  if (!confirm(`Thema „${name}“ wirklich löschen?`)) return;
+  eigeneSpeichern(liste.filter(t => t.name !== name));
+  themenListeFuellen();
+  $('#edMeldung').textContent = 'Gelöscht.';
+});
+
+/* Teilen: das Thema steckt komplett im Link (#thema=...), kein Server nötig */
+$('#edTeilen').addEventListener('click', async () => {
+  const { paare, fehler } = vorschau();
+  if (fehler.length || paare.length < 2) return;
+  const daten = { name: $('#edName').value.trim() || 'Geteiltes Thema', paare: paare.map(p => p.join(' | ')).join('\n') };
+  const link = location.href.split('#')[0] + '#thema=' + encodeURIComponent(JSON.stringify(daten));
+  try { await navigator.clipboard.writeText(link); $('#edMeldung').textContent = 'Link kopiert – z. B. in einen QR-Code-Generator einfügen.'; }
+  catch { prompt('Link kopieren:', link); }
+});
+
+/* Geteiltes Thema aus dem Link übernehmen */
+function linkThemaLaden() {
+  const m = location.hash.match(/^#thema=(.+)$/);
+  if (!m) return null;
+  try {
+    const t = JSON.parse(decodeURIComponent(m[1]));
+    if (!t.name || !t.paare) return null;
+    const liste = eigeneLaden().filter(x => x.name !== t.name);
+    liste.push({ name: t.name, paare: t.paare });
+    eigeneSpeichern(liste);
+    return t.name;
+  } catch { return null; }
+}
+
+/* Vorlage im Editor: ein eigenes Thema zum Bearbeiten laden */
+$('#satzWahl').addEventListener('change', () => {
+  const t = alleThemen()[+$('#satzWahl').value];
+  if (t) { $('#edName').value = t.eigen ? t.name : t.name + ' (Kopie)'; $('#edPaare').value = t.paare; }
+});
+
+function bereich(b) {
+  document.querySelectorAll('[data-bereich]').forEach(x => x.setAttribute('aria-pressed', x.dataset.bereich === b));
+  $('#spiel').hidden = b !== 'spiel'; $('#editor').hidden = b !== 'editor';
+  if (b === 'editor') vorschau();
+}
+document.querySelectorAll('[data-bereich]').forEach(k => k.addEventListener('click', () => bereich(k.dataset.bereich)));
+
+/* =========================================================
+   5. TAFEL-MODUS (16:9, ohne Scrollen)
+   Querformat ab 900 px Breite: feste Bühne 1600 × 900, skaliert.
+   ========================================================= */
+const BUEHNE_B = 1600, BUEHNE_H = 900;
+function buehneAnpassen() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const tafel = w >= 900 && w / h >= 1.3;
+  document.documentElement.classList.toggle('tafel', tafel);
+  const b = document.getElementById('tafelbuehne');
+  if (!tafel) b.style.transform = '';
+  else {
+    const s = Math.min(w / BUEHNE_B, h / BUEHNE_H);
+    b.style.transform = `translate(${(w - BUEHNE_B * s) / 2}px, ${(h - BUEHNE_H * s) / 2}px) scale(${s})`;
+  }
+  brettAnordnen();
+}
+window.addEventListener('resize', buehneAnpassen);
+$('#vollbild').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+});
+
+/* ---------- Start ---------- */
+buehneAnpassen();
+const ausLink = linkThemaLaden();
+themenListeFuellen(ausLink);
+$('#satzWahl').dispatchEvent(new Event('change'));
+</script>
+</body>
+</html>
