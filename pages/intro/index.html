@@ -16,10 +16,11 @@
 <g id="feedback" transform="translate(237 308)"><circle r="31" fill="#fff3bc" stroke="#293d42" stroke-width="4"/><text id="mark" text-anchor="middle" y="16" font-size="45" font-weight="900">?</text></g>
 <g id="bubble"><path fill="#fffbed" stroke="#283b40" stroke-width="4" d="M307 283Q307 266 327 266H865Q887 266 887 289V380Q887 405 863 405H360L284 429L313 400Q303 395 303 379Z"/><text x="332" y="306" font-size="27" font-weight="700">Was glaubt ihr, warum Füchse</text><text x="332" y="344" font-size="27" font-weight="700">so schlau sind?</text><text x="332" y="387" font-size="33" font-weight="900">Wir üben!</text></g>
 <g id="welcome"><rect x="64" y="43" width="872" height="137" rx="20" fill="#172f38"/><text text-anchor="middle" x="500" y="105" font-size="49" font-weight="850" style="fill:#ffd66e">Willkommen bei linguaCode,</text><text text-anchor="middle" x="500" y="150" font-size="34" font-weight="650" style="fill:#fff8df">dem digitalen Lernportal der ESG!</text></g></g></svg></main>
-<nav><button id="start">Intro starten ▶</button><a id="portal" href="../">Direkt zu linguaCode ↗</a></nav>
+<nav><button id="start">Intro starten ▶</button><a id="portal" href="../?intro=done">Direkt zu linguaCode ↗</a></nav>
 <script>
 const el=id=>document.getElementById(id), clamp=x=>Math.max(0,Math.min(1,x)), smooth=x=>{x=clamp(x);return x*x*(3-2*x)},windowAt=(t,a,b)=>smooth((t-a)/.3)*smooth((b-t)/.3);
 let spoken=false;
+try { sessionStorage.setItem('linguacode-intro-seen', '1'); } catch { /* The return URL also prevents a redirect loop. */ }
 el('start').onclick=()=>{el('start').hidden=true;const begin=performance.now();
 function frame(now){const t=(now-begin)/1000, second=t>=3.65, q=windowAt(t,1.05,2.7), ok=windowAt(t,3.65,5.5);
 el('feedback').style.opacity=q+ok;el('mark').textContent=second?'✓':'?';el('mark').style.fill=second?'#087546':'#5e381b';
@@ -34,4 +35,5 @@ const progress=smooth((t-13.6)/2),z=Math.exp(Math.log(28)*progress),cx=260.92,cy
 el('card').setAttribute('font-size',String(10/Math.max(1,z/10)));
 el('world').setAttribute('transform','translate('+(cx+(500-cx)*progress)+' '+(cy+(375-cy)*progress)+') scale('+z+') translate('+(-cx)+' '+(-cy)+')');
 if(t<15.65)requestAnimationFrame(frame);else location.assign(el('portal').href)}requestAnimationFrame(frame)};
+el('start').click();
 </script></html>
