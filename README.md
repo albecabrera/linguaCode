@@ -4,6 +4,8 @@ Selbst gehostete, datensparsame Plattform für interaktive Übungen in Spanisch 
 
 ## Start (lokal)
 
+
+
 ```bash
 php -S localhost:8091 -t public public/router.php
 ```
