@@ -1,0 +1,36 @@
+:root{--accent:#8e3f2a;--teal:#165c50}
+html{scroll-padding-top:1rem}
+body{background:#f4f8f6;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #197867;outline-offset:3px}
+.skip{position:absolute;left:1rem;top:.5rem;transform:translateY(-200%);background:#fff;color:var(--ink);padding:.5rem;z-index:1}
+.skip:focus{transform:none}
+.lesson-header{display:flex;flex-wrap:wrap;align-items:center}
+.back{color:#fff;font-weight:650}
+.lesson-hero{margin:0 0 1.3rem;padding:clamp(1.25rem,4vw,3rem);border-radius:1.35rem;background:#173940;color:#fff}
+.lesson-hero .label{color:#b4eddf}
+.lesson-hero h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.06;letter-spacing:-.055em;margin:.4rem 0 1rem}
+.lesson-hero p:not(.label){max-width:60ch}
+.lesson-hero nav{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.15rem}
+.lesson-hero nav a{background:#e2f4ee;color:#153a34;border-radius:999px;padding:.55rem .85rem;font-weight:750;text-decoration:none}
+.lesson-hero nav a:hover{text-decoration:underline}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.panel{border:1px solid #d5e4de;border-radius:1.25rem;padding:clamp(1rem,3vw,2rem);background:#fff;margin-bottom:1rem}
+.label,.panel h2{margin:0 0 .45rem}
+.label{font-size:.77rem;letter-spacing:.07em;color:var(--teal);font-weight:850;text-transform:uppercase}
+.panel h2{line-height:1.15;font-size:clamp(1.35rem,3vw,2rem)}
+li+li{margin-top:.55rem}
+.note{padding:.75rem 1rem;background:#eff8f4;border-inline-start:4px solid #2c806c;border-radius:.35rem}
+.language-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.6rem}
+.language-grid div{background:#eff8f4;padding:.65rem .8rem;border-radius:.5rem}
+dt{font-weight:800}dd{margin:0}
+details{border:1px solid var(--line);border-radius:.6rem;padding:.65rem .85rem;margin:.5rem 0}
+summary{cursor:pointer;font-weight:750;color:var(--teal)}
+details p{margin-bottom:.2rem}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:.65rem}
+legend{font-weight:800}
+fieldset label{display:flex;gap:.6rem;align-items:baseline;margin:.3rem 0;padding:.25rem;cursor:pointer}
+fieldset input{accent-color:var(--teal);flex:0 0 auto}
+.share-panel{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.share-panel a{color:var(--teal)}
+.share-panel img{background:#fff;image-rendering:pixelated}
+@media(max-width:680px){.lesson-grid{grid-template-columns:1fr}}
