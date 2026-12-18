@@ -127,14 +127,21 @@ const scenes = [
   {tag:"Szene 1 von 5", html:"<strong>Kurz vor Weihnachten in der Wichtelwerkstatt:</strong>",
    say:"Kurz vor Weihnachten in der Wichtelwerkstatt.", strip:false},
   {tag:"Szene 2 von 5", html:"Pip und Lumi packen die letzten Geschenke ein. Der Oberwichtel gibt ihnen einen Zettel. Auf dem steht:<br>1. kleines Geschenk <em class=\"emph\" data-n=\"0,2\">0,2 m Band</em>,<br>2. großes Geschenk <em class=\"emph\" data-n=\"0,5\">0,5 m Band</em>.",
-   say:"Pip und Lumi packen die letzten Geschenke ein. Der Oberwichtel gibt ihnen einen Zettel. Auf dem steht: Erstens, kleines Geschenk, 0,2 Meter Band. Zweitens, großes Geschenk, 0,5 Meter Band.", strip:false},
+   say:"Pip und Lumi packen die letzten Geschenke ein. Der Oberwichtel gibt ihnen einen Zettel. Auf dem steht: Erstens, kleines Geschenk, 0,2 Meter Band. Zweitens, großes Geschenk, 0,5 Meter Band.", audio:"audio/szene2.m4a",
+   cues:[[0.56,"0,2"],[0.82,"0,5"]], strip:false},
   {tag:"Szene 3 von 5", html:"Zum Abmessen haben sie nur einen Wichtel-Messstreifen. Er ist genau 1 m lang. Am Anfang steht eine 0 und am Ende eine 1. Dazwischen sind Striche, aber keine Zahlen.",
    say:"Zum Abmessen haben sie nur einen Wichtel-Messstreifen. Er ist genau 1 Meter lang. Am Anfang steht eine 0 und am Ende eine 1. Dazwischen sind Striche, aber keine Zahlen.", strip:true},
   {tag:"Szene 4 von 5", html:"Der Oberwichtel sagt: <span class=\"say\">„Morgen wollen alle Wichtel ihre Geschenke einpacken. Jeder braucht eine andere Länge. Beschriftet bitte alle Striche, damit jeder weiß, wie viel er abmisst.“</span>",
    say:"Der Oberwichtel sagt: Morgen wollen alle Wichtel ihre Geschenke einpacken. Jeder braucht eine andere Länge. Beschriftet bitte alle Striche, damit jeder weiß, wie viel er abmisst.", strip:false},
   {tag:"Szene 5 von 5", html:"Pip schaut auf den Messstreifen: <span class=\"say\">„Und wo sind <em class=\"emph\" data-n=\"0,2\">0,2 m</em> und <em class=\"emph\" data-n=\"0,5\">0,5 m</em>?“</span><br><strong>Beobachte, wie die Bänder zu den richtigen Strichen gleiten!</strong>",
-   say:"Pip schaut auf den Messstreifen: Und wo sind 0,2 Meter und 0,5 Meter?", strip:true}
+   say:"Pip schaut auf den Messstreifen: Und wo sind 0,2 Meter und 0,5 Meter?", audio:"audio/szene5.m4a",
+   cues:[[0.45,"0,2"],[0.62,"0,5"]], strip:true}
 ];
+
+/* Szene 1, 3, 4 bekommen ebenfalls Audio-Dateien */
+scenes[0].audio = "audio/szene1.m4a";
+scenes[2].audio = "audio/szene3.m4a";
+scenes[3].audio = "audio/szene4.m4a";
 const sceneTag = document.getElementById("scene-tag");
 const sceneText = document.getElementById("scene-text");
 const figure = document.querySelector(".story-figure");
@@ -173,6 +180,12 @@ function speak(text, onend) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "de-DE";
   u.rate = 0.95;
+  /* Fallback: die natuerlichste verfuegbare deutsche Stimme waehlen */
+  const voices = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith("de"));
+  const best = voices.find((v) => /anna|helena|katja|amelie|google/i.test(v.name) && /enhanced|premium/i.test(v.name))
+    || voices.find((v) => /anna|helena|katja|amelie|google/i.test(v.name))
+    || voices[0];
+  if (best) u.voice = best;
   /* Wort-Synchronisation: Zahlen leuchten auf, sobald sie vorgelesen werden */
   u.onboundary = (e) => {
     const frag = text.slice(e.charIndex, e.charIndex + (e.charLength || 8));
@@ -188,21 +201,42 @@ function lightNumber(n) {
 }
 function clearLits() { document.querySelectorAll(".emph.lit").forEach((el) => el.classList.remove("lit")); }
 
+let currentAudio = null;
+function stopAudio() { if (currentAudio) { currentAudio.pause(); currentAudio = null; } }
+
 function readScene() {
   const s = scenes[current];
   playing = true;
   playBtn.textContent = "📖 Liest vor …";
   playBtn.classList.add("playing");
   stopBtn.hidden = false;
-  speak(s.say, () => {
+  const advance = () => {
     if (!playing) return;
     if (current < scenes.length - 1) { current++; render(); readScene(); }
     else stopReading();
-  });
+  };
+  /* Erste Wahl: eingesprochene Aufnahme mit Anna; Fallback: Sprachausgabe */
+  if (s.audio) {
+    stopAudio();
+    const a = new Audio(s.audio);
+    currentAudio = a;
+    let cueIdx = 0;
+    a.ontimeupdate = () => {
+      if (!s.cues || a.duration <= 0) return;
+      const frac = a.currentTime / a.duration;
+      while (cueIdx < s.cues.length && frac >= s.cues[cueIdx][0]) { lightNumber(s.cues[cueIdx][1]); cueIdx++; }
+    };
+    a.onended = advance;
+    a.onerror = () => { currentAudio = null; speak(s.say, advance); };
+    a.play().catch(() => { currentAudio = null; speak(s.say, advance); });
+  } else {
+    speak(s.say, advance);
+  }
 }
 
 function stopReading() {
   playing = false;
+  stopAudio();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   playBtn.textContent = "▶ Vorlesen";
   playBtn.classList.remove("playing");

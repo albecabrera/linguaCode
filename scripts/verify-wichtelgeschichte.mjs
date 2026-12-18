@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const [html, catalog, css, image] = await Promise.all([
+const [html, catalog, css] = await Promise.all([
   readFile(join(process.cwd(), 'pages/wichtelgeschichte/index.html'), 'utf8'),
   readFile(join(process.cwd(), 'pages/index.html'), 'utf8'),
   readFile(join(process.cwd(), 'pages/assets/site.css'), 'utf8'),
-  readFile(join(process.cwd(), 'pages/wichtelgeschichte/bild.jpg')).catch(() => null),
 ]);
+const audioFiles = ['szene1', 'szene2', 'szene3', 'szene4', 'szene5'].map((n) =>
+  readFile(join(process.cwd(), 'pages/wichtelgeschichte/audio', n + '.m4a')).catch(() => null));
+const audioBuffers = await Promise.all(audioFiles);
+const image = await readFile(join(process.cwd(), 'pages/wichtelgeschichte/bild.jpg')).catch(() => null);
 
 /* Geschichte: alle Szenen im Wortlaut des Smartboard-Screenshots */
 for (const phrase of [
@@ -56,6 +59,14 @@ assert.match(catalog, /<h2>Wichtelwerkstatt: Dezimalzahlen<\/h2>/);
 assert.match(catalog, /<a href="wichtelgeschichte\/">Geschichte anhören<\/a>/);
 assert.match(catalog, /data-share="wichtelgeschichte\/"/);
 assert.match(css, /\.preview-img/, 'catalog preview image style');
+
+/* Fünf eingesprochene Szenen (Anna), Fallback-Sprachausgabe mit Stimmenauswahl */
+audioBuffers.forEach((buf, i) => assert.ok(buf && buf.length > 5_000, 'scene audio missing: szene' + (i + 1) + '.m4a'));
+assert.equal((html.match(/audio\/szene\d\.m4a/g) || []).length, 5, 'all five scenes reference recorded audio');
+assert.match(html, /cues:\[\[0\.56,.0,2.\],\[0\.82,.0,5.\]\]/, 'scene 2 has highlight cues');
+assert.match(html, /cues:\[\[0\.45,.0,2.\],\[0\.62,.0,5.\]\]/, 'scene 5 has highlight cues');
+assert.match(html, /anna\|helena\|katja\|amelie\|google/i, 'fallback prefers a natural German voice');
+assert.match(html, /new Audio/, 'audio playback drives the read-aloud');
 
 /* Bild liegt wirklich vor */
 assert.ok(image && image.length > 20_000, 'cropped story image is present');
