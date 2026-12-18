@@ -35,7 +35,7 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 ## Wichtelwerkstatt · Mathematik Klasse 6
 
 - Öffentliche Katalogkarte für das Modul `pages/wichtelgeschichte/`; Vorlese-Geschichte als Einstieg in Dezimalzahlen (0,2 m und 0,5 m auf einem unbeschrifteten Wichtel-Messstreifen).
-- Fünf Szenen im Wortlaut des Smartboard-Screenshots, Vorlesen per Sprachausgabe im Browser (de-DE) und klickbarer Messstreifen mit Zehntel-Beschriftung; keine Übertragung, kein Lernstand.
+- Fünf Szenen im Wortlaut des Smartboard-Screenshots, Vorlesen per Sprachausgabe im Browser (de-DE) mit Wort-Synchronisation (0,2 m und 0,5 m leuchten beim Vorlesen auf), Kamerafahrt pro Szene und klickbarer Messstreifen mit Zehntel-Beschriftung; keine Übertragung, kein Lernstand.
 - Prüfung ohne Build: `node scripts/verify-wichtelgeschichte.mjs`.
 
 ## Simple Past · Englisch

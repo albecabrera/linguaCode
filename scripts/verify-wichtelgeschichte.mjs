@@ -13,14 +13,13 @@ const [html, catalog, css, image] = await Promise.all([
 for (const phrase of [
   'Kurz vor Weihnachten in der Wichtelwerkstatt',
   'Pip und Lumi packen die letzten Geschenke ein',
-  'kleines Geschenk 0,2 m Band',
-  'großes Geschenk 0,5 m Band',
+  'großes Geschenk <em',
   'Wichtel-Messstreifen',
   'genau 1 m lang',
   'am Ende eine 1',
   'Dazwischen sind Striche, aber keine Zahlen',
   'Jeder braucht eine andere Länge. Beschriftet bitte alle Striche',
-  'Und wo sind 0,2 m und 0,5 m',
+  'Und wo sind <em',
 ]) assert.match(html, new RegExp(phrase), 'story phrase missing: ' + phrase);
 
 /* Fünf Szenen, Vorlesen per Sprachausgabe, deutsch, ohne Übertragung */
@@ -31,12 +30,19 @@ assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|WebSocket/, 'page must not tra
 assert.match(html, /Wichtel-Messstreifen[\s\S]*?0,1[\s\S]*?0,5[\s\S]*?0,9/, 'measure strip offers tenth labels');
 assert.match(html, /"tick"/);
 
-/* Animation: Ken-Burns-Zoom, Schneefall, Szenen-Reveal, Marker zu 0,2/0,5, reduced motion */
-assert.match(html, /@keyframes kenburns/, 'illustration gets a gentle zoom');
+/* Animation: Kamerafahrt pro Szene, Schneefall, Szenen-Reveal, Marker zu 0,2/0,5, reduced motion */
+assert.match(html, /data-cam="1"[\s\S]*data-cam="5"/, 'camera moves per scene');
 assert.match(html, /@keyframes fall/, 'snowfall keyframes');
 assert.match(html, /@keyframes reveal/, 'scene text reveal');
 assert.match(html, /MARKERS[\s\S]*?frac: 0\.2[\s\S]*?frac: 0\.5/, 'animated band markers land at 0.2 and 0.5');
 assert.match(html, /prefers-reduced-motion/, 'animations respect reduced motion');
+
+/* Wort-Synchronisation: Zahlen leuchten auf, wenn sie vorgelesen werden */
+assert.match(html, /onboundary/, 'word-boundary sync drives highlights');
+assert.match(html, /kleines Geschenk <em[^>]*data-n=..0,2..[^>]*>0,2 m Band/, '0,2 wrapped as emphasis in scene 2');
+assert.match(html, /großes Geschenk <em[^>]*data-n=..0,5..[^>]*>0,5 m Band/, '0,5 wrapped as emphasis in scene 2');
+assert.equal((html.match(/data-n=..0,2../g) || []).length, 2, '0,2 highlighted in scenes 2 and 5');
+assert.equal((html.match(/data-n=..0,5../g) || []).length, 2, '0,5 highlighted in scenes 2 and 5');
 
 /* Vollbild fürs Smartboard: Toggle, Fallback-freundlich, vergrößerte Darstellung */
 assert.match(html, /requestFullscreen/, 'fullscreen toggle for smartboards');
