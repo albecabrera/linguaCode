@@ -32,6 +32,12 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 - Die originale Blockwelt animiert Bewegung, Loot und Wächterkampf anhand richtiger Antworten. Hell-/Dunkelmodus, optionaler Ton und Fortschritt ausschließlich in der Browser-Sitzung; keine Anmeldung oder Übertragung.
 - Prüfung ohne Build: `node scripts/verify-brueche.mjs`, `node scripts/verify-brueche-world.mjs`, `node scripts/verify-brueche-ui.mjs`.
 
+## Wichtelwerkstatt · Mathematik Klasse 6
+
+- Öffentliche Katalogkarte für das Modul `pages/wichtelgeschichte/`; Vorlese-Geschichte als Einstieg in Dezimalzahlen (0,2 m und 0,5 m auf einem unbeschrifteten Wichtel-Messstreifen).
+- Fünf Szenen im Wortlaut des Smartboard-Screenshots, Vorlesen per Sprachausgabe im Browser (de-DE) und klickbarer Messstreifen mit Zehntel-Beschriftung; keine Übertragung, kein Lernstand.
+- Prüfung ohne Build: `node scripts/verify-wichtelgeschichte.mjs`.
+
 ## Simple Past · Englisch
 
 Der Trainer unter `pages/simple-past/` verwendet ausschließlich die Verben der bereitgestellten Wörterliste (S. 292–293). Er bietet große Lernkarten und ein bildschirmfüllendes Spiel mit optionalen Tipps; beim Verb `be` zählt nur `was / were` als richtige Antwort. Fehlerübersicht und Wiederholung bleiben im aktuellen Browser-Tab; es gibt keine Übertragung oder dauerhafte Speicherung. Der Kurzlink `https://albecabrera.github.io/linguaCode/s/sp/` und der QR-Code im Katalog und auf der Übungsseite zeigen auf den Trainer. Prüfungen ohne Build: `node scripts/verify-simple-past.mjs`, `node scripts/verify-simple-past-study.mjs`, `node scripts/verify-simple-past-ui.mjs`.

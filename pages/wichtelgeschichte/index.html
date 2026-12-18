@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>Wichtelwerkstatt · Mathematik Klasse 6</title>
+<style>
+:root{--ink:#1c1a26;--night:#22264a;--night2:#2e3563;--paper:#f6f4ff;--gold:#ffd452;--red:#d64550;--green:#2e7d52;--line:#d9d6ec;--muted:#5c5a74}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;flex-wrap:wrap}
+header .brand{font-weight:800;font-size:1.2rem;text-decoration:none;color:#fff}
+header .brand span{color:var(--gold)}
+.subject-pill{background:rgba(255,255,255,.14);border-radius:999px;padding:.3rem .8rem;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+header .spacer{flex:1}
+main{max-width:900px;margin:auto;padding:2rem 1.25rem 4rem}
+.kicker{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a3542e;margin:.2rem 0 0}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:.35rem 0 1rem;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 1.5rem}
+.story-figure{margin:0 0 1.5rem}
+.story-figure img{display:block;width:100%;border-radius:1.25rem;border:1px solid var(--line);box-shadow:0 18px 45px rgba(34,38,74,.18)}
+.story-figure figcaption{text-align:center;color:var(--muted);font-size:.85rem;margin-top:.5rem}
+.stage{background:#fff;border:1px solid var(--line);border-radius:1.25rem;padding:1.5rem;box-shadow:0 10px 35px rgba(28,26,38,.08)}
+.scene-tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scene-text{font-size:1.25rem;line-height:1.65;margin:.6rem 0 0}
+.scene-text .say{font-style:italic}
+.scene-text mark{background:var(--gold);border-radius:.3rem;padding:0 .15rem}
+.speech{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem}
+button{font:inherit;font-weight:800;border:0;border-radius:.8rem;padding:.7rem 1.1rem;cursor:pointer}
+button:focus-visible{outline:3px solid #20816f;outline-offset:2px}
+.primary{background:#d64550;color:#fff}
+.primary.playing{background:#20816f}
+.ghost{background:#edecf5;color:var(--ink)}
+.nav{display:flex;gap:.6rem;margin-top:1.25rem;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:.45rem;margin-left:auto}
+.dots i{width:.65rem;height:.65rem;border-radius:50%;background:var(--line)}
+.dots i.on{background:#d64550}
+.strip-wrap{margin-top:1.25rem;background:#fdf9e8;border:1px dashed #c9b458;border-radius:1rem;padding:1rem 1rem 1.4rem}
+.strip-wrap h2{font-size:1rem;margin:.1rem 0 .2rem}
+.strip-wrap p{margin:0 0 .9rem;color:var(--muted);font-size:.9rem}
+.strip{display:block;width:100%;height:auto}
+.strip .tick{cursor:pointer}
+.strip .tick text{font:700 15px system-ui;fill:#7a6a1f}
+.strip .tick .lbl{opacity:0}
+.strip .tick.on .lbl{opacity:1}
+.strip .tick.on rect{fill:#ffd452}
+.strip .endlabel{font:800 17px system-ui;fill:#22264a}
+.privacy-note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:2rem}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../">Lingua<span>Code</span></a>
+  <span class="subject-pill">Mathematik · Klasse 6</span>
+  <span class="spacer"></span>
+  <a class="ghost" href="../" style="text-decoration:none">← Katalog</a>
+</header>
+<main>
+  <p class="kicker">Vorlese-Geschichte · Dezimalzahlen</p>
+  <h1>Kurz vor Weihnachten in der Wichtelwerkstatt</h1>
+  <p class="lead">Eine Geschichte zum Vorlesen und Mitdenken: Pip und Lumi sollen Geschenke einpacken – aber ihr Messstreifen hat keine Zahlen. Wo sind 0,2&nbsp;m und 0,5&nbsp;m?</p>
+
+  <figure class="story-figure">
+    <img src="bild.jpg" alt="Illustration: Der Oberwichtel liest einen Zettel vor, während Pip und Lumi in der Wichtelwerkstatt Geschenke mit Band verzieren.">
+    <figcaption>In der Wichtelwerkstatt</figcaption>
+  </figure>
+
+  <section class="stage" aria-live="polite">
+    <p class="scene-tag" id="scene-tag">Szene 1 von 5</p>
+    <p class="scene-text" id="scene-text"></p>
+    <div class="speech">
+      <button class="primary" id="play" type="button">▶ Vorlesen</button>
+      <button class="ghost" id="stop" type="button" hidden>⏸ Pause</button>
+    </div>
+    <div class="nav">
+      <button class="ghost" id="prev" type="button">← Zurück</button>
+      <button class="ghost" id="next" type="button">Weiter →</button>
+      <span class="dots" id="dots" aria-hidden="true"></span>
+    </div>
+    <div class="strip-wrap" id="strip-wrap" hidden>
+      <h2>Der Wichtel-Messstreifen</h2>
+      <p>Klicke auf die Striche und beschrifte sie – so wie es der Oberwichtel verlangt.</p>
+      <svg class="strip" id="strip" viewBox="0 0 840 110" role="img" aria-label="Messstreifen von 0 bis 1 mit zehn unbeschrifteten Strichen"></svg>
+    </div>
+  </section>
+
+  <p class="privacy-note">Ohne Anmeldung · das Vorlesen läuft direkt im Browser, es wird nichts übertragen.</p>
+</main>
+<script>
+const scenes = [
+  {tag:"Szene 1 von 5", html:"<strong>Kurz vor Weihnachten in der Wichtelwerkstatt:</strong>",
+   say:"Kurz vor Weihnachten in der Wichtelwerkstatt.", strip:false},
+  {tag:"Szene 2 von 5", html:"Pip und Lumi packen die letzten Geschenke ein. Der Oberwichtel gibt ihnen einen Zettel. Auf dem steht:<br>1. kleines Geschenk 0,2 m Band,<br>2. großes Geschenk 0,5 m Band.",
+   say:"Pip und Lumi packen die letzten Geschenke ein. Der Oberwichtel gibt ihnen einen Zettel. Auf dem steht: Erstens, kleines Geschenk, 0,2 Meter Band. Zweitens, großes Geschenk, 0,5 Meter Band.", strip:false},
+  {tag:"Szene 3 von 5", html:"Zum Abmessen haben sie nur einen Wichtel-Messstreifen. Er ist genau 1 m lang. Am Anfang steht eine 0 und am Ende eine 1. Dazwischen sind Striche, aber keine Zahlen.",
+   say:"Zum Abmessen haben sie nur einen Wichtel-Messstreifen. Er ist genau 1 Meter lang. Am Anfang steht eine 0 und am Ende eine 1. Dazwischen sind Striche, aber keine Zahlen.", strip:true},
+  {tag:"Szene 4 von 5", html:"Der Oberwichtel sagt: <span class=\"say\">„Morgen wollen alle Wichtel ihre Geschenke einpacken. Jeder braucht eine andere Länge. Beschriftet bitte alle Striche, damit jeder weiß, wie viel er abmisst.“</span>",
+   say:"Der Oberwichtel sagt: Morgen wollen alle Wichtel ihre Geschenke einpacken. Jeder braucht eine andere Länge. Beschriftet bitte alle Striche, damit jeder weiß, wie viel er abmisst.", strip:false},
+  {tag:"Szene 5 von 5", html:"Pip schaut auf den Messstreifen: <span class=\"say\">„Und wo sind 0,2 m und 0,5 m?“</span>",
+   say:"Pip schaut auf den Messstreifen: Und wo sind 0,2 Meter und 0,5 Meter?", strip:false}
+];
+const sceneTag = document.getElementById("scene-tag");
+const sceneText = document.getElementById("scene-text");
+const playBtn = document.getElementById("play");
+const stopBtn = document.getElementById("stop");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const dots = document.getElementById("dots");
+const stripWrap = document.getElementById("strip-wrap");
+let current = 0, playing = false;
+
+scenes.forEach(() => { const i = document.createElement("i"); dots.appendChild(i); });
+
+function render() {
+  const s = scenes[current];
+  sceneTag.textContent = s.tag;
+  sceneText.innerHTML = s.html;
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i === current));
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === scenes.length - 1;
+  prevBtn.style.opacity = current === 0 ? .4 : 1;
+  nextBtn.style.opacity = current === scenes.length - 1 ? .4 : 1;
+  stripWrap.hidden = !s.strip;
+  if (!playing) { playBtn.textContent = "▶ Vorlesen"; playBtn.classList.remove("playing"); }
+}
+
+function speak(text, onend) {
+  if (!("speechSynthesis" in window)) { onend(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE";
+  u.rate = 0.95;
+  u.onend = onend;
+  u.onerror = onend;
+  speechSynthesis.speak(u);
+}
+
+function readScene() {
+  const s = scenes[current];
+  playing = true;
+  playBtn.textContent = "📖 Liest vor …";
+  playBtn.classList.add("playing");
+  stopBtn.hidden = false;
+  speak(s.say, () => {
+    if (!playing) return;
+    if (current < scenes.length - 1) { current++; render(); readScene(); }
+    else stopReading();
+  });
+}
+
+function stopReading() {
+  playing = false;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  playBtn.textContent = "▶ Vorlesen";
+  playBtn.classList.remove("playing");
+  stopBtn.hidden = true;
+}
+
+playBtn.addEventListener("click", () => { playing ? stopReading() : readScene(); });
+stopBtn.addEventListener("click", stopReading);
+prevBtn.addEventListener("click", () => { stopReading(); if (current > 0) { current--; render(); } });
+nextBtn.addEventListener("click", () => { stopReading(); if (current < scenes.length - 1) { current++; render(); } });
+
+/* Wichtel-Messstreifen: Striche anklicken -> Beschriftung erscheint */
+const strip = document.getElementById("strip");
+const NS = "http://www.w3.org/2000/svg";
+const labels = ["0,1","0,2","0,3","0,4","0,5","0,6","0,7","0,8","0,9"];
+const X0 = 40, X1 = 800;
+for (let k = 0; k <= 10; k++) {
+  const x = X0 + (X1 - X0) * k / 10;
+  if (k > 0 && k < 10) {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "tick");
+    g.setAttribute("role", "button");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("aria-label", "Strich " + k + " beschriften");
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("x1", x); line.setAttribute("x2", x);
+    line.setAttribute("y1", 30); line.setAttribute("y2", 78);
+    line.setAttribute("stroke", "#22264a"); line.setAttribute("stroke-width", "5");
+    g.appendChild(line);
+    const hit = document.createElementNS(NS, "rect");
+    hit.setAttribute("x", x - 20); hit.setAttribute("y", 20);
+    hit.setAttribute("width", 40); hit.setAttribute("height", 70);
+    hit.setAttribute("fill", "transparent");
+    g.appendChild(hit);
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("class", "lbl"); t.setAttribute("x", x); t.setAttribute("y", 22);
+    t.setAttribute("text-anchor", "middle"); t.textContent = labels[k - 1] + " m";
+    g.appendChild(t);
+    const on = () => { g.classList.add("on"); };
+    g.addEventListener("click", on);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); on(); } });
+    strip.appendChild(g);
+  } else {
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("class", "endlabel");
+    t.setAttribute("x", x); t.setAttribute("y", 22);
+    t.setAttribute("text-anchor", "middle");
+    t.textContent = k === 0 ? "0" : "1 m";
+    strip.appendChild(t);
+  }
+}
+const base = document.createElementNS(NS, "line");
+base.setAttribute("x1", X0); base.setAttribute("x2", X1);
+base.setAttribute("y1", 78); base.setAttribute("y2", 78);
+base.setAttribute("stroke", "#22264a"); base.setAttribute("stroke-width", "6");
+strip.appendChild(base);
+
+render();
+</script>
+</body>
+</html>

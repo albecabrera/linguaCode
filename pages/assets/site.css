@@ -20,4 +20,5 @@
 .catalog .grid article[data-subject="Spanisch"]::before{background:linear-gradient(90deg,#a84628,#e86e4a,#b96d13)}
 .catalog .grid article[data-subject="Mathematik"]::before{background:linear-gradient(90deg,#b96d13,#e86e4a,#20816f)}
 .catalog .grid article[data-subject="Englisch"]::before{background:linear-gradient(90deg,#20816f,#318e76,#a9d9c8)}
+.catalog .grid article .preview-img{order:-1;width:calc(100% + 3rem);max-width:none;margin:-1.5rem -1.5rem 0;height:150px;object-fit:cover;border-radius:0}
 .catalog .filter-button:hover{border-color:#a84628}
