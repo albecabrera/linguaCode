@@ -38,6 +38,11 @@ assert.match(html, /@keyframes reveal/, 'scene text reveal');
 assert.match(html, /MARKERS[\s\S]*?frac: 0\.2[\s\S]*?frac: 0\.5/, 'animated band markers land at 0.2 and 0.5');
 assert.match(html, /prefers-reduced-motion/, 'animations respect reduced motion');
 
+/* Vollbild fürs Smartboard: Toggle, Fallback-freundlich, vergrößerte Darstellung */
+assert.match(html, /requestFullscreen/, 'fullscreen toggle for smartboards');
+assert.match(html, /fullscreenchange/, 'fullscreen button label follows state');
+assert.match(html, /html:fullscreen/, 'fullscreen typography is enlarged');
+
 /* Katalogkarte mit Bildvorschau */
 assert.match(catalog, /wichtelgeschichte\/bild\.jpg/);
 assert.match(catalog, /data-subject="Mathematik"><img class="preview-img" src="wichtelgeschichte\/bild\.jpg"/);

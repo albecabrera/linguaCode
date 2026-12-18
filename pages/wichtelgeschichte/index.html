@@ -10,6 +10,18 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;flex-wrap:wrap}
+header a.ghost{background:rgba(255,255,255,.14);border-radius:.8rem;padding:.55rem .95rem;color:#fff}
+
+/* Vollbild: ganze Seite füllen und fürs Smartboard vergrößern */
+html:fullscreen{background:var(--paper);overflow-y:auto}
+html:fullscreen main{max-width:1400px;padding-top:1.5rem}
+html:fullscreen h1{font-size:clamp(2.4rem,5vw,3.6rem)}
+html:fullscreen .scene-text{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+html:fullscreen .scene-tag{font-size:1rem}
+html:fullscreen .lead{font-size:1.25rem}
+html:fullscreen button{padding:.9rem 1.4rem;font-size:1.1rem}
+html:fullscreen .strip-wrap h2{font-size:1.3rem}
+html:fullscreen .strip-wrap p{font-size:1.05rem}
 header .brand{font-weight:800;font-size:1.2rem;text-decoration:none;color:#fff}
 header .brand span{color:var(--gold)}
 .subject-pill{background:rgba(255,255,255,.14);border-radius:999px;padding:.3rem .8rem;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
@@ -66,6 +78,7 @@ button:focus-visible{outline:3px solid #20816f;outline-offset:2px}
   <a class="brand" href="../">Lingua<span>Code</span></a>
   <span class="subject-pill">Mathematik · Klasse 6</span>
   <span class="spacer"></span>
+  <button class="ghost" id="fullscreen" type="button" aria-pressed="false">⛶ Vollbild</button>
   <a class="ghost" href="../" style="text-decoration:none">← Katalog</a>
 </header>
 <main>
@@ -178,6 +191,18 @@ playBtn.addEventListener("click", () => { playing ? stopReading() : readScene();
 stopBtn.addEventListener("click", stopReading);
 prevBtn.addEventListener("click", () => { stopReading(); if (current > 0) { current--; render(); } });
 nextBtn.addEventListener("click", () => { stopReading(); if (current < scenes.length - 1) { current++; render(); } });
+
+/* Vollbild für Smartboard und Beamer */
+const fsBtn = document.getElementById("fullscreen");
+fsBtn.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.();
+});
+document.addEventListener("fullscreenchange", () => {
+  const on = Boolean(document.fullscreenElement);
+  fsBtn.textContent = on ? "⛶ Vollbild aus" : "⛶ Vollbild";
+  fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+});
 
 /* Wichtel-Messstreifen: Striche anklicken -> Beschriftung erscheint */
 const strip = document.getElementById("strip");
