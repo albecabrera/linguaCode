@@ -31,6 +31,13 @@ assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|WebSocket/, 'page must not tra
 assert.match(html, /Wichtel-Messstreifen[\s\S]*?0,1[\s\S]*?0,5[\s\S]*?0,9/, 'measure strip offers tenth labels');
 assert.match(html, /"tick"/);
 
+/* Animation: Ken-Burns-Zoom, Schneefall, Szenen-Reveal, Marker zu 0,2/0,5, reduced motion */
+assert.match(html, /@keyframes kenburns/, 'illustration gets a gentle zoom');
+assert.match(html, /@keyframes fall/, 'snowfall keyframes');
+assert.match(html, /@keyframes reveal/, 'scene text reveal');
+assert.match(html, /MARKERS[\s\S]*?frac: 0\.2[\s\S]*?frac: 0\.5/, 'animated band markers land at 0.2 and 0.5');
+assert.match(html, /prefers-reduced-motion/, 'animations respect reduced motion');
+
 /* Katalogkarte mit Bildvorschau */
 assert.match(catalog, /wichtelgeschichte\/bild\.jpg/);
 assert.match(catalog, /data-subject="Mathematik"><img class="preview-img" src="wichtelgeschichte\/bild\.jpg"/);

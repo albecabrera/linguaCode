@@ -18,12 +18,20 @@ main{max-width:900px;margin:auto;padding:2rem 1.25rem 4rem}
 .kicker{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a3542e;margin:.2rem 0 0}
 h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:.35rem 0 1rem;letter-spacing:-.02em}
 .lead{color:var(--muted);margin:0 0 1.5rem}
-.story-figure{margin:0 0 1.5rem}
-.story-figure img{display:block;width:100%;border-radius:1.25rem;border:1px solid var(--line);box-shadow:0 18px 45px rgba(34,38,74,.18)}
+.story-figure{margin:0 0 1.5rem;position:relative;overflow:hidden;border-radius:1.25rem;border:1px solid var(--line);box-shadow:0 18px 45px rgba(34,38,74,.18)}
+.story-figure img{display:block;width:100%;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate(-1%,1%)}}
 .story-figure figcaption{text-align:center;color:var(--muted);font-size:.85rem;margin-top:.5rem}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-4%;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110%)}}
+.snow i.drift{animation-name:fall-drift}
+@keyframes fall-drift{25%{transform:translate(14px,28%)}50%{transform:translate(-10px,55%)}75%{transform:translate(10px,80%)}to{transform:translateY(110%)}}
 .stage{background:#fff;border:1px solid var(--line);border-radius:1.25rem;padding:1.5rem;box-shadow:0 10px 35px rgba(28,26,38,.08)}
 .scene-tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .scene-text{font-size:1.25rem;line-height:1.65;margin:.6rem 0 0}
+.scene-text.reveal{animation:reveal .6s ease-out}
+@keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .scene-text .say{font-style:italic}
 .scene-text mark{background:var(--gold);border-radius:.3rem;padding:0 .15rem}
 .speech{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem}
@@ -46,6 +54,10 @@ button:focus-visible{outline:3px solid #20816f;outline-offset:2px}
 .strip .tick.on .lbl{opacity:1}
 .strip .tick.on rect{fill:#ffd452}
 .strip .endlabel{font:800 17px system-ui;fill:#22264a}
+.strip .marker rect{stroke-width:3}
+.strip .marker text{font:800 15px system-ui}
+.strip .marker{transition:transform 2.4s cubic-bezier(.45,.05,.35,1)}
+@media (prefers-reduced-motion: reduce){.story-figure img,.snow i,.scene-text.reveal{animation:none}.strip .marker{transition:none}}
 .privacy-note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:2rem}
 </style>
 </head>
@@ -63,6 +75,7 @@ button:focus-visible{outline:3px solid #20816f;outline-offset:2px}
 
   <figure class="story-figure">
     <img src="bild.jpg" alt="Illustration: Der Oberwichtel liest einen Zettel vor, während Pip und Lumi in der Wichtelwerkstatt Geschenke mit Band verzieren.">
+    <div class="snow" id="snow" aria-hidden="true"></div>
     <figcaption>In der Wichtelwerkstatt</figcaption>
   </figure>
 
@@ -97,8 +110,8 @@ const scenes = [
    say:"Zum Abmessen haben sie nur einen Wichtel-Messstreifen. Er ist genau 1 Meter lang. Am Anfang steht eine 0 und am Ende eine 1. Dazwischen sind Striche, aber keine Zahlen.", strip:true},
   {tag:"Szene 4 von 5", html:"Der Oberwichtel sagt: <span class=\"say\">„Morgen wollen alle Wichtel ihre Geschenke einpacken. Jeder braucht eine andere Länge. Beschriftet bitte alle Striche, damit jeder weiß, wie viel er abmisst.“</span>",
    say:"Der Oberwichtel sagt: Morgen wollen alle Wichtel ihre Geschenke einpacken. Jeder braucht eine andere Länge. Beschriftet bitte alle Striche, damit jeder weiß, wie viel er abmisst.", strip:false},
-  {tag:"Szene 5 von 5", html:"Pip schaut auf den Messstreifen: <span class=\"say\">„Und wo sind 0,2 m und 0,5 m?“</span>",
-   say:"Pip schaut auf den Messstreifen: Und wo sind 0,2 Meter und 0,5 Meter?", strip:false}
+  {tag:"Szene 5 von 5", html:"Pip schaut auf den Messstreifen: <span class=\"say\">„Und wo sind 0,2 m und 0,5 m?“</span><br><strong>Beobachte, wie die Bänder zu den richtigen Strichen gleiten!</strong>",
+   say:"Pip schaut auf den Messstreifen: Und wo sind 0,2 Meter und 0,5 Meter?", strip:true}
 ];
 const sceneTag = document.getElementById("scene-tag");
 const sceneText = document.getElementById("scene-text");
@@ -116,12 +129,16 @@ function render() {
   const s = scenes[current];
   sceneTag.textContent = s.tag;
   sceneText.innerHTML = s.html;
+  sceneText.classList.remove("reveal");
+  void sceneText.offsetWidth; /* Reveal-Animation bei jedem Szenenwechsel neu starten */
+  sceneText.classList.add("reveal");
   [...dots.children].forEach((d, i) => d.classList.toggle("on", i === current));
   prevBtn.disabled = current === 0;
   nextBtn.disabled = current === scenes.length - 1;
   prevBtn.style.opacity = current === 0 ? .4 : 1;
   nextBtn.style.opacity = current === scenes.length - 1 ? .4 : 1;
   stripWrap.hidden = !s.strip;
+  if (s.strip && !markersShown) { markersShown = true; setTimeout(showMarkers, 400); }
   if (!playing) { playBtn.textContent = "▶ Vorlesen"; playBtn.classList.remove("playing"); }
 }
 
@@ -208,6 +225,59 @@ base.setAttribute("y1", 78); base.setAttribute("y2", 78);
 base.setAttribute("stroke", "#22264a"); base.setAttribute("stroke-width", "6");
 strip.appendChild(base);
 
+/* Sanfte Animation: Schneefall über der Illustration (aus, wenn Bewegung reduziert ist) */
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduceMotion) {
+  const snow = document.getElementById("snow");
+  for (let k = 0; k < 22; k++) {
+    const f = document.createElement("i");
+    const size = 3 + Math.random() * 5;
+    f.style.width = f.style.height = size.toFixed(1) + "px";
+    f.style.left = (Math.random() * 100).toFixed(1) + "%";
+    f.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
+    f.style.animationDuration = (7 + Math.random() * 9).toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * 12).toFixed(1) + "s";
+    if (Math.random() < 0.5) f.className = "drift";
+    snow.appendChild(f);
+  }
+}
+
+/* Szene 5: zwei Bänder gleiten zu 0,2 m und 0,5 m und beschriften die Striche */
+const MARKERS = [
+  {frac: 0.2, label: "0,2 m", color: "#d64550"},
+  {frac: 0.5, label: "0,5 m", color: "#2878e8"}
+];
+let markersShown = false;
+function showMarkers() {
+  MARKERS.forEach((m, i) => {
+    if (reduceMotion) { /* Bewegung reduziert: Striche direkt beschriften */
+      const tick = strip.querySelectorAll(".tick")[i === 0 ? 1 : 4];
+      if (tick) tick.classList.add("on");
+      return;
+    }
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "marker");
+    const dot = document.createElementNS(NS, "rect");
+    dot.setAttribute("x", -13); dot.setAttribute("y", 70);
+    dot.setAttribute("width", 26); dot.setAttribute("height", 26);
+    dot.setAttribute("rx", 6);
+    dot.setAttribute("stroke", m.color); dot.setAttribute("fill", m.color + "22");
+    g.appendChild(dot);
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", 0); t.setAttribute("y", 106);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("fill", m.color);
+    t.textContent = m.label;
+    g.appendChild(t);
+    g.style.transform = "translateX(" + X0 + "px)";
+    strip.appendChild(g);
+    setTimeout(() => { g.style.transform = "translateX(" + (X0 + (X1 - X0) * m.frac) + "px)"; }, 120 + i * 700);
+    setTimeout(() => {
+      const tick = strip.querySelectorAll(".tick")[i === 0 ? 1 : 4];
+      if (tick) tick.classList.add("on");
+    }, 2500 + i * 700);
+  });
+}
 render();
 </script>
 </body>
