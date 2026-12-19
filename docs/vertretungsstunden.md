@@ -9,7 +9,9 @@ Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, S
 - `chess.mjs` — abhängigkeitsfreie Schachregeln (legale Züge, Rochade, en passant, Umwandlung, Schach, Matt, Patt, Remis, FEN, SAN).
 - `ai.mjs` — Computergegner mit den Stufen `easy`, `medium`, `hard` (Minimax mit Alpha-Beta, Material- und Feldbewertung).
 - `tournament.mjs` — reine Turnierlogik: Spieler (nur Spitznamen), Zufalls- oder Handpaarung, Freilos, Sieg- oder Zeitlimit, Rangliste mit Aufstieg, Fortschritt, Sprüche, Speichern/Laden.
-- `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett.
+- `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett, Spiel-Vollbild und Zugliste.
+- `sound.mjs` — lokale Web-Audio-Töne für Züge, Schach und Spielende mit dauerhaftem Stummschalter.
+- `clock.mjs` — reine Uhr-Helfer sowie Match-Uhr für verstrichene Zeit oder Countdown.
 - `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, Turnier-Dashboard, QR-Teilen.
 - Kurzlink: `pages/s/vt/` leitet auf `pages/vertretungsstunden/` um; die Katalogkarte nutzt `data-share="s/vt/"`.
 
@@ -29,6 +31,7 @@ Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseit
 3. **Zu zweit**: zwei Spitznamen, beide spielen abwechselnd am selben Gerät.
 4. **Turnier**: Name (optional), Modus wählen — „Bis jemand gewinnt“ (Ziel-Sieganzahl) oder „Zeitlimit“ (Minuten) —, Paarung zufällig oder selbst zusammenstellen, Spitznamen eintragen oder zufällig erzeugen.
 5. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde (z. B. Smartboard oder Lehrer-Laptop). Die Paarungen der Runde werden als Brettspiele am Gerät gespielt oder das Ergebnis wird eingetragen. Nach jeder Partie rückt der Sieger einen Platz in der Leiter nach oben, der Verlierer bekommt einen motivierenden Spruch. „Neue Gegner“ erzeugt neue Paarungen (Zufall) oder öffnet die manuelle Auswahl.
+6. Im Spiel lassen sich **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
 
 ## Datenschutz
 
@@ -45,5 +48,6 @@ GitHub Pages liefert nur statische Dateien. Deshalb gibt es keinen geräteüberg
 ```bash
 node scripts/verify-vertretungsstunden-chess.mjs
 node scripts/verify-vertretungsstunden-tournament.mjs
+node scripts/verify-vertretungsstunden-clock.mjs
 node scripts/verify-vertretungsstunden-routes.mjs
 ```

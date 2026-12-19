@@ -7,14 +7,24 @@
   border: 1px solid var(--vst-line); border-radius: .75rem; font-size: clamp(1rem, 1.6vw, 1.1rem);
 }
 .vst-game__topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.vst-game__tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.vst-game__tool-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.vst-clock { display: grid; grid-template-columns: auto auto; align-items: center; gap: .25rem .75rem; min-width: 13rem; }
+.vst-clock__time { font-variant-numeric: tabular-nums; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: .04em; }
+.vst-clock label { color: var(--vst-muted); font-size: .85rem; }
+.vst-clock select { margin-left: .35rem; padding: .3rem .45rem; border: 1px solid var(--vst-line); border-radius: .35rem; background: var(--vst-raised); color: var(--vst-soft); font: inherit; }
+.vst-clock__expired { grid-column: 1 / -1; color: #e0a13b; font-weight: 800; }
+.vst-clock__track { grid-column: 1 / -1; width: 100%; height: .45rem; overflow: hidden; border-radius: 999px; background: var(--vst-line); }
+.vst-clock__bar { display: block; width: 0; height: 100%; background: var(--vst-green); transition: width .2s linear, background .2s ease; }
+.vst-clock__track.is-low .vst-clock__bar { background: #e0a13b; }
 .vst-game__players { display: flex; flex-wrap: wrap; gap: .6rem 1rem; font-weight: 700; }
 .vst-player { padding: .45rem .85rem; border: 1px solid var(--vst-line); border-radius: .5rem; background: var(--vst-raised); color: var(--vst-ink); font-weight: 700; }
 .vst-player--white { border-left: .3rem solid var(--vst-light-square); }
 .vst-player--black { border-left: .3rem solid var(--vst-dark-square); }
 .vst-status { text-align: right; font-weight: 800; color: var(--vst-ink); }
 
-.vst-game__layout { display: grid; grid-template-columns: minmax(0, 560px) minmax(12rem, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
-.vst-game__board { width: min(92vw, 560px); max-width: 100%; aspect-ratio: 1; position: relative; border-radius: .4rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .45); }
+.vst-game__layout { display: grid; grid-template-columns: minmax(0, 700px) minmax(12rem, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.vst-game__board { width: min(92vw, 700px); max-width: 100%; aspect-ratio: 1; position: relative; border-radius: .4rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .45); }
 .vst-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; height: 100%; border-radius: .4rem; overflow: hidden; }
 .vst-board .vst-square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; cursor: pointer; font: inherit; touch-action: manipulation; }
 .vst-board .vst-square--light { background: var(--vst-light-square); }
@@ -43,6 +53,20 @@
 
 .vst-game__banner { margin-top: 1rem; padding: 1rem; border-radius: .6rem; background: var(--vst-green); color: #fff; font-size: 1.2em; font-weight: 800; text-align: center; }
 
+.vst-game:fullscreen { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "top tools" "layout layout" "actions actions" "banner banner"; gap: .5rem 1.5rem; height: 100vh; max-height: 100vh; overflow: auto; padding: clamp(.5rem, 1.5vw, 1rem) clamp(.75rem, 2vw, 1.5rem); border: 0; border-radius: 0; }
+.vst-game:fullscreen .vst-game__topline { grid-area: top; margin: 0; align-self: center; }
+.vst-game:fullscreen .vst-game__tools { grid-area: tools; margin: 0; justify-content: flex-end; }
+.vst-game:fullscreen .vst-game__layout { grid-area: layout; grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem); align-items: start; align-self: stretch; height: 100%; min-height: 0; }
+.vst-game:fullscreen .vst-game__actions { grid-area: actions; margin: 0; }
+.vst-game:fullscreen .vst-game__banner { grid-area: banner; margin: 0; }
+.vst-game:fullscreen .vst-game__board { width: auto; max-width: 100%; height: min(100%, 70vw); min-height: 0; aspect-ratio: 1; justify-self: center; }
+.vst-game:fullscreen .vst-game__side { max-height: min(70vh, 36rem); overflow: auto; }
+.vst-game:fullscreen .vst-clock { min-width: 11rem; gap: .15rem .6rem; }
+.vst-game:fullscreen .vst-clock__time { font-size: 1.25rem; }
+.vst-game:fullscreen .vst-clock__track { height: .3rem; }
+.vst-game:fullscreen .vst-game__tool-buttons .vst-button { min-height: 2.25rem; padding: .35rem .8rem; }
+.vst-game:fullscreen .vst-moves { max-height: none; }
+
 .vst-promotion { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: 1rem; border-radius: .4rem; background: rgba(0, 0, 0, .72); }
 .vst-promotion__panel { display: grid; gap: .8rem; width: min(22rem, 100%); padding: 1.2rem; background: var(--vst-panel); border: 1px solid var(--vst-line); border-radius: .7rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .6); }
 .vst-promotion__panel strong { font-size: 1.05em; }
@@ -55,8 +79,17 @@
   .vst-game__topline { display: block; }
   .vst-status { margin-top: .75rem; text-align: left; }
   .vst-game__layout { display: block; }
-  .vst-game__board { width: min(92vw, 560px); min-width: 320px; margin-inline: auto; }
+  .vst-game__board { width: min(92vw, 700px); min-width: 320px; margin-inline: auto; }
+  .vst-game__tools { align-items: flex-start; }
+  .vst-game__tool-buttons { justify-content: flex-end; }
   .vst-game__side { margin-top: 1rem; }
+}
+
+@media (max-width: 760px) {
+  .vst-game:fullscreen { display: block; height: auto; max-height: none; overflow: auto; }
+  .vst-game:fullscreen .vst-game__layout { display: block; }
+  .vst-game:fullscreen .vst-game__board { width: min(92vw, 700px); height: auto; max-height: none; }
+  .vst-game:fullscreen .vst-game__side { max-height: none; }
 }
 
 @media (max-width: 420px) {
@@ -67,4 +100,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vst-game *, .vst-game *::before, .vst-game *::after { animation: none !important; transition: none !important; }
+}
+
+@media (forced-colors: active) {
+  .vst-game { border: 1px solid CanvasText; }
+  .vst-game__side, .vst-player, .vst-clock select { border-color: CanvasText; }
+  .vst-clock__track { border: 1px solid CanvasText; }
+  .vst-clock__bar { background: Highlight; }
 }
