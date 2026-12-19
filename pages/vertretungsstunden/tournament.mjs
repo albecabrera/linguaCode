@@ -1,33 +1,18 @@
+import { t } from './i18n.mjs';
+
 export const STORAGE_KEY = 'linguacode-vertretung-v1';
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 16;
 
+// Spitznamen bleiben lokal und sind die einzigen Teilnehmerdaten.
 const NICKNAMES = [
   'Schachfuchs', 'Brettheld', 'Turmflitzer', 'Damenprofi', 'Springerstar', 'Bauernblitz',
   'Königskind', 'Läuferlicht', 'Mattmeister', 'Rochadenprofi', 'Schachrakete', 'Brettzauber',
   'Feldforscher', 'Zugprofi', 'Blitzdenker', 'Schachdrache', 'Brettkönig', 'Taktikfalke',
   'Mattfuchs', 'Turmfalke', 'Denkblitz', 'Königsjäger', 'Zugkünstler', 'Schachstern',
 ];
-const LOSER_QUOTES = [
-  'Kopf hoch – die nächste Partie ist deine Chance!',
-  'Starke Partie! Mit jedem Zug wirst du besser.',
-  'Heute verloren, morgen gelernt – weiter geht’s!',
-  'Dein nächster Sieg wartet schon auf dich.',
-  'Mutig gespielt – bleib dran und greif wieder an!',
-  'Jede Partie macht dich stärker. Kopf hoch!',
-  'Ein Rückschlag ist nur ein Sprungbrett zum Sieg.',
-  'Du hast gekämpft – die nächste Runde gehört dir.',
-  'Weiterdenken, weiterspielen, weiterkommen!',
-  'Auch große Meister verlieren manchmal. Nicht aufgeben!',
-  'Deine besten Züge kommen noch.',
-  'Gut gespielt – jetzt holst du dir die nächste Partie!',
-];
-const DRAW_QUOTES = [
-  'Ein spannendes Remis – beide haben stark gespielt!',
-  'Unentschieden, aber keineswegs langweilig. Weiter geht’s!',
-  'Heute gleichauf – die nächste Partie entscheidet!',
-  'Gute Verteidigung von beiden Seiten. Stark gemacht!',
-];
+const LOSER_QUOTES = Array.from({ length: 12 }, (_, index) => `quote.loser.${index + 1}`);
+const DRAW_QUOTES = Array.from({ length: 4 }, (_, index) => `quote.draw.${index + 1}`);
 
 const clone = (value) => structuredClone(value);
 const pick = (items, random) => items[Math.floor(Math.max(0, Math.min(0.999999999, random())) * items.length)];
@@ -42,7 +27,7 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 
 export function generateNicknames(count, random = Math.random) {
   if (!Number.isInteger(count) || count < 1 || count > NICKNAMES.length) {
-    throw new Error(`Die Anzahl der Spitznamen muss zwischen 1 und ${NICKNAMES.length} liegen.`);
+    throw new Error(t('error.nicknameCount', { max: NICKNAMES.length }));
   }
   const pool = [...NICKNAMES];
   const result = [];
@@ -54,12 +39,12 @@ export function generateNicknames(count, random = Math.random) {
 }
 
 export function validateNickname(nickname) {
-  if (typeof nickname !== 'string') return { ok: false, error: 'Der Spitzname muss Text sein.' };
+  if (typeof nickname !== 'string') return { ok: false, error: t('error.nicknameText') };
   const value = nickname.trim();
-  if (value.length < NICKNAME_MIN) return { ok: false, error: 'Der Spitzname muss mindestens 2 Zeichen lang sein.' };
-  if (value.length > NICKNAME_MAX) return { ok: false, error: 'Der Spitzname darf höchstens 16 Zeichen lang sein.' };
+  if (value.length < NICKNAME_MIN) return { ok: false, error: t('error.nicknameMin') };
+  if (value.length > NICKNAME_MAX) return { ok: false, error: t('error.nicknameMax') };
   if ([...value].some((char) => /[\u0000-\u001f\u007f-\u009f]/u.test(char))) {
-    return { ok: false, error: 'Der Spitzname darf keine Steuerzeichen enthalten.' };
+    return { ok: false, error: t('error.nicknameControl') };
   }
   return { ok: true, value };
 }
@@ -68,13 +53,13 @@ export function createTournament({
   name = 'Vertretungsstunde', durationMode = 'wins', targetWins = 3, minutes = 20,
   pairingMode = 'random', now = Date.now(),
 } = {}) {
-  if (!['wins', 'time'].includes(durationMode)) throw new Error('Der Turniermodus muss Siege oder Zeit sein.');
-  if (!['random', 'manual'].includes(pairingMode)) throw new Error('Der Paarungsmodus ist ungültig.');
+  if (!['wins', 'time'].includes(durationMode)) throw new Error(t('error.durationMode'));
+  if (!['random', 'manual'].includes(pairingMode)) throw new Error(t('error.pairingMode'));
   if (!Number.isInteger(targetWins) || targetWins < 1 || targetWins > 10) {
-    throw new Error('Die Zielanzahl der Siege muss zwischen 1 und 10 liegen.');
+    throw new Error(t('error.targetWins'));
   }
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) {
-    throw new Error('Die Turnierzeit muss zwischen 1 und 120 Minuten liegen.');
+    throw new Error(t('error.minutes'));
   }
   return {
     version: 1, name, durationMode, targetWins, minutes, pairingMode, status: 'running',
@@ -85,12 +70,12 @@ export function createTournament({
 }
 
 export function addPlayer(state, nickname) {
-  if (state.status === 'finished') throw new Error('Das Turnier ist bereits beendet.');
+  if (state.status === 'finished') throw new Error(t('error.tournamentFinished'));
   const validation = validateNickname(nickname);
   if (!validation.ok) throw new Error(validation.error);
   const normalized = validation.value.toLocaleLowerCase();
   if (state.players.some((player) => player.nickname.toLocaleLowerCase() === normalized)) {
-    throw new Error('Dieser Spitzname ist bereits vergeben.');
+    throw new Error(t('error.duplicateNickname'));
   }
   const id = `p${state.players.length ? Math.max(...state.players.map((player) => Number(player.id.slice(1)) || 0)) + 1 : 1}`;
   const player = { id, nickname: validation.value, wins: 0, losses: 0, draws: 0 };
@@ -98,8 +83,8 @@ export function addPlayer(state, nickname) {
 }
 
 export function removePlayer(state, id) {
-  if (state.status === 'finished') throw new Error('Das Turnier ist bereits beendet.');
-  if (!state.players.some((player) => player.id === id)) throw new Error('Spieler nicht gefunden.');
+  if (state.status === 'finished') throw new Error(t('error.tournamentFinished'));
+  if (!state.players.some((player) => player.id === id)) throw new Error(t('error.playerNotFound'));
   const next = clone(state);
   next.players = next.players.filter((player) => player.id !== id);
   next.ranking = next.ranking.filter((playerId) => playerId !== id);
@@ -117,7 +102,7 @@ function shuffled(players, random) {
 }
 
 export function namePairingsRandom(state, random = Math.random) {
-  if (state.players.length < 2) throw new Error('Für eine Paarung werden mindestens zwei Spieler benötigt.');
+  if (state.players.length < 2) throw new Error(t('error.needPlayersPairing'));
   const previous = state.round.pairings.filter(({ b }) => b !== null).map(({ a, b }) => pairKey(a, b));
   let ordered = shuffled(state.players, random);
   const attempts = state.round.number >= 1 && state.players.length >= 4 ? 20 : 1;
@@ -144,16 +129,16 @@ export function advanceRoundIfComplete(state, random = Math.random) {
 }
 
 export function setPairingsManual(state, pairs) {
-  if (!Array.isArray(pairs) || pairs.length === 0) throw new Error('Es muss mindestens eine Paarung geben.');
+  if (!Array.isArray(pairs) || pairs.length === 0) throw new Error(t('error.needPairingGeneric'));
   const playerIds = new Set(state.players.map((player) => player.id));
   const used = new Set();
   for (const pair of pairs) {
-    if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Jede Paarung muss aus zwei Spielern bestehen.');
+    if (!Array.isArray(pair) || pair.length !== 2) throw new Error(t('error.pairingTwoPlayers'));
     const [a, b] = pair;
-    if (!playerIds.has(a) || (b !== null && !playerIds.has(b))) throw new Error('Die Paarung enthält einen unbekannten Spieler.');
-    if (b !== null && a === b) throw new Error('Ein Spieler kann nicht gegen sich selbst spielen.');
+    if (!playerIds.has(a) || (b !== null && !playerIds.has(b))) throw new Error(t('error.unknownPlayer'));
+    if (b !== null && a === b) throw new Error(t('error.selfPairing'));
     for (const id of [a, b].filter(Boolean)) {
-      if (used.has(id)) throw new Error('Ein Spieler darf pro Runde nicht mehrfach gepaart werden.');
+      if (used.has(id)) throw new Error(t('error.playerRepeated'));
       used.add(id);
     }
   }
@@ -177,11 +162,11 @@ function applyMovement(ranking, winnerId) {
 }
 
 export function recordResult(state, pairingId, result, random = Math.random, meta = {}) {
-  if (!['a', 'b', 'draw'].includes(result)) throw new Error('Das Ergebnis ist ungültig.');
+  if (!['a', 'b', 'draw'].includes(result)) throw new Error(t('error.invalidResult'));
   const pairing = state.round.pairings.find((item) => item.id === pairingId);
-  if (!pairing) throw new Error('Paarung nicht gefunden.');
-  if (pairing.result !== null) throw new Error('Diese Partie wurde bereits gewertet.');
-  if (pairing.b === null) throw new Error('Ein Freilos kann nicht gewertet werden.');
+  if (!pairing) throw new Error(t('error.pairingNotFound'));
+  if (pairing.result !== null) throw new Error(t('error.gameAlreadyScored'));
+  if (pairing.b === null) throw new Error(t('error.byeScored'));
   const now = meta.now ?? Date.now();
   const next = clone(state);
   const a = next.players.find((player) => player.id === pairing.a);
@@ -234,7 +219,7 @@ export function tournamentProgress(state, now = Date.now()) {
     ? 100 : timeMode ? Math.round(Math.min(100, elapsedMs / totalMs * 100)) : Math.min(100, Math.round(leaderWins / state.targetWins * 100));
   const gamesInRound = state.round.pairings.length;
   const openGames = state.round.pairings.filter(({ b, result }) => b !== null && result === null).length;
-  const label = state.status === 'finished' ? 'Turnier beendet' : timeMode ? `Noch ${Math.ceil(remainingMs / 60000)} Minuten` : `${leaderWins} von ${state.targetWins} Siegen`;
+  const label = state.status === 'finished' ? t('tournament.finished') : timeMode ? t('tournament.remainingMinutes', { minutes: Math.ceil(remainingMs / 60000) }) : t('tournament.winsProgress', { wins: leaderWins, target: state.targetWins });
   return { percent, elapsedMs, remainingMs, gamesPlayed: state.games.length, gamesInRound, openGames, rounds: state.round.number, leaderWins, targetWins: timeMode ? null : state.targetWins, totalMinutes: timeMode ? state.minutes : null, leaderNickname: leader?.nickname ?? null, label };
 }
 
@@ -249,8 +234,8 @@ export function statusInfo(state, now = Date.now()) {
   return { finished, reason, winnerId, winnerNickname: state.players.find((player) => player.id === winnerId)?.nickname ?? null, finalLadder: ladder(state) };
 }
 
-export function quoteForLoser(random = Math.random) { return pick(LOSER_QUOTES, random); }
-export function quoteForDraw(random = Math.random) { return pick(DRAW_QUOTES, random); }
+export function quoteForLoser(random = Math.random) { return t(pick(LOSER_QUOTES, random)); }
+export function quoteForDraw(random = Math.random) { return t(pick(DRAW_QUOTES, random)); }
 
 function validState(value) {
   const validPlayer = (player) => player && Object.keys(player).sort().join(',') === 'draws,id,losses,nickname,wins'

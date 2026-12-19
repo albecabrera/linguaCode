@@ -49,6 +49,9 @@
 .vst-nav__item:hover .vst-nav__icon { color: #d3d1cf; }
 .vst-nav__item.is-active .vst-nav__icon { background: var(--vst-green); color: var(--vst-green-ink); }
 .vst-sidebar__foot { margin-top: auto; }
+.vst-language { display: grid; gap: .35rem; padding: .5rem; color: var(--vst-muted); font-size: .78rem; font-weight: 800; }
+.vst-language__choice { min-height: 34px; padding: .3rem .5rem; border: 1px solid var(--vst-line); border-radius: .4rem; background: var(--vst-raised); color: var(--vst-soft); font: inherit; text-align: left; cursor: pointer; }
+.vst-language__choice.is-active { border-color: var(--vst-green); color: #fff; }
 .vst-sidebar__action { width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--vst-line); border-radius: var(--vst-radius-sm); background: var(--vst-raised); color: var(--vst-soft); font: inherit; font-weight: 700; cursor: pointer; transition: background .16s ease, color .16s ease; }
 .vst-sidebar__action:hover { background: var(--vst-hover); color: #fff; }
 

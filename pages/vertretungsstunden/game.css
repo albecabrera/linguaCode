@@ -6,7 +6,7 @@
   padding: clamp(1rem, 2.5vw, 1.75rem); background: var(--vst-panel); color: var(--vst-ink);
   border: 1px solid var(--vst-line); border-radius: .75rem; font-size: clamp(1rem, 1.6vw, 1.1rem);
 }
-.vst-game__topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.vst-game__topline { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .vst-game__tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .vst-game__tool-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
 .vst-clock { display: grid; grid-template-columns: auto auto; align-items: center; gap: .25rem .75rem; min-width: 13rem; }
@@ -21,7 +21,10 @@
 .vst-player { padding: .45rem .85rem; border: 1px solid var(--vst-line); border-radius: .5rem; background: var(--vst-raised); color: var(--vst-ink); font-weight: 700; }
 .vst-player--white { border-left: .3rem solid var(--vst-light-square); }
 .vst-player--black { border-left: .3rem solid var(--vst-dark-square); }
-.vst-status { text-align: right; font-weight: 800; color: var(--vst-ink); }
+.vst-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vst-turn-bubble { position: relative; margin: 0; padding: .5rem .85rem; border: 1px solid var(--vst-green); border-radius: .7rem; background: var(--vst-raised); color: var(--vst-ink); font-weight: 800; white-space: nowrap; }
+.vst-turn-bubble::after { content: ''; position: absolute; left: -.5rem; top: 50%; width: .85rem; height: .85rem; background: var(--vst-raised); border-left: 1px solid var(--vst-green); border-bottom: 1px solid var(--vst-green); transform: translateY(-50%) rotate(45deg); }
+.vst-player.is-active { border-color: var(--vst-green); box-shadow: 0 0 0 .12rem rgba(129, 182, 76, .35); }
 
 .vst-game__layout { display: grid; grid-template-columns: minmax(0, 700px) minmax(12rem, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
 .vst-game__board-wrap { min-width: 0; }
@@ -82,6 +85,7 @@
 @media (max-width: 760px) {
   .vst-game__topline { display: block; }
   .vst-status { margin-top: .75rem; text-align: left; }
+  .vst-turn-bubble { margin: .35rem 0 0; white-space: normal; }
   .vst-game__layout { display: block; }
   .vst-game__board-wrap { width: 100%; }
   .vst-game__board { width: min(92vw, 700px); min-width: 320px; margin-inline: auto; }

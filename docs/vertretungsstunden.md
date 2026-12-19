@@ -9,10 +9,11 @@ Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, S
 - `chess.mjs` — abhängigkeitsfreie Schachregeln (legale Züge, Rochade, en passant, Umwandlung, Schach, Matt, Patt, Remis, FEN, SAN).
 - `ai.mjs` — Computergegner mit den Stufen `easy`, `medium`, `hard` (Minimax mit Alpha-Beta, Material- und Feldbewertung).
 - `tournament.mjs` — reine Turnierlogik: Spieler (nur Spitznamen), Zufalls- oder Handpaarung, Freilos, Sieg- oder Zeitlimit, Rangliste mit Aufstieg, Fortschritt, Sprüche, Speichern/Laden.
-- `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett, Spiel-Vollbild und Zugliste.
+- `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett, Zugliste, Turn-Sprechblase und Spiel-Vollbild.
 - `sound.mjs` — lokale Web-Audio-Töne für Züge, Schach und Spielende mit dauerhaftem Stummschalter.
 - `clock.mjs` — reine Uhr-Helfer sowie Match-Uhr für verstrichene Zeit oder Countdown.
-- `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, Turnier-Dashboard, QR-Teilen.
+- `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, Turnier-Dashboard, QR-Teilen und Sprachumschalter.
+- `i18n.mjs` — vier vollständige, gleichschlüsselige Wörterbücher für Deutsch (Standard), English, Español und Українська; der Sprachumschalter steht in der Seitenleiste, die Auswahl wird unter `linguacode-vertretung-lang` lokal gespeichert.
 - Kurzlink: `pages/s/vt/` leitet auf `pages/vertretungsstunden/` um; die Katalogkarte nutzt `data-share="s/vt/"`.
 
 ## Gestaltung
@@ -32,7 +33,7 @@ Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseit
 4. **Turnier**: Einen eigenen **Turniernamen** eingeben (Standard „Vertretungsstunde“), Modus wählen — „Bis jemand gewinnt“ (Ziel-Sieganzahl) oder „Zeitlimit“ (Minuten) —, Paarung zufällig oder selbst zusammenstellen, Spitznamen eintragen oder zufällig erzeugen.
 5. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde (z. B. Smartboard oder Lehrer-Laptop). Der Turniername steht bei jeder Turnierpartie über dem Brett und bleibt auch im Vollbild sichtbar. Nach jeder Partie rückt der Sieger einen Platz in der Leiter nach oben; der Ergebnisbildschirm nennt Gewinner oder Remis und zeigt den nächsten Gegner.
 6. In der zufälligen Paarungsart wird die nächste Runde automatisch gelost und gespeichert, sobald alle Partien der laufenden Runde beendet sind. Der Ergebnisbildschirm listet dann die neue Runde. Bei laufender Runde sowie in der manuellen Paarungsart steht „Nächster Gegner folgt“; die Lehrkraft stellt die nächste manuelle Runde im Dashboard zusammen. Ist das Turnier beendet, wird der Turniersieger angezeigt.
-7. Im Spiel lassen sich **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
+7. Im Spiel zeigt eine Sprechblase über dem Brett, wer am Zug ist; bei Schach und Spielende wird der passende Status angezeigt. Alle Texte können über den Sprachumschalter in der Seitenleiste auf Deutsch, Englisch, Spanisch oder Ukrainisch gestellt werden. **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten lassen sich wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
 
 ## Datenschutz
 
@@ -51,4 +52,5 @@ node scripts/verify-vertretungsstunden-chess.mjs
 node scripts/verify-vertretungsstunden-tournament.mjs
 node scripts/verify-vertretungsstunden-clock.mjs
 node scripts/verify-vertretungsstunden-routes.mjs
+node scripts/verify-vertretungsstunden-i18n.mjs  # vier vollständige Wörterbücher, Fallback, Interpolation und Persistenz
 ```

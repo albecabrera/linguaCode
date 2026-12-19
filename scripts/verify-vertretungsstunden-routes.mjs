@@ -38,6 +38,7 @@ for (const file of [
   'pages/vertretungsstunden/chess.mjs',
   'pages/vertretungsstunden/ai.mjs',
   'pages/vertretungsstunden/tournament.mjs',
+  'pages/vertretungsstunden/i18n.mjs',
 ]) {
   assert.equal(await exists(file), true, `${file} is missing`);
 }
@@ -49,6 +50,7 @@ assert.match(page, /href="style\.css"/, 'index.html must include style.css');
 assert.match(page, /href="game\.css"/, 'index.html must include game.css');
 assert.match(page, /qrcode-generator\.min\.js/, 'index.html must load the local QR generator');
 assert.match(page, /<script type="module" src="app\.mjs">/, 'index.html must load app.mjs as module');
+assert.match(page, /language|Sprache/i, 'index.html must provide a language switcher');
 
 // GDPR: nicknames only, no network requests in the module.
 const sourceFiles = [

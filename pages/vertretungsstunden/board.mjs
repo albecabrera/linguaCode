@@ -1,14 +1,12 @@
+import { t } from './i18n.mjs';
+
 const PIECES = {
   w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
   b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
 };
 
-const PIECE_NAMES = {
-  k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer',
-};
-const PROMOTIONS = [
-  ['q', 'Dame'], ['r', 'Turm'], ['b', 'Läufer'], ['n', 'Springer'],
-];
+const PIECE_NAMES = { k: 'piece.k', q: 'piece.q', r: 'piece.r', b: 'piece.b', n: 'piece.n', p: 'piece.p' };
+const PROMOTIONS = [['q', 'piece.q'], ['r', 'piece.r'], ['b', 'piece.b'], ['n', 'piece.n']];
 
 function indexAt(row, column, orientation) {
   const actualRow = orientation === 'black' ? 7 - row : row;
@@ -21,22 +19,22 @@ function squareName(index) {
 }
 
 function pieceLabel(piece) {
-  return `${piece.color === 'w' ? 'weiß' : 'schwarz'}er ${PIECE_NAMES[piece.type]}`;
+  return `${t(piece.color === 'w' ? 'piece.white' : 'piece.black')}er ${t(PIECE_NAMES[piece.type])}`;
 }
 
 function promotionChooser(container, onChoose, onCancel) {
   const dialog = document.createElement('div');
   dialog.className = 'vst-promotion';
   dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-label', 'Beförderung wählen');
-  dialog.innerHTML = '<div class="vst-promotion__panel"><strong>Figur wählen</strong><div class="vst-promotion__choices"></div><button type="button" class="vst-promotion__cancel">Abbrechen</button></div>';
+  dialog.setAttribute('aria-label', t('promotion.label'));
+  dialog.innerHTML = `<div class="vst-promotion__panel"><strong>${t('promotion.title')}</strong><div class="vst-promotion__choices"></div><button type="button" class="vst-promotion__cancel">${t('promotion.cancel')}</button></div>`;
   const choices = dialog.querySelector('.vst-promotion__choices');
   PROMOTIONS.forEach(([type, label]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'vst-promotion__choice';
-    button.textContent = label;
-    button.setAttribute('aria-label', label);
+    button.textContent = t(label);
+    button.setAttribute('aria-label', t(label));
     button.addEventListener('click', () => { dialog.remove(); onChoose(type); });
     choices.append(button);
   });
@@ -54,7 +52,7 @@ export function createBoard(container, options) {
   const board = document.createElement('div');
   board.className = 'vst-board';
   board.setAttribute('role', 'grid');
-  board.setAttribute('aria-label', 'Schachbrett');
+  board.setAttribute('aria-label', t('board.label'));
   container.replaceChildren(board);
 
   function state() { return options.getState(); }
@@ -82,7 +80,7 @@ export function createBoard(container, options) {
         button.className = `vst-square ${(row + column) % 2 ? 'vst-square--dark' : 'vst-square--light'}`;
         button.dataset.index = String(index);
         button.setAttribute('role', 'gridcell');
-        button.setAttribute('aria-label', `Feld ${squareName(index)}${piece ? `, ${pieceLabel(piece)}` : ''}`);
+        button.setAttribute('aria-label', `${t('board.square', { name: squareName(index) })}${piece ? `, ${pieceLabel(piece)}` : ''}`);
         if (selected === index) button.classList.add('is-selected');
         if (lastMove && (lastMove.from === index || lastMove.to === index)) button.classList.add('is-last-move');
         if (status?.check && piece?.type === 'k' && piece.color === current.turn) button.classList.add('is-check');
