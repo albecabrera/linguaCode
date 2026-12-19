@@ -38,6 +38,14 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 - Fünf Szenen im Wortlaut des Smartboard-Screenshots: eingesprochene Aufnahmen (Apple-Stimme „Anna“, `audio/szene1.m4a` bis `szene5.m4a`) mit Szenenwechsel am Ende jeder Aufnahme, Zahlen-Highlights per Audiowiedergabe, Fallback auf Browser-Sprachausgabe mit der natürlichsten deutschen Stimme; klickbarer Messstreifen; keine Übertragung, kein Lernstand.
 - Prüfung ohne Build: `node scripts/verify-wichtelgeschichte.mjs`.
 
+## Vertretungsstunden · Schach-Turnier
+
+- Statischer Bereich `pages/vertretungsstunden/`, Katalogkarte unter der Fachauswahl **Vertretung**, Kurzlink `https://albecabrera.github.io/linguaCode/s/vt/` samt QR-Code.
+- Open-Source-Schach ohne externe Bibliotheken: gegen den Computer (drei Stufen) oder zu zweit am Gerät, mit vollständigen Regeln (Rochade, en passant, Umwandlung, Matt, Patt, Remis).
+- Turnier mit Sieg- oder Zeitlimit, zufälliger oder manueller Paarung, Leiter mit sichtbarem Aufstieg des Siegers, Fortschritt für Turnier und Partien, motivierenden Sprüchen für Verlierer.
+- Nur Spitznamen, keine Netzwerkübertragung, Speicherung ausschließlich im Browser. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde; der QR-/Kurzlink öffnet den Bereich auf jedem Gerät.
+- Prüfung ohne Build: `node scripts/verify-vertretungsstunden-chess.mjs`, `node scripts/verify-vertretungsstunden-tournament.mjs`, `node scripts/verify-vertretungsstunden-routes.mjs`.
+
 ## Simple Past · Englisch
 
 Der Trainer unter `pages/simple-past/` verwendet ausschließlich die Verben der bereitgestellten Wörterliste (S. 292–293). Er bietet große Lernkarten und ein bildschirmfüllendes Spiel mit optionalen Tipps; beim Verb `be` zählt nur `was / were` als richtige Antwort. Fehlerübersicht und Wiederholung bleiben im aktuellen Browser-Tab; es gibt keine Übertragung oder dauerhafte Speicherung. Der Kurzlink `https://albecabrera.github.io/linguaCode/s/sp/` und der QR-Code im Katalog und auf der Übungsseite zeigen auf den Trainer. Prüfungen ohne Build: `node scripts/verify-simple-past.mjs`, `node scripts/verify-simple-past-study.mjs`, `node scripts/verify-simple-past-ui.mjs`.
