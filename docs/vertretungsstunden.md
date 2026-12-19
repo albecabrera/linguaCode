@@ -5,12 +5,22 @@ Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, S
 ## Aufbau
 
 - `pages/vertretungsstunden/` — Einstieg `index.html` mit `app.mjs`, `style.css`, `game.css`.
+- `index.html` liefert die Hülle: linke Navigationsleiste (`Start`, `Turnier`, `Teilen`), `Vollbild`-Schalter und `<main id="app">` für die Ansichten.
 - `chess.mjs` — abhängigkeitsfreie Schachregeln (legale Züge, Rochade, en passant, Umwandlung, Schach, Matt, Patt, Remis, FEN, SAN).
 - `ai.mjs` — Computergegner mit den Stufen `easy`, `medium`, `hard` (Minimax mit Alpha-Beta, Material- und Feldbewertung).
 - `tournament.mjs` — reine Turnierlogik: Spieler (nur Spitznamen), Zufalls- oder Handpaarung, Freilos, Sieg- oder Zeitlimit, Rangliste mit Aufstieg, Fortschritt, Sprüche, Speichern/Laden.
 - `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett.
 - `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, Turnier-Dashboard, QR-Teilen.
 - Kurzlink: `pages/s/vt/` leitet auf `pages/vertretungsstunden/` um; die Katalogkarte nutzt `data-share="s/vt/"`.
+
+## Gestaltung
+
+Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseite von chess.com: Seitenhintergrund `#302e2b`, Panels `#262522`, Karten `#21201d`, Felder/Buttons `#2a2926`, Akzentgrün `#81b64c`, gedämpfte Schrift `#8f8e8d`, Brett in `#ebecd0`/`#739552`.
+
+- Seitenleiste mit Symbol-Kacheln; aktiver Bereich grün hinterlegt.
+- Turnier-Dashboard mit Profilkarte (Avatar, Name, Status), zwei Kennzahlen-Karten (`Runde`, `Spieler`), Fortschrittsbalken, Rangliste (führende Zeile grün, Auf-/Abstiegspfeile) und Paarungszeilen mit Ergebnis-Plakette.
+- Alle Ansichten respektieren `prefers-reduced-motion` und `forced-colors`.
+- Mobil (bis 620 px) wird die Seitenleiste zu einer Kopfzeile: Marke + `Vollbild` in Zeile eins, Navigation darunter.
 
 ## Bedienung
 
