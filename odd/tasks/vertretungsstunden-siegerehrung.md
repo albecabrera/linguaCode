@@ -21,3 +21,5 @@ Rename a tournament at any time and give places 1-3 a trophy ceremony at the end
 - L2 — Note: the `Turniername` field already exists in the setup (default `Vertretungsstunde`); S1 adds renaming of an already running tournament.
 
 - L3 — Evidence: five verifiers pass; Playwright at 1920x1080 shows renaming to `Schachturnier WP8 – Finale` persisting in the panel header, and a finished 3-player tournament opening `Pokalsiegerehrung | Schachturnier WP8 – Finale | 🏆 1 Cem S 1 · U 0 · N 0 | 🥈 2 Ada | 🥉 3 Bela | Platz 1: Ein Eis von Herrn Cabrera an einem Ausflugstag. | Zurück zum Turnier` automatically, with place 1 taken by the player with the most wins. Commit ce2ad79.
+
+- L4 — User decision: keep the ladder as primary order; when two or more students tie on wins, total points decide (win 1, draw 0.5, loss 0), then ladder position. Implemented as `playerPoints` in tournament.mjs, used by `podiumOrder`, shown as a `Punkte` column in the teacher panel standings and as `{points} Pkt.` under each ceremony place. Tests cover the tie. Commit b644689.
