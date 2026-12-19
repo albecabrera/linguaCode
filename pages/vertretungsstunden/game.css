@@ -63,7 +63,7 @@
 .vst-game:fullscreen .vst-game__banner { grid-area: banner; margin: 0; }
 .vst-game:fullscreen .vst-game__board-wrap { min-height: 0; }
 .vst-game:fullscreen .vst-game__tournament { margin-bottom: .35rem; }
-.vst-game:fullscreen .vst-game__board { width: auto; max-width: 100%; height: min(100%, 70vw); min-height: 0; aspect-ratio: 1; justify-self: center; }
+.vst-game:fullscreen .vst-game__board { width: min(76vw, calc(100vh - 12rem)); max-width: 100%; height: auto; aspect-ratio: 1; justify-self: center; margin-inline: auto; }
 .vst-game:fullscreen .vst-game__side { max-height: min(70vh, 36rem); overflow: auto; }
 .vst-game:fullscreen .vst-clock { min-width: 11rem; gap: .15rem .6rem; }
 .vst-game:fullscreen .vst-clock__time { font-size: 1.25rem; }
