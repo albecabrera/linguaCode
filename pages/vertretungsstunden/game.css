@@ -66,12 +66,12 @@
 .vst-game:fullscreen .vst-game__banner { grid-area: banner; margin: 0; }
 .vst-game:fullscreen .vst-game__board-wrap { min-height: 0; }
 .vst-game:fullscreen .vst-game__tournament { margin-bottom: .35rem; }
-.vst-game:fullscreen .vst-game__board { width: min(76vw, calc(100vh - 12rem)); max-width: 100%; height: auto; aspect-ratio: 1; justify-self: center; margin-inline: auto; }
+.vst-game:fullscreen .vst-game__board { width: min(70vw, calc(100vh - 14rem)); max-width: 100%; height: auto; aspect-ratio: 1; justify-self: center; margin-inline: auto; }
 .vst-game:fullscreen .vst-game__side { max-height: min(70vh, 36rem); overflow: auto; }
-.vst-game:fullscreen .vst-clock { min-width: 11rem; gap: .15rem .6rem; }
+.vst-game:fullscreen .vst-clock { min-width: 9rem; gap: .15rem .6rem; }
 .vst-game:fullscreen .vst-clock__time { font-size: 1.25rem; }
 .vst-game:fullscreen .vst-clock__track { height: .3rem; }
-.vst-game:fullscreen .vst-game__tool-buttons .vst-button { min-height: 2.25rem; padding: .35rem .8rem; }
+.vst-game:fullscreen .vst-game__tool-buttons .vst-button { min-height: 2.25rem; padding: .35rem .7rem; font-size: .82rem; white-space: nowrap; }
 .vst-game:fullscreen .vst-moves { max-height: none; }
 
 .vst-promotion { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: 1rem; border-radius: .4rem; background: rgba(0, 0, 0, .72); }
