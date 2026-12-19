@@ -1,7 +1,7 @@
 import { mountGame } from './game.mjs';
 import {
   generateNicknames, validateNickname, createTournament, addPlayer, namePairingsRandom,
-  setPairingsManual, recordResult, advanceRoundIfComplete, ladder, tournamentProgress, isFinished, statusInfo,
+  setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, tournamentProgress, isFinished, statusInfo,
   quoteForLoser, quoteForDraw, saveTournament, loadTournament
 } from './tournament.mjs';
 import { languages, t, setLanguage, getLanguage } from './i18n.mjs';
@@ -114,9 +114,12 @@ function startGame(config, onFinish) {
           return nextPairing.a === playerId ? nextPairing.b : nextPairing.a;
         };
         const nextA = opponentId(pairing.a); const nextB = opponentId(pairing.b);
-        notice.append(el('p', t('result.nextOpponent', { name: lookup.get(nextA) || t('result.bye') })), el('p', t('result.nextOpponent', { name: lookup.get(nextB) || t('result.bye') })));
+        const opponents = el('section'); opponents.className = 'vst-next-opponents';
+        opponents.append(el('h3', t('result.nextOpponentLabel')));
+        opponents.append(el('p', t('result.nextOpponentPair', { player: lookup.get(pairing.a), opponent: lookup.get(nextA) || t('result.bye') })));
+        opponents.append(el('p', t('result.nextOpponentPair', { player: lookup.get(pairing.b), opponent: lookup.get(nextB) || t('result.bye') })));
         const list = el('ul'); state.round.pairings.forEach(({ a, b }) => list.append(el('li', b === null ? t('dashboard.bye', { name: lookup.get(a) }) : t('result.pair', { a: lookup.get(a), b: lookup.get(b) }))));
-        notice.append(el('strong', t('result.round', { number: state.round.number })), list);
+        notice.append(opponents, el('strong', t('result.round', { number: state.round.number })), list);
       } else {
         notice.append(el('p', t('result.nextFollows')));
       }
@@ -162,17 +165,24 @@ function dashboard(state) {
 }
 function renderLadder(state) { const section = el('section'); section.className = 'vst-ladder'; section.append(el('h2', t('dashboard.ladder'))); const list = el('ol'); const lookup = names(state); ladder(state).forEach((player, index) => { const item = el('li'); const mv = player.movement && player.movement.delta !== 0 ? player.movement : null; item.className = mv ? `vst-movement ${mv.delta < 0 ? 'vst-down' : 'vst-up'}` : ''; if (index === 0) item.classList.add('is-leader'); const rank = el('span', String(index + 1)); rank.className = 'vst-rank'; const record = el('span', t('dashboard.record', { wins: player.wins, draws: player.draws, losses: player.losses })); record.className = 'vst-ladder__record'; item.append(rank, el('strong', player.nickname || lookup.get(player.id)), record); if (mv) item.append(el('em', `${mv.delta < 0 ? '↓' : '↑'} ${Math.abs(mv.delta)}`)); list.append(item); }); section.append(list); return section; }
 function renderRound(state) {
-  const section = el('section'); section.className = 'vst-round'; section.append(el('h2', t('dashboard.roundTitle', { number: state.round.number })));
+  const section = el('section'); section.className = 'vst-round';
+  const summary = roundSummary(state);
+  section.append(el('h2', t('dashboard.roundTitle', { number: state.round.number })));
+  section.append(el('p', t(summary.byes ? 'dashboard.roundSummaryByes' : 'dashboard.roundSummary', { done: summary.done, total: summary.total - summary.byes, byes: summary.byes })));
   const lookup = names(state);
-  state.round.pairings.forEach(pairing => {
+  state.round.pairings.forEach((pairing, index) => {
     const item = el('article'); item.className = 'vst-pairing';
-    if (pairing.b === null) { item.append(el('strong', t('dashboard.byePaused', { name: lookup.get(pairing.a) }))); }
-    else {
+    const board = el('span', t('dashboard.boardNumber', { number: index + 1 })); board.className = 'vst-board-number'; item.append(board);
+    if (pairing.b === null) {
+      const status = el('span', t('dashboard.byePaused', { name: lookup.get(pairing.a) })); status.className = 'vst-pill';
+      const head = el('div'); head.className = 'vst-pairing__head'; head.append(el('strong', lookup.get(pairing.a)), status); item.append(head);
+    } else {
       const a = lookup.get(pairing.a), b = lookup.get(pairing.b);
       const outcome = el('span', pairing.result ? t('dashboard.outcome', { result: pairing.result === 'draw' ? t('game.draw') : pairing.result === 'a' ? a : b }) : t('dashboard.open'));
       outcome.className = `vst-pill${pairing.result ? ' is-done' : ''}`;
       const head = el('div'); head.className = 'vst-pairing__head'; head.append(el('strong', t('dashboard.vs', { a, b })), outcome);
       item.append(head);
+      if (pairing.result) { section.append(item); return; }
       const act = el('div'); act.className = 'vst-actions';
       act.append(
         button(t('dashboard.start'), () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto', tournamentName: state.name }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))),

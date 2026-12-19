@@ -121,6 +121,14 @@ export function namePairingsRandom(state, random = Math.random) {
   return { ...clone(state), round: { number: state.round.number + 1, pairings } };
 }
 
+export function roundSummary(state) {
+  const pairings = state.round?.pairings ?? [];
+  const byes = pairings.filter(({ b }) => b === null).length;
+  const games = pairings.filter(({ b }) => b !== null);
+  const done = games.filter(({ result }) => result !== null).length;
+  return { total: pairings.length, done, open: games.length - done, byes };
+}
+
 export function advanceRoundIfComplete(state, random = Math.random) {
   const pairings = state.round?.pairings ?? [];
   const complete = pairings.length > 0 && pairings.every(({ b, result }) => b === null || result !== null);

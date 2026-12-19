@@ -21,7 +21,7 @@ Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, S
 Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseite von chess.com: Seitenhintergrund `#302e2b`, Panels `#262522`, Karten `#21201d`, Felder/Buttons `#2a2926`, Akzentgrün `#81b64c`, gedämpfte Schrift `#8f8e8d`, Brett in `#ebecd0`/`#739552`.
 
 - Seitenleiste mit Symbol-Kacheln; aktiver Bereich grün hinterlegt.
-- Turnier-Dashboard mit Profilkarte (Avatar, Name, Status), zwei Kennzahlen-Karten (`Runde`, `Spieler`), Fortschrittsbalken, Rangliste (führende Zeile grün, Auf-/Abstiegspfeile) und Paarungszeilen mit Ergebnis-Plakette.
+- Turnier-Dashboard mit Profilkarte (Avatar, Name, Status), zwei Kennzahlen-Karten (`Runde`, `Spieler`), Fortschrittsbalken, Rangliste (führende Zeile grün, Auf-/Abstiegspfeile) und einer großen Rundenanzeige fürs Smartboard: jedes Brett zeigt Nummer, beide Spitznamen, Status und die erreichbaren Spiel-/Ergebnisaktionen; die Zusammenfassung nennt beendete Partien und Freilose.
 - Alle Ansichten respektieren `prefers-reduced-motion` und `forced-colors`.
 - Mobil (bis 620 px) wird die Seitenleiste zu einer Kopfzeile: Marke + `Vollbild` in Zeile eins, Navigation darunter.
 
@@ -32,7 +32,7 @@ Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseit
 3. **Zu zweit**: zwei Spitznamen, beide spielen abwechselnd am selben Gerät.
 4. **Turnier**: Einen eigenen **Turniernamen** eingeben (Standard „Vertretungsstunde“), Modus wählen — „Bis jemand gewinnt“ (Ziel-Sieganzahl) oder „Zeitlimit“ (Minuten) —, Paarung zufällig oder selbst zusammenstellen, Spitznamen eintragen oder zufällig erzeugen.
 5. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde (z. B. Smartboard oder Lehrer-Laptop). Der Turniername steht bei jeder Turnierpartie über dem Brett und bleibt auch im Vollbild sichtbar. Nach jeder Partie rückt der Sieger einen Platz in der Leiter nach oben; der Ergebnisbildschirm nennt Gewinner oder Remis und zeigt den nächsten Gegner.
-6. In der zufälligen Paarungsart wird die nächste Runde automatisch gelost und gespeichert, sobald alle Partien der laufenden Runde beendet sind. Der Ergebnisbildschirm listet dann die neue Runde. Bei laufender Runde sowie in der manuellen Paarungsart steht „Nächster Gegner folgt“; die Lehrkraft stellt die nächste manuelle Runde im Dashboard zusammen. Ist das Turnier beendet, wird der Turniersieger angezeigt.
+6. In der zufälligen Paarungsart wird die nächste Runde automatisch gelost und gespeichert, sobald alle Partien der laufenden Runde beendet sind. Der Ergebnisbildschirm nennt für jeden Spieler groß den nächsten Gegner (`Ada → Cem`) und listet die neue Runde. Bei laufender Runde sowie in der manuellen Paarungsart steht „Nächster Gegner folgt“; die Lehrkraft stellt die nächste manuelle Runde im Dashboard zusammen. Ist das Turnier beendet, wird der Turniersieger angezeigt.
 7. Im Spiel zeigt eine Sprechblase über dem Brett, wer am Zug ist; bei Schach und Spielende wird der passende Status angezeigt. Alle Texte können über den Sprachumschalter in der Seitenleiste auf Deutsch, Englisch, Spanisch oder Ukrainisch gestellt werden. **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten lassen sich wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
 
 ## Datenschutz

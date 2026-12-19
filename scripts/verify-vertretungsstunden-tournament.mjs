@@ -12,6 +12,7 @@ import {
   recordResult,
   ladder,
   tournamentProgress,
+  roundSummary,
   isFinished,
   statusInfo,
   quoteForLoser,
@@ -49,6 +50,20 @@ const randomAgain = namePairingsRandom(randomState, rng(3));
 assert.equal(randomAgain.round.number, 2);
 assert.equal(randomAgain.round.pairings.every(({ result }) => result === null), true);
 assert.notDeepEqual(randomState.round.pairings.map(({ a, b }) => [a, b]), randomAgain.round.pairings.map(({ a, b }) => [a, b]));
+
+const roundSummaryState = {
+  ...randomState,
+  round: {
+    ...randomState.round,
+    pairings: [
+      { id: 'g1', a: 'p1', b: 'p2', result: 'a' },
+      { id: 'g2', a: 'p3', b: 'p4', result: null },
+      { id: 'g3', a: 'p5', b: null, result: null },
+    ],
+  },
+};
+assert.deepEqual(roundSummary(roundSummaryState), { total: 3, done: 1, open: 1, byes: 1 });
+assert.deepEqual(roundSummary({ ...roundSummaryState, round: { pairings: [] } }), { total: 0, done: 0, open: 0, byes: 0 });
 
 const incompleteAdvance = advanceRoundIfComplete(randomState, rng(8));
 assert.equal(incompleteAdvance.advanced, false);
