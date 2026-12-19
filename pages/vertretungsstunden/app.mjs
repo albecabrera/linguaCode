@@ -1,7 +1,7 @@
 import { mountGame } from './game.mjs';
 import {
   generateNicknames, validateNickname, createTournament, addPlayer, namePairingsRandom,
-  setPairingsManual, recordResult, ladder, tournamentProgress, isFinished, statusInfo,
+  setPairingsManual, recordResult, advanceRoundIfComplete, ladder, tournamentProgress, isFinished, statusInfo,
   quoteForLoser, quoteForDraw, saveTournament, loadTournament
 } from './tournament.mjs';
 
@@ -14,6 +14,8 @@ const error = text => { const node = el('p', text); node.className = 'vst-error'
 const safeLoad = () => { try { return loadTournament(localStorage); } catch { return null; } };
 const safeSave = state => { try { saveTournament(localStorage, state); } catch { /* local storage is optional */ } };
 const names = state => new Map(state.players.map(player => [player.id, player.nickname]));
+const REASON_LABELS = { checkmate: 'Schachmatt', stalemate: 'Patt', 'fifty-move': 'Remis durch die 50-Züge-Regel', 'insufficient-material': 'Remis wegen unzureichenden Materials', threefold: 'Remis durch dreifache Stellungswiederholung', resignation: 'Aufgabe' };
+const reasonLabel = reason => REASON_LABELS[reason] || reason || '';
 const glyph = (text, className) => { const node = el('span', text); node.className = className; node.setAttribute('aria-hidden', 'true'); return node; };
 const ICONS = {
   play: '<path d="M8 5v14l11-7-11-7Z" fill="currentColor"/>',
@@ -72,7 +74,38 @@ function home() {
 function startGame(config, onFinish) {
   view.name = 'game';
   const root = el('div'); root.className = 'vst-view vst-game-view'; const host = el('div'); root.append(host); render(root);
-  view.game = mountGame(host, { ...config, onFinish: result => { onFinish?.(result); const notice = el('section'); notice.className = 'vst-game-result'; notice.append(el('h2', result.result === 'draw' ? 'Remis' : 'Spiel beendet'), el('p', result.reason || ''), button('Zurück', view.tournament ? () => dashboard(view.tournament) : home)); root.append(notice); }, onExit: () => { if (view.tournament) dashboard(view.tournament); else home(); } });
+  view.game = mountGame(host, { ...config, onFinish: result => {
+    const pairingResult = onFinish?.(result);
+    const notice = el('section'); notice.className = 'vst-game-result';
+    if (pairingResult) {
+      view.tournament = pairingResult.state;
+      const { pairing, state } = pairingResult;
+      const lookup = names(state);
+      const winner = result.result === 'w' ? config.whiteName : result.result === 'b' ? config.blackName : null;
+      const heading = result.result === 'draw' ? `Remis zwischen ${config.whiteName} und ${config.blackName}` : `${winner} gewinnt gegen ${winner === config.whiteName ? config.blackName : config.whiteName}`;
+      notice.append(el('h2', heading), el('p', reasonLabel(result.reason)));
+      if (pairingResult.finished) {
+        notice.append(el('p', `Turniersieger: ${lookup.get(state.winnerId) || '—'}`));
+      } else if (pairingResult.advanced) {
+        const opponentId = (playerId) => {
+          const nextPairing = state.round.pairings.find(({ a, b }) => a === playerId || b === playerId);
+          if (!nextPairing) return null;
+          return nextPairing.a === playerId ? nextPairing.b : nextPairing.a;
+        };
+        const nextA = opponentId(pairing.a); const nextB = opponentId(pairing.b);
+        notice.append(el('p', `Nächster Gegner: ${lookup.get(nextA) || 'Freilos'}`), el('p', `Nächster Gegner: ${lookup.get(nextB) || 'Freilos'}`));
+        const list = el('ul'); state.round.pairings.forEach(({ a, b }) => list.append(el('li', b === null ? `${lookup.get(a)} · Freilos` : `${lookup.get(a)} vs. ${lookup.get(b)}`)));
+        notice.append(el('strong', `Runde ${state.round.number}`), list);
+      } else {
+        notice.append(el('p', 'Nächster Gegner folgt'));
+      }
+      notice.append(button('Zurück zur Turniertabelle', () => dashboard(state), 'vst-primary'));
+    } else {
+      notice.append(el('h2', result.result === 'draw' ? 'Remis' : 'Spiel beendet'), el('p', reasonLabel(result.reason)), button('Zurück', view.tournament ? () => dashboard(view.tournament) : home));
+    }
+    root.append(notice);
+    notice.scrollIntoView?.({ block: 'nearest' });
+  }, onExit: () => { if (view.tournament) dashboard(view.tournament); else home(); } });
 }
 
 function setup() {
@@ -121,17 +154,26 @@ function renderRound(state) {
       item.append(head);
       const act = el('div'); act.className = 'vst-actions';
       act.append(
-        button('Spiel starten', () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto' }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))),
-        button(`Sieg ${a}`, () => finishPairing(state, pairing, 'a'), 'vst-secondary'),
-        button('Remis', () => finishPairing(state, pairing, 'draw'), 'vst-secondary'),
-        button(`Sieg ${b}`, () => finishPairing(state, pairing, 'b'), 'vst-secondary')
+        button('Spiel starten', () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto', tournamentName: state.name }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))),
+        button(`Sieg ${a}`, () => { const outcome = finishPairing(state, pairing, 'a'); if (outcome) dashboard(outcome.state); }, 'vst-secondary'),
+        button('Remis', () => { const outcome = finishPairing(state, pairing, 'draw'); if (outcome) dashboard(outcome.state); }, 'vst-secondary'),
+        button(`Sieg ${b}`, () => { const outcome = finishPairing(state, pairing, 'b'); if (outcome) dashboard(outcome.state); }, 'vst-secondary')
       ); item.append(act);
     }
     section.append(item);
   });
   return section;
 }
-function finishPairing(state, pairing, result, moves = []) { if (pairing.result) return; const outcome = recordResult(state, pairing.id, result, Math.random, { moves }); safeSave(outcome.state); const text = outcome.quote || (result === 'draw' ? quoteForDraw(Math.random) : quoteForLoser(Math.random)); view.quote = { label: result === 'draw' ? 'Für beide: ' : `Für ${result === 'a' ? names(state).get(pairing.b) : names(state).get(pairing.a)}: `, text }; dashboard(outcome.state); }
+function finishPairing(state, pairing, result, moves = []) {
+  if (pairing.result) return null;
+  const outcome = recordResult(state, pairing.id, result, Math.random, { moves });
+  const advanced = advanceRoundIfComplete(outcome.state, Math.random);
+  const nextState = advanced.state;
+  safeSave(nextState);
+  const text = outcome.quote || (result === 'draw' ? quoteForDraw(Math.random) : quoteForLoser(Math.random));
+  view.quote = { label: result === 'draw' ? 'Für beide: ' : `Für ${result === 'a' ? names(state).get(pairing.b) : names(state).get(pairing.a)}: `, text };
+  return { ...outcome, state: nextState, pairing, advanced: advanced.advanced };
+}
 function renderManual(state) {
   const host = el('div'); host.className = 'vst-manual';
   const lookup = names(state);

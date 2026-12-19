@@ -29,9 +29,10 @@ Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseit
 1. Katalogkarte **Vertretungsstunden · Schach** öffnen oder Kurzlink `/s/vt/` scannen.
 2. **Gegen den Computer**: Spitznamen eingeben, Stufe wählen, spielen.
 3. **Zu zweit**: zwei Spitznamen, beide spielen abwechselnd am selben Gerät.
-4. **Turnier**: Name (optional), Modus wählen — „Bis jemand gewinnt“ (Ziel-Sieganzahl) oder „Zeitlimit“ (Minuten) —, Paarung zufällig oder selbst zusammenstellen, Spitznamen eintragen oder zufällig erzeugen.
-5. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde (z. B. Smartboard oder Lehrer-Laptop). Die Paarungen der Runde werden als Brettspiele am Gerät gespielt oder das Ergebnis wird eingetragen. Nach jeder Partie rückt der Sieger einen Platz in der Leiter nach oben, der Verlierer bekommt einen motivierenden Spruch. „Neue Gegner“ erzeugt neue Paarungen (Zufall) oder öffnet die manuelle Auswahl.
-6. Im Spiel lassen sich **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
+4. **Turnier**: Einen eigenen **Turniernamen** eingeben (Standard „Vertretungsstunde“), Modus wählen — „Bis jemand gewinnt“ (Ziel-Sieganzahl) oder „Zeitlimit“ (Minuten) —, Paarung zufällig oder selbst zusammenstellen, Spitznamen eintragen oder zufällig erzeugen.
+5. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde (z. B. Smartboard oder Lehrer-Laptop). Der Turniername steht bei jeder Turnierpartie über dem Brett und bleibt auch im Vollbild sichtbar. Nach jeder Partie rückt der Sieger einen Platz in der Leiter nach oben; der Ergebnisbildschirm nennt Gewinner oder Remis und zeigt den nächsten Gegner.
+6. In der zufälligen Paarungsart wird die nächste Runde automatisch gelost und gespeichert, sobald alle Partien der laufenden Runde beendet sind. Der Ergebnisbildschirm listet dann die neue Runde. Bei laufender Runde sowie in der manuellen Paarungsart steht „Nächster Gegner folgt“; die Lehrkraft stellt die nächste manuelle Runde im Dashboard zusammen. Ist das Turnier beendet, wird der Turniersieger angezeigt.
+7. Im Spiel lassen sich **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
 
 ## Datenschutz
 

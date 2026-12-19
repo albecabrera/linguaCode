@@ -24,6 +24,8 @@
 .vst-status { text-align: right; font-weight: 800; color: var(--vst-ink); }
 
 .vst-game__layout { display: grid; grid-template-columns: minmax(0, 700px) minmax(12rem, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.vst-game__board-wrap { min-width: 0; }
+.vst-game__tournament { margin: 0 0 .6rem; color: var(--vst-soft); font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
 .vst-game__board { width: min(92vw, 700px); max-width: 100%; aspect-ratio: 1; position: relative; border-radius: .4rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .45); }
 .vst-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; height: 100%; border-radius: .4rem; overflow: hidden; }
 .vst-board .vst-square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; cursor: pointer; font: inherit; touch-action: manipulation; }
@@ -59,6 +61,8 @@
 .vst-game:fullscreen .vst-game__layout { grid-area: layout; grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem); align-items: start; align-self: stretch; height: 100%; min-height: 0; }
 .vst-game:fullscreen .vst-game__actions { grid-area: actions; margin: 0; }
 .vst-game:fullscreen .vst-game__banner { grid-area: banner; margin: 0; }
+.vst-game:fullscreen .vst-game__board-wrap { min-height: 0; }
+.vst-game:fullscreen .vst-game__tournament { margin-bottom: .35rem; }
 .vst-game:fullscreen .vst-game__board { width: auto; max-width: 100%; height: min(100%, 70vw); min-height: 0; aspect-ratio: 1; justify-self: center; }
 .vst-game:fullscreen .vst-game__side { max-height: min(70vh, 36rem); overflow: auto; }
 .vst-game:fullscreen .vst-clock { min-width: 11rem; gap: .15rem .6rem; }
@@ -79,6 +83,7 @@
   .vst-game__topline { display: block; }
   .vst-status { margin-top: .75rem; text-align: left; }
   .vst-game__layout { display: block; }
+  .vst-game__board-wrap { width: 100%; }
   .vst-game__board { width: min(92vw, 700px); min-width: 320px; margin-inline: auto; }
   .vst-game__tools { align-items: flex-start; }
   .vst-game__tool-buttons { justify-content: flex-end; }
@@ -88,6 +93,7 @@
 @media (max-width: 760px) {
   .vst-game:fullscreen { display: block; height: auto; max-height: none; overflow: auto; }
   .vst-game:fullscreen .vst-game__layout { display: block; }
+  .vst-game:fullscreen .vst-game__board-wrap { width: 100%; }
   .vst-game:fullscreen .vst-game__board { width: min(92vw, 700px); height: auto; max-height: none; }
   .vst-game:fullscreen .vst-game__side { max-height: none; }
 }

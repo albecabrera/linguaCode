@@ -28,6 +28,7 @@ export function mountGame(root, config = {}) {
     mode: config.mode === 'computer' ? 'computer' : 'hotseat',
     aiLevel: config.aiLevel || 'easy',
     orientation: config.orientation || 'white',
+    tournamentName: config.tournamentName || '',
   };
   let state = initialState();
   let lastMove = null;
@@ -44,7 +45,7 @@ export function mountGame(root, config = {}) {
   screen.innerHTML = `
     <div class="vst-game__topline"><div class="vst-game__players"><span class="vst-player vst-player--white"></span><span class="vst-player vst-player--black"></span></div><div class="vst-status" role="status" aria-live="polite"></div></div>
     <div class="vst-game__tools"><div class="vst-clock" aria-live="off"><strong class="vst-clock__time">00:00</strong><label>Limit <select class="vst-clock__limit"><option value="">∞</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label><span class="vst-clock__expired" hidden>Zeit abgelaufen</span><div class="vst-clock__track" role="progressbar" aria-label="Verbleibende Zeit" aria-valuemin="0" aria-valuemax="100"><span class="vst-clock__bar"></span></div></div><div class="vst-game__tool-buttons"><button type="button" class="vst-button vst-fullscreen" aria-pressed="false">Vollbild</button><button type="button" class="vst-button vst-sound" aria-pressed="true">Ton an</button></div></div>
-    <div class="vst-game__layout"><div class="vst-game__board"></div><aside class="vst-game__side"><h2>Züge</h2><ol class="vst-moves"></ol></aside></div>
+    <div class="vst-game__layout"><div class="vst-game__board-wrap"><div class="vst-game__tournament"></div><div class="vst-game__board"></div></div><aside class="vst-game__side"><h2>Züge</h2><ol class="vst-moves"></ol></aside></div>
     <div class="vst-game__actions"><button type="button" class="vst-button vst-button--primary vst-restart">Neustart</button><button type="button" class="vst-button vst-resign">Aufgeben</button><button type="button" class="vst-button vst-exit">Zurück</button></div>
     <div class="vst-game__banner" hidden role="alert"></div>`;
   root.append(screen);
@@ -60,6 +61,9 @@ export function mountGame(root, config = {}) {
   const soundButton = screen.querySelector('.vst-sound');
   screen.querySelector('.vst-player--white').textContent = `♔ ${settings.whiteName}`;
   screen.querySelector('.vst-player--black').textContent = `♚ ${settings.blackName}`;
+  const tournamentHeader = screen.querySelector('.vst-game__tournament');
+  tournamentHeader.textContent = settings.tournamentName;
+  tournamentHeader.hidden = !settings.tournamentName;
   const exitButton = screen.querySelector('.vst-exit');
   exitButton.hidden = typeof config.onExit !== 'function';
 

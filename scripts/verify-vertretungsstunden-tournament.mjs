@@ -7,6 +7,7 @@ import {
   addPlayer,
   removePlayer,
   namePairingsRandom,
+  advanceRoundIfComplete,
   setPairingsManual,
   recordResult,
   ladder,
@@ -48,6 +49,22 @@ const randomAgain = namePairingsRandom(randomState, rng(3));
 assert.equal(randomAgain.round.number, 2);
 assert.equal(randomAgain.round.pairings.every(({ result }) => result === null), true);
 assert.notDeepEqual(randomState.round.pairings.map(({ a, b }) => [a, b]), randomAgain.round.pairings.map(({ a, b }) => [a, b]));
+
+const incompleteAdvance = advanceRoundIfComplete(randomState, rng(8));
+assert.equal(incompleteAdvance.advanced, false);
+assert.deepEqual(incompleteAdvance.state, randomState);
+const completedRound = { ...randomState, round: { ...randomState.round, pairings: randomState.round.pairings.map((pairing) => ({ ...pairing, result: pairing.b === null ? null : 'draw' })) } };
+const advanced = advanceRoundIfComplete(completedRound, rng(9));
+assert.equal(advanced.advanced, true);
+assert.equal(advanced.state.round.number, completedRound.round.number + 1);
+assert.equal(advanced.state.round.pairings.every(({ result }) => result === null), true);
+assert.equal(advanced.state.games.length, completedRound.games.length);
+const manualAdvance = advanceRoundIfComplete({ ...completedRound, pairingMode: 'manual' }, rng(10));
+assert.equal(manualAdvance.advanced, false);
+assert.deepEqual(manualAdvance.state, { ...completedRound, pairingMode: 'manual' });
+const finishedAdvance = advanceRoundIfComplete({ ...completedRound, status: 'finished' }, rng(11));
+assert.equal(finishedAdvance.advanced, false);
+assert.deepEqual(finishedAdvance.state, { ...completedRound, status: 'finished' });
 
 assert.throws(() => setPairingsManual(randomAgain, [['p1', 'p1']]), /selbst/);
 assert.throws(() => setPairingsManual(randomAgain, [['p1', 'nope']]), /unbekannten/);

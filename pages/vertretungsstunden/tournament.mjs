@@ -136,6 +136,13 @@ export function namePairingsRandom(state, random = Math.random) {
   return { ...clone(state), round: { number: state.round.number + 1, pairings } };
 }
 
+export function advanceRoundIfComplete(state, random = Math.random) {
+  const pairings = state.round?.pairings ?? [];
+  const complete = pairings.length > 0 && pairings.every(({ b, result }) => b === null || result !== null);
+  if (!complete || state.status === 'finished' || state.pairingMode !== 'random') return { state, advanced: false };
+  return { state: namePairingsRandom(state, random), advanced: true };
+}
+
 export function setPairingsManual(state, pairs) {
   if (!Array.isArray(pairs) || pairs.length === 0) throw new Error('Es muss mindestens eine Paarung geben.');
   const playerIds = new Set(state.players.map((player) => player.id));
