@@ -7,6 +7,7 @@ export const languages = [
 ];
 
 const de = {
+  'points.label': 'Punkte', 'points.value': '{points} Pkt.',
   'nav.home': 'Start', 'nav.tournament': 'Turnier', 'nav.panel': 'Lehrerpanel', 'nav.share': 'Teilen', 'nav.areas': 'Bereiche', 'nav.main': 'Hauptnavigation',
   'fullscreen.enter': 'Vollbild', 'fullscreen.exit': 'Vollbild beenden', 'skip': 'Zum Inhalt springen',
   'home.kicker': 'Vertretungsstunden · Schach', 'home.title': 'Spielen, lernen, aufsteigen.', 'home.subtitle': 'Schach für zwei Personen, gegen den Computer oder als lokales Turnier.',
@@ -26,6 +27,7 @@ const de = {
 };
 
 const en = {
+  'points.label': 'Points', 'points.value': '{points} pts',
   'nav.home': 'Home', 'nav.tournament': 'Tournament', 'nav.panel': 'Teacher panel', 'nav.share': 'Share', 'nav.areas': 'Sections', 'nav.main': 'Main navigation', 'fullscreen.enter': 'Fullscreen', 'fullscreen.exit': 'Exit fullscreen', 'skip': 'Skip to content',
   'home.kicker': 'Cover lessons · Chess', 'home.title': 'Play, learn, climb.', 'home.subtitle': 'Chess for two players, against the computer or as a local tournament.', 'home.computer': 'Against the computer', 'home.hotseat': 'Two players at one device', 'home.tournament': 'Tournament', 'home.tournamentText': 'One round, one ladder, new opponents.', 'home.resume': 'Resume tournament', 'home.continue': 'Continue', 'home.privacy': 'Nicknames only – everything stays on this device. No sign-in, no transfer.',
   'form.nickname': 'Your nickname', 'form.whiteNickname': 'White nickname', 'form.blackNickname': 'Black nickname', 'form.level': 'Level', 'form.easy': 'Easy', 'form.medium': 'Medium', 'form.hard': 'Strong', 'form.start': 'Start game', 'share.title': 'Share', 'share.qrAlt': 'QR code for this page', 'share.qrError': 'Could not create QR code.', 'share.copy': 'Copy link', 'share.copied': 'Copied',
@@ -41,6 +43,7 @@ const en = {
 };
 
 const es = {
+  'points.label': 'Puntos', 'points.value': '{points} pts',
   'nav.home': 'Inicio', 'nav.tournament': 'Torneo', 'nav.panel': 'Panel del profesor', 'nav.share': 'Compartir', 'nav.areas': 'Secciones', 'nav.main': 'Navegación principal', 'fullscreen.enter': 'Pantalla completa', 'fullscreen.exit': 'Salir de pantalla completa', 'skip': 'Saltar al contenido',
   'home.kicker': 'Clases de sustitución · Ajedrez', 'home.title': 'Juega, aprende, sube.', 'home.subtitle': 'Ajedrez para dos personas, contra el ordenador o en un torneo local.', 'home.computer': 'Contra el ordenador', 'home.hotseat': 'Dos jugadores en el dispositivo', 'home.tournament': 'Torneo', 'home.tournamentText': 'Una ronda, una clasificación, nuevos rivales.', 'home.resume': 'Continuar torneo', 'home.continue': 'Continuar', 'home.privacy': 'Solo apodos: todo permanece en este dispositivo. Sin registro ni transferencia.',
   'form.nickname': 'Tu apodo', 'form.whiteNickname': 'Apodo de blancas', 'form.blackNickname': 'Apodo de negras', 'form.level': 'Nivel', 'form.easy': 'Fácil', 'form.medium': 'Medio', 'form.hard': 'Fuerte', 'form.start': 'Empezar partida', 'share.title': 'Compartir', 'share.qrAlt': 'Código QR de esta página', 'share.qrError': 'No se pudo crear el código QR.', 'share.copy': 'Copiar enlace', 'share.copied': 'Copiado',
@@ -56,6 +59,7 @@ const es = {
 };
 
 const uk = {
+  'points.label': 'Очки', 'points.value': '{points} очк.',
   'nav.home': 'Головна', 'nav.tournament': 'Турнір', 'nav.panel': 'Панель учителя', 'nav.share': 'Поділитися', 'nav.areas': 'Розділи', 'nav.main': 'Головна навігація', 'fullscreen.enter': 'На весь екран', 'fullscreen.exit': 'Вийти з повного екрана', 'skip': 'Перейти до вмісту',
   'home.kicker': 'Заміни · Шахи', 'home.title': 'Грай, учись, піднімайся.', 'home.subtitle': 'Шахи для двох, проти комп’ютера або в локальному турнірі.', 'home.computer': 'Проти комп’ютера', 'home.hotseat': 'Двоє за одним пристроєм', 'home.tournament': 'Турнір', 'home.tournamentText': 'Один раунд, рейтинг, нові суперники.', 'home.resume': 'Продовжити турнір', 'home.continue': 'Продовжити', 'home.privacy': 'Лише псевдоніми — усе залишається на цьому пристрої. Без входу та передачі даних.',
   'form.nickname': 'Твій псевдонім', 'form.whiteNickname': 'Псевдонім білих', 'form.blackNickname': 'Псевдонім чорних', 'form.level': 'Рівень', 'form.easy': 'Легкий', 'form.medium': 'Середній', 'form.hard': 'Сильний', 'form.start': 'Почати гру', 'share.title': 'Поділитися', 'share.qrAlt': 'QR-код цієї сторінки', 'share.qrError': 'Не вдалося створити QR-код.', 'share.copy': 'Копіювати посилання', 'share.copied': 'Скопійовано',

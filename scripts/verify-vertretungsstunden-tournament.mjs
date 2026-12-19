@@ -18,6 +18,7 @@ import {
   statusInfo,
   renameTournament,
   podiumOrder,
+  playerPoints,
   quoteForLoser,
   quoteForDraw,
   saveTournament,
@@ -50,6 +51,20 @@ const podiumState = {
   ranking: ['p1', 'p2', 'p3', 'p4'],
 };
 assert.deepEqual(podiumOrder(podiumState).map(({ id }) => id), ['p3', 'p2', 'p4', 'p1']);
+// Punkte: Sieg 1, Remis 0,5, Niederlage 0 — entscheidet bei gleicher Siegzahl
+assert.equal(playerPoints({ wins: 2, draws: 1, losses: 0 }), 2.5);
+assert.equal(playerPoints({ wins: 0, draws: 4, losses: 1 }), 2);
+assert.equal(playerPoints({ wins: 0, draws: 0, losses: 3 }), 0);
+const tieState = {
+  ...podiumState,
+  players: [
+    { id: 't1', nickname: 'Top', wins: 3, losses: 0, draws: 0 },
+    { id: 't2', nickname: 'Draws', wins: 3, losses: 0, draws: 2 },
+    { id: 't3', nickname: 'Same', wins: 3, losses: 1, draws: 2 },
+  ],
+  ranking: ['t1', 't2', 't3'],
+};
+assert.deepEqual(podiumOrder(tieState).map(({ id }) => id), ['t2', 't3', 't1']);
 assert.equal(validateNickname('x\u0000y').ok, false);
 
 let state = createTournament({ name: 'Test', durationMode: 'wins', targetWins: 2, now: 1000 });

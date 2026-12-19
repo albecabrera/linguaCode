@@ -265,8 +265,12 @@ export function renameTournament(state, name) {
   return { ...clone(state), name: nextName || state.name };
 }
 
+export function playerPoints(player) {
+  return (player?.wins ?? 0) + 0.5 * (player?.draws ?? 0);
+}
+
 export function podiumOrder(state) {
-  return ladder(state).sort((a, b) => b.wins - a.wins || b.draws - a.draws || a.rank - b.rank);
+  return ladder(state).sort((a, b) => b.wins - a.wins || playerPoints(b) - playerPoints(a) || a.rank - b.rank);
 }
 
 export function tournamentProgress(state, now = Date.now()) {

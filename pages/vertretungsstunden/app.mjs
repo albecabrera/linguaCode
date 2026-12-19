@@ -1,7 +1,7 @@
 import { mountGame } from './game.mjs';
 import {
   generateNicknames, validateNickname, createTournament, addPlayer, namePairingsRandom,
-  setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, podiumOrder, tournamentProgress, isFinished, statusInfo,
+  setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, podiumOrder, playerPoints, tournamentProgress, isFinished, statusInfo,
   renameTournament, quoteForLoser, quoteForDraw, saveTournament, loadTournament, correctResult
 } from './tournament.mjs';
 import { languages, t, setLanguage, getLanguage } from './i18n.mjs';
@@ -18,6 +18,7 @@ const safeSave = state => { try { saveTournament(localStorage, state); } catch {
 const names = state => new Map(state.players.map(player => [player.id, player.nickname]));
 const REASON_LABELS = { checkmate: 'game.checkmate', stalemate: 'game.stalemate', 'fifty-move': 'game.fiftyMove', 'insufficient-material': 'game.insufficient', threefold: 'game.threefold', resignation: 'game.resignation' };
 const reasonLabel = reason => REASON_LABELS[reason] ? t(REASON_LABELS[reason]) : reason || '';
+const formatPoints = points => new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 1 }).format(points);
 function celebrateWinner(host) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const confetti = el('div'); confetti.className = 'vst-confetti'; confetti.setAttribute('aria-hidden', 'true');
@@ -180,6 +181,7 @@ function ceremony(state) {
   podiumOrder(state).slice(0, 3).forEach((player, index) => {
     const item = el('article'); item.className = `vst-ceremony__place vst-ceremony__place--${index + 1}`;
     item.append(el('span', ['🏆', '🥈', '🥉'][index]), el('b', `${index + 1}`), el('strong', player.nickname), el('span', t('ceremony.record', player)));
+    const pts = el('span', t('points.value', { points: formatPoints(playerPoints(player)) })); pts.className = 'vst-ceremony__points'; item.append(pts);
     podium.append(item);
   });
   root.append(podium);
@@ -219,8 +221,8 @@ function teacherPanel(state) {
   places.forEach(([index, medal, label]) => { const player = ranking[index]; const item = el('article'); item.className = `vst-panel-podium__place${index === 0 ? ' is-leader' : ''}`; item.append(el('span', medal), el('strong', player?.nickname || '—'), el('b', t(label))); podiumGrid.append(item); });
   podium.append(podiumGrid); root.append(podium);
   const standings = el('section'); standings.className = 'vst-panel-standings'; standings.append(el('h2', t('panel.standings')));
-  const table = document.createElement('table'); table.innerHTML = `<thead><tr><th>#</th><th>${t('setup.players')}</th><th>${t('dashboard.record', { wins: 'S', draws: 'U', losses: 'N' })}</th></tr></thead>`;
-  const body = document.createElement('tbody'); ranking.forEach(player => { const row = document.createElement('tr'); row.innerHTML = `<td>${player.rank}</td><th scope="row"></th><td></td>`; row.children[1].textContent = player.nickname || lookup.get(player.id); row.children[2].textContent = t('dashboard.record', player); body.append(row); }); table.append(body); standings.append(table); root.append(standings);
+  const table = document.createElement('table'); table.innerHTML = `<thead><tr><th>#</th><th>${t('setup.players')}</th><th>${t('dashboard.record', { wins: 'S', draws: 'U', losses: 'N' })}</th><th>${t('points.label')}</th></tr></thead>`;
+  const body = document.createElement('tbody'); ranking.forEach(player => { const row = document.createElement('tr'); row.innerHTML = `<td>${player.rank}</td><th scope="row"></th><td></td><td></td>`; row.children[1].textContent = player.nickname || lookup.get(player.id); row.children[2].textContent = t('dashboard.record', player); row.children[3].textContent = formatPoints(playerPoints(player)); body.append(row); }); table.append(body); standings.append(table); root.append(standings);
   const clock = el('section'); clock.className = 'vst-panel-clock'; clock.append(el('h2', t('panel.clock')));
   const time = el('strong'); time.className = 'vst-panel-clock__time'; const detail = el('span'); detail.className = 'vst-panel-clock__detail'; const track = el('div'); track.className = 'vst-panel-clock__track'; const bar = el('span'); bar.className = 'vst-panel-clock__bar'; track.append(bar);
   const limitLabel = el('label'); limitLabel.append(el('span', t('panel.clockLimit'))); const limit = document.createElement('select'); [null, 5, 10, 15, 30].forEach(value => { const option = el('option', value === null ? t('game.unlimited') : t('game.minutes', { name: value })); option.value = value ?? ''; limit.append(option); }); limitLabel.append(limit);
