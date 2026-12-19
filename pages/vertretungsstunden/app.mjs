@@ -84,6 +84,10 @@ function startGame(config, onFinish) {
       const winner = result.result === 'w' ? config.whiteName : result.result === 'b' ? config.blackName : null;
       const heading = result.result === 'draw' ? `Remis zwischen ${config.whiteName} und ${config.blackName}` : `${winner} gewinnt gegen ${winner === config.whiteName ? config.blackName : config.whiteName}`;
       notice.append(el('h2', heading), el('p', reasonLabel(result.reason)));
+      const ranks = new Map(ladder(state).map(player => [player.id, player.rank]));
+      const rankLine = el('p', `Platz: ${lookup.get(pairing.a)} ${ranks.get(pairing.a) ?? '–'}. · ${lookup.get(pairing.b)} ${ranks.get(pairing.b) ?? '–'}.`);
+      rankLine.className = 'vst-game-result__rank';
+      notice.append(rankLine);
       if (pairingResult.finished) {
         notice.append(el('p', `Turniersieger: ${lookup.get(state.winnerId) || '—'}`));
       } else if (pairingResult.advanced) {
