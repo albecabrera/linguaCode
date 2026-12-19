@@ -19,8 +19,8 @@ A large teacher planning panel for the smartboard (who plays whom, how the games
 - [x] T1 — Teacher panel view: podium, standings, round board tiles, large round clock with start/pause/reset and limit | S1, S3 | route: gentle-ai-worker | commit: fa33efc
 - [x] T2 — Teacher corrections: `correctResult` helper with tests, wired into the panel | S1, S3 | route: gentle-ai-worker | commit: fa33efc
 - [x] T3 — i18n keys (de/en/es/uk) for the panel and docs | S1, S3 | route: gentle-ai-worker | commit: fa33efc
-- [ ] T4 — Confetti rain and winner message at game end, reduced-motion safe | S2, S3 | route: gentle-ai-worker | commit: fa33efc
-- [ ] T5 — Verification and docs: verifiers, browser QA at smartboard size | S1-S3 | route: gentle-ai-worker | commit: fa33efc
+- [x] T4 — Confetti rain and winner message at game end, reduced-motion safe | S2, S3 | route: gentle-ai-worker | commit: fa33efc
+- [x] T5 — Verification and docs: verifiers, browser QA at smartboard size | S1-S3 | route: gentle-ai-worker | commit: fa33efc
 
 ## Log
 
@@ -29,3 +29,5 @@ A large teacher planning panel for the smartboard (who plays whom, how the games
 
 - L3 — Evidence T1-T3: five verifiers pass; Playwright at 1920x1080 shows `Lehrerpanel | Schachturnier WP8 | Runde 1 · 1 von 2 Partien | Podium 🥇🥈🥉 | Gesamtstand | Rundenuhr 00:00 …`, clock start→pause holds `00:01`, limit 5 min gives `04:59` with bar 99.6%, decided tile shows `Sieger: Cem | Korrigieren`, zero page errors. Commit fa33efc.
 - L4 — Observation: the ladder is a challenge ladder (a win moves a player up one slot), so after one result place 1 can still have fewer wins than place 2. The ceremony ranking in odd/tasks/vertretungsstunden-siegerehrung.md ranks by points first.
+
+- L5 — Evidence T4-T5: Playwright shows 42 confetti particles over the result panel on a win with the Spanish message `Has pasado al siguiente nivel, prepárate para el próximo contrincante.`; with reduced motion no confetti and the message only. Commit a698190.
