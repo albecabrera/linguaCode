@@ -40,9 +40,9 @@ Neuer statischer Schülerbereich `pages/vertretungsstunden/`: Open-Source-Schach
 - T1 [done] S1: chess rules core + AI + `verify-vertretungsstunden-chess.mjs`; worker; commit `5f8c13c`; verify-chess exit 0 (worst AI 362 ms)
 - T2 [done] S2,S3,S7,S8,S9: tournament core + `verify-vertretungsstunden-tournament.mjs`; worker; commit `3ac806b`; verify-tournament exit 0
 - T3 [done] S1,S5,S6: board + game screen (`board.mjs`, `game.mjs`, `game.css`); worker; commit `ee77e88`; node --check exit 0
-- T4 [ ] S2–S9: app shell, tournament UI, HTML/CSS (`app.mjs`, `index.html`, `style.css`); worker; commit
-- T5 [ ] S4,S10: catalog card + filter, short link `s/vt`, docs + README, `verify-vertretungsstunden-routes.mjs`; inline; commit
-- T6 [ ] S1–S10: full verification (all verify scripts + existing catalog checks) and branch close; inline; commit
+- T4 [done] S2–S9: app shell, tournament UI, HTML/CSS (`app.mjs`, `index.html`, `style.css`); worker; commit `bb505fc`
+- T5 [done] S4,S10: catalog card + filter, short link `s/vt`, docs + README, `verify-vertretungsstunden-routes.mjs`; inline; commit `52a16fb`
+- T6 [done] S1–S10: full verification and branch close; inline; evidence below
 
 ## Log
 
@@ -50,4 +50,7 @@ Neuer statischer Schülerbereich `pages/vertretungsstunden/`: Open-Source-Schach
 - L2: “Puedes ponerme esta informacion toda en español para saber cual es el proximo paso”
 - L3: “Que te parece la idea de hacer en GitHub pages pues asi se puede hacer un deploy a la interactividad funciona” — Entscheidung: rein statisch auf GitHub Pages, keine Server-Lobby; Turnier läuft auf dem Gerät, auf dem es gestartet wurde.
 - L5: T1–T3 als getrennte Arbeitspakete committet (`5f8c13c`, `3ac806b`, `ee77e88`, zusammen 822 Zeilen; Slice-Grenze je Modul: Schachkern / Turnierlogik / Spielansicht). T1/T2-Verifikationen vom Parent wiederholt und grün.
+- L6: Parent-Review der UI fand vier Defekte (manuelle Paarung erzeugte nur ein Paar, Bewegungs-Pfeile auch bei delta 0, Trostspruch verschwand beim Timer-Tick, Zeitende ohne `winnerId`) und der Browser-Smoke-Test zwei weitere (`board.mjs` konnte das erste Feld nie auswählen; `onExit` rief `home` nicht auf). Alle behoben in `c874621` und `bb505fc`.
+- L7: Abschluss-Verifikation: `verify-vertretungsstunden-chess` (exit 0, worst AI 360 ms), `verify-vertretungsstunden-tournament` (exit 0), `verify-vertretungsstunden-routes` (exit 0), `verify-site-theme` (exit 0), `verify-ki-catalog` (exit 0), `node --check` für app/board/game (exit 0) und ein temporärer Playwright-Browser-Smoke-Test (exit 0: Computerpartie mit KI-Antwort, Hot-Seat, Zufallsturnier mit Freilos, Ergebnis → Spruch + Leiteraufstieg + Pfeil, neue Runde, Reload-Persistenz, manuelle Paarung mit zwei Paaren, Zeitmodus-Countdown, Kurzlink-Umleitung, keine Page-Fehler). `scripts/verify-fachkompass.mjs` schlägt wegen einer vorbestehenden, unabhängigen CSS-Assertion (`html[data-theme=dark]` in `fachkompass.css`) fehl; vom Parent nicht berührt.
+- L8: Slice-Grenzen: 6 Commits, 1178 geänderte Zeilen auf `feat/vertretungsstunden`, je Modul getrennt (Schachkern / Turnierlogik / Spielansicht / Fix / App-UI / Katalog+Doku). Kein Push, kein PR, kein Merge (Entscheidung des Nutzers).
 - L4: Architektur-Kartierung: Schülerbereich rein statisch (`pages/`), kein Schach-Code/keine Bibliothek vorhanden, keine Multiplayer-/Backend-Kommunikation; Katalogkarte = `<article data-subject="…">` mit `data-share`, QR über `pages/assets/qrcode-generator.min.js`, Kurzlinks als committete Ordner `pages/s/<code>/`. Feature-Branch `feat/vertretungsstunden` angelegt.
