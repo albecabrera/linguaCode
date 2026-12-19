@@ -11,11 +11,13 @@ Rename a tournament at any time and give places 1-3 a trophy ceremony at the end
 
 ## Tasks
 
-- [ ] T1 — Rename a running tournament from the teacher panel | S1, S4 | route: gentle-ai-worker | commit: —
-- [ ] T2 — Trophy ceremony view for places 1-3 with the 1st-place prize card | S2, S3, S4 | route: gentle-ai-worker | commit: —
-- [ ] T3 — i18n (de/en/es/uk), docs, verifiers and browser QA | S1-S4 | route: gentle-ai-worker | commit: —
+- [x] T1 — Rename a running tournament from the teacher panel | S1, S4 | route: gentle-ai-worker | commit: ce2ad79
+- [x] T2 — Trophy ceremony view for places 1-3 with the 1st-place prize card | S2, S3, S4 | route: gentle-ai-worker | commit: ce2ad79
+- [x] T3 — i18n (de/en/es/uk), docs, verifiers and browser QA | S1-S4 | route: gentle-ai-worker | commit: ce2ad79
 
 ## Log
 
 - L1 — "Quiero también tener la oportunidad de poder ponerle un nombre al torneo. por ejemplo \"Schachturnier WP8\". Ich möchte aber auch, dass die Spieler des Turniers mit den meisten Punkte, dh. Platz 1,2 und 3 am Ende des Turniers einen Pokalsiegerehrung bekommen. Platz 1 bekommt an einem Ausflugstag ein Eis von Herr Cabrera gespendet."
 - L2 — Note: the `Turniername` field already exists in the setup (default `Vertretungsstunde`); S1 adds renaming of an already running tournament.
+
+- L3 — Evidence: five verifiers pass; Playwright at 1920x1080 shows renaming to `Schachturnier WP8 – Finale` persisting in the panel header, and a finished 3-player tournament opening `Pokalsiegerehrung | Schachturnier WP8 – Finale | 🏆 1 Cem S 1 · U 0 · N 0 | 🥈 2 Ada | 🥉 3 Bela | Platz 1: Ein Eis von Herrn Cabrera an einem Ausflugstag. | Zurück zum Turnier` automatically, with place 1 taken by the player with the most wins. Commit ce2ad79.
