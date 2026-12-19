@@ -63,12 +63,15 @@ const sourceFiles = [
   'pages/vertretungsstunden/chess.mjs',
   'pages/vertretungsstunden/ai.mjs',
   'pages/vertretungsstunden/tournament.mjs',
+  'pages/vertretungsstunden/lobby.mjs',
 ];
 for (const file of sourceFiles) {
   const source = await read(file);
-  for (const pattern of [/\bfetch\s*\(/, /new\s+WebSocket\b/, /new\s+EventSource\b/, /XMLHttpRequest/]) {
+  for (const pattern of [/new\s+WebSocket\b/, /new\s+EventSource\b/, /XMLHttpRequest/]) {
     assert.doesNotMatch(source, pattern, `${file} must not perform network requests (${pattern})`);
   }
+  if (file.endsWith('/lobby.mjs')) assert.match(source, /\bfetch\s*\(/, `${file} must wrap the lobby API with fetch`);
+  else assert.doesNotMatch(source, /\bfetch\s*\(/, `${file} must not call fetch; only lobby.mjs may do so`);
   assert.doesNotMatch(source, /type="email"|name="email"|name="vorname"|name="nachname"/i, `${file} must not ask for real names or e-mail`);
 }
 

@@ -12,7 +12,8 @@ Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, S
 - `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett, Zugliste, Turn-Sprechblase und Spiel-Vollbild. Bei Siegen zeigt der Ergebnisbereich die Nachricht zur nächsten Stufe und eine kurze lokale Konfetti-Regen-Animation; Remis bleiben ohne Konfetti.
 - `sound.mjs` — lokale Web-Audio-Töne für Züge, Schach und Spielende mit dauerhaftem Stummschalter.
 - `clock.mjs` — reine Uhr-Helfer sowie Match-Uhr für verstrichene Zeit oder Countdown.
-- `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, kompaktes Turnier-Dashboard, großes Lehrerpanel, QR-Teilen und Sprachumschalter.
+- `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, kompaktes Turnier-Dashboard, großes Lehrerpanel, QR-Teilen, Sprachumschalter und optionale Turnier-Lobby.
+- `lobby.mjs` / `lobby-config.mjs` — HTTP-Polling-Lobby; nur dieses Modul verwendet `fetch`. Ein leerer `LOBBY_URL` lässt den lokalen Ablauf unverändert.
 - `i18n.mjs` — vier vollständige, gleichschlüsselige Wörterbücher für Deutsch (Standard), English, Español und Українська; der Sprachumschalter steht in der Seitenleiste, die Auswahl wird unter `linguacode-vertretung-lang` lokal gespeichert.
 - Kurzlink: `pages/s/vt/` leitet auf `pages/vertretungsstunden/` um; die Katalogkarte nutzt `data-share="s/vt/"`.
 
@@ -36,10 +37,17 @@ Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseit
 6. Das Lehrerpanel ist die große Steueransicht für die Lehrkraft. Dort können laufende Partien gestartet, Siege/Remis direkt verbucht, falsche Ergebnisse korrigiert, Paarungen manuell zusammengestellt und die Rundenuhr kontrolliert werden. In der zufälligen Paarungsart wird die nächste Runde automatisch gelost und gespeichert, sobald alle Partien der laufenden Runde beendet sind. Der Ergebnisbildschirm nennt für jeden Spieler groß den nächsten Gegner (`Ada → Cem`) und listet die neue Runde. Bei laufender Runde sowie in der manuellen Paarungsart steht „Nächster Gegner folgt“; die Lehrkraft stellt die nächste manuelle Runde im Dashboard zusammen. Ist das Turnier beendet, wird der Turniersieger angezeigt.
 7. Im Spiel zeigt eine Sprechblase über dem Brett, wer am Zug ist; bei Schach und Spielende wird der passende Status angezeigt. Nach einem Sieg liest der Gewinner im Ergebnisbereich die Nachricht zur nächsten Stufe und sieht eine einmalige lokale Konfetti-Regen-Animation. Bei Remis gibt es keine Konfetti-Animation; mit `prefers-reduced-motion: reduce` bleibt nur die Nachricht. Alle Texte können über den Sprachumschalter in der Seitenleiste auf Deutsch, Englisch, Spanisch oder Ukrainisch gestellt werden. **Vollbild** (mit Zugliste rechts), **Ton an/Ton aus** und ein Match-Limit von ∞, 5, 10, 15 oder 30 Minuten lassen sich wählen. Ohne Limit zählt die Uhr hoch; beim Countdown zeigt die Leiste die Restzeit und meldet bei 00:00 „Zeit abgelaufen“, ohne die Partie automatisch zu beenden. **Neustart** setzt die Uhr zurück.
 
+## Turnier-Lobby und Serverbetrieb
+
+Wenn `pages/vertretungsstunden/lobby-config.mjs` eine PHP-URL enthält, kann die Lehrkraft im Lehrerpanel eine Lobby erzeugen. Der Button **Turnierlink** zeigt den Link und einen lokalen QR-Code. Schüler öffnen ihn mit `?room=CODE`, wählen einen eindeutigen Spitznamen und sehen nach dem Start alle zwei Sekunden ihre eigene Paarung. Die Lehrkraft sieht die Anmeldungen live, startet alle Spiele gemeinsam und beendet Runden manuell oder nach Ablauf der Rundendauer; neue Paarungen werden automatisch veröffentlicht.
+
+Für die Bereitstellung `server/vertretungsstunden-lobby.php` und den Ordner `server/data/` auf denselben PHP-Webspace hochladen. `server/data/` muss für PHP beschreibbar sein. Die Anwendung bleibt statisch; die API nutzt JSON-POSTs (`create`, `join`, `state`, `update`) und löscht Räume nach zwölf Stunden Inaktivität. Lokaler Test: `php -S 127.0.0.1:8099 -t server`.
+
 ## Datenschutz
 
 - Es werden ausschließlich Spitznamen gespeichert (2–16 Zeichen, eindeutig). Keine echten Namen, keine E-Mail-Adressen, keine Konten.
-- Keine Netzwerkanfragen: kein `fetch`, kein `WebSocket`, kein `EventSource`. Der Spielstand liegt nur im `localStorage` des Browsers (`linguacode-vertretung-v1`) und lässt sich durch Neuladen fortsetzen.
+- Ohne konfigurierte Lobby gibt es keine Netzwerkanfragen; Spielstände liegen nur im `localStorage` (`linguacode-vertretung-v1`). Mit konfigurierte Lobby sendet das Lobby-Modul Spitznamen, Spieler-IDs und Paarungsstatus an den von der Lehrkraft konfigurierten Server. Schachzüge und lokale Spielstände werden nicht übertragen.
+- `fetch` ist ausschließlich in `lobby.mjs` erlaubt; `WebSocket`, `EventSource` und `XMLHttpRequest` werden nicht verwendet.
 - QR-Codes werden lokal im Browser erzeugt.
 
 ## Grenze der statischen Fassung
@@ -53,5 +61,6 @@ node scripts/verify-vertretungsstunden-chess.mjs
 node scripts/verify-vertretungsstunden-tournament.mjs
 node scripts/verify-vertretungsstunden-clock.mjs
 node scripts/verify-vertretungsstunden-routes.mjs
+node scripts/verify-vertretungsstunden-lobby.mjs
 node scripts/verify-vertretungsstunden-i18n.mjs  # vier vollständige Wörterbücher, Fallback, Interpolation und Persistenz
 ```

@@ -6,9 +6,12 @@ import {
 } from './tournament.mjs';
 import { languages, t, setLanguage, getLanguage } from './i18n.mjs';
 import { createMatchClock, formatClock } from './clock.mjs';
+import { nextLobbyRound } from './tournament.mjs';
+import { LOBBY_URL } from './lobby-config.mjs';
+import { buildJoinLink, validateLobbyNickname, createLobby, joinLobby, updateLobby, pollLobby, roundEndsAt, remainingRoundMs, stateDiffers } from './lobby.mjs';
 
 const app = document.querySelector('#app');
-const view = { name: 'home', tournament: null, game: null, timer: null, panelClock: null, generation: 0, quote: null };
+const view = { name: 'home', tournament: null, game: null, timer: null, panelClock: null, lobbyStop: null, lobbyRoom: null, lobbyHostKey: null, lobbyState: null, lobbyTournament: null, generation: 0, quote: null };
 const el = (tag, text) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; return node; };
 const button = (text, action, className = '') => { const node = el('button', text); node.type = 'button'; node.className = className; node.addEventListener('click', action); return node; };
 const field = (label, type = 'text', value = '') => { const wrapper = el('label'); wrapper.className = 'vst-field'; wrapper.append(el('span', label)); const input = el('input'); input.type = type; input.value = value; wrapper.append(input); return { wrapper, input }; };
@@ -46,7 +49,7 @@ const ICONS = {
   list: '<path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
 };
 const icon = (name, className) => { const node = el('span'); node.className = className; node.setAttribute('aria-hidden', 'true'); node.innerHTML = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`; return node; };
-function cleanup() { view.generation += 1; view.game?.destroy?.(); view.game = null; view.panelClock?.destroy?.(); view.panelClock = null; if (view.timer) clearInterval(view.timer); view.timer = null; }
+function cleanup() { view.generation += 1; view.game?.destroy?.(); view.game = null; view.panelClock?.destroy?.(); view.panelClock = null; view.lobbyStop?.(); view.lobbyStop = null; if (view.timer) clearInterval(view.timer); view.timer = null; }
 function renderLanguageSwitcher() {
   const host = document.querySelector('#vst-language');
   if (!host) return;
@@ -84,11 +87,11 @@ const NAV_ITEMS = [
   { id: 'share', key: 'nav.share', icon: 'share', go: () => openShare() }
 ];
 
-function openShare() {
+function openShare(urlOverride) {
   const dialog = el('dialog'); dialog.className = 'vst-dialog';
   const close = button(t('common.closeSymbol'), () => dialog.close(), 'vst-dialog-close');
   const title = el('h2', t('share.title')); const qr = el('div'); qr.className = 'vst-qr';
-  const url = location.href;
+  const url = urlOverride || location.href;
   try { const code = globalThis.qrcode(0, 'M'); code.addData(url); code.make(); const image = el('img'); image.alt = t('share.qrAlt'); image.src = code.createDataURL(6, 0); qr.append(image); } catch { qr.append(el('p', t('share.qrError'))); }
   const input = el('input'); input.readOnly = true; input.value = url;
   const copy = button(t('share.copy'), async () => { try { await navigator.clipboard.writeText(url); copy.textContent = t('share.copied'); } catch { input.select(); document.execCommand('copy'); copy.textContent = t('share.copied'); } });
@@ -206,6 +209,69 @@ function dashboard(state) {
   root.append(renderLadder(state)); if (!isFinished(state, Date.now())) { root.append(renderRound(state)); const next = el('section'); next.className = 'vst-next'; next.append(el('h2', t('dashboard.newOpponents'))); if (state.pairingMode === 'random') next.append(button(t('dashboard.randomize'), () => { state = namePairingsRandom(state, Math.random); view.quote = null; safeSave(state); dashboard(state); }, 'vst-primary')); else next.append(renderManual(state)); root.append(next); }
   render(root); if (state.durationMode === 'time' && !isFinished(state, Date.now())) { view.timer = setInterval(() => { if (isFinished(state, Date.now())) { const finished = { ...state, status: 'finished', endedAt: Date.now(), winnerId: state.winnerId ?? state.ranking[0] ?? null }; safeSave(finished); ceremony(finished); } else dashboard(state); }, 1000); }
 }
+function lobbyRoomCode() { return globalThis.crypto?.randomUUID?.().replace(/-/gu, '').slice(0, 6).toUpperCase() || Math.random().toString(36).slice(2, 8).toUpperCase(); }
+function lobbyErrorMessage(error) { return t(`lobby.error.${error?.code || 'network'}`); }
+function lobbyTournamentFrom(serverState, fallback) {
+  const known = new Map((view.lobbyTournament?.players || fallback.players).map(player => [player.id, player]));
+  const players = (serverState.players || []).map(player => ({ ...known.get(player.id), ...player, wins: known.get(player.id)?.wins || 0, losses: known.get(player.id)?.losses || 0, draws: known.get(player.id)?.draws || 0 }));
+  return { ...fallback, players, ranking: players.map(player => player.id), round: serverState.round || { number: 0, pairings: [] }, games: view.lobbyTournament?.games || [], status: serverState.status === 'finished' ? 'finished' : 'running' };
+}
+function lobbyServerState(tournament, active = tournament.round?.active ?? false) {
+  return { name: tournament.name, players: tournament.players.map(({ id, nickname }) => ({ id, nickname })), round: { number: tournament.round?.number || 0, pairings: tournament.round?.pairings || [], active, endsAt: tournament.round?.endsAt || 0 }, roundMinutes: tournament.minutes, status: active ? 'running' : 'lobby' };
+}
+async function publishLobby(tournament, active = true) {
+  const result = await updateLobby(view.lobbyRoom, view.lobbyHostKey, lobbyServerState(tournament, active));
+  view.lobbyState = result.state; view.lobbyTournament = lobbyTournamentFrom(result.state, tournament); return result.state;
+}
+async function advanceLobbyRound(state, active = true) {
+  try {
+    const base = view.lobbyTournament || lobbyTournamentFrom(view.lobbyState, state);
+    const next = nextLobbyRound(base).state;
+    next.round.active = active; next.round.endsAt = active ? roundEndsAt(Date.now(), state.minutes) : 0;
+    await publishLobby(next, active); teacherPanel(state);
+  } catch (error) { window.alert(lobbyErrorMessage(error)); }
+}
+function renderLobbySection(state) {
+  const section = el('section'); section.className = 'vst-lobby';
+  section.append(el('h2', t('lobby.title')));
+  if (!LOBBY_URL) { section.append(el('p', t('lobby.notConfigured'))); return section; }
+  if (!view.lobbyRoom) { section.append(el('p', t('lobby.loading'))); return section; }
+  const joinLink = buildJoinLink(view.lobbyRoom); const linkButton = button(t('lobby.link'), openLobbyLinkDialog, 'vst-secondary');
+  section.append(linkButton, el('code', joinLink));
+  const namesList = el('ul'); namesList.className = 'vst-lobby__players';
+  (view.lobbyState?.players || []).forEach(player => namesList.append(el('li', player.nickname)));
+  section.append(el('h3', t('lobby.players')), namesList);
+  const active = Boolean(view.lobbyState?.round?.active); const endsAt = view.lobbyState?.round?.endsAt || 0;
+  if (active) {
+    const clock = el('strong'); clock.className = 'vst-lobby__clock'; clock.textContent = formatTime(Math.ceil(remainingRoundMs({ endsAt }) / 1000)); section.append(clock, button(t('lobby.end'), () => advanceLobbyRound(state), 'vst-primary'));
+  } else section.append(button(t('lobby.start'), () => advanceLobbyRound(state), 'vst-primary'));
+  const board = el('div'); board.className = 'vst-lobby__board'; const byId = new Map((view.lobbyState?.players || []).map(player => [player.id, player.nickname]));
+  (view.lobbyState?.round?.pairings || []).forEach(pair => board.append(el('p', pair.b === null ? t('dashboard.bye', { name: byId.get(pair.a) }) : `${byId.get(pair.a)} vs. ${byId.get(pair.b)}`)));
+  section.append(board); return section;
+}
+function openLobbyLinkDialog() { openShare(buildJoinLink(view.lobbyRoom)); }
+async function ensureLobby(state) {
+  if (!LOBBY_URL || view.lobbyRoom) return;
+  view.lobbyRoom = lobbyRoomCode(); view.lobbyHostKey = crypto.randomUUID();
+  try {
+    const result = await createLobby(view.lobbyRoom, view.lobbyHostKey, lobbyServerState({ ...state, round: { number: 0, pairings: [] } }, false));
+    view.lobbyState = result.state; view.lobbyTournament = lobbyTournamentFrom(result.state, state); teacherPanel(state);
+  } catch (error) { view.lobbyRoom = null; window.alert(lobbyErrorMessage(error)); }
+}
+function startLobbyPolling(state) {
+  if (!LOBBY_URL || !view.lobbyRoom || view.lobbyStop) return;
+  view.lobbyStop = pollLobby(view.lobbyRoom, serverState => { const changed = stateDiffers(view.lobbyState, serverState); view.lobbyState = serverState; view.lobbyTournament = lobbyTournamentFrom(serverState, state); if (serverState.round?.active && remainingRoundMs(serverState.round) === 0) advanceLobbyRound(state); else if (changed) teacherPanel(state); }, () => {});
+}
+function joinLobbyPage(room) {
+  view.name = 'lobby-join'; const root = el('div'); root.className = 'vst-view vst-lobby-join';
+  root.append(el('p', t('lobby.kicker')), el('h1', t('lobby.joinTitle')), el('p', t('lobby.joinIntro')));
+  const nickname = field(t('form.nickname')); const status = el('div'); const submit = button(t('lobby.join'), async () => { status.replaceChildren(); const validation = validateLobbyNickname(nickname.input.value); if (!validation.ok) { status.append(error(validation.error)); return; } submit.disabled = true; try { const result = await joinLobby(room, validation.value); view.lobbyRoom = room; view.lobbyState = result.state; view.lobbyPlayerId = result.playerId; renderLobbyWaiting(room); } catch (e) { status.append(error(lobbyErrorMessage(e))); submit.disabled = false; } });
+  root.append(nickname.wrapper, submit, status); render(root);
+}
+function renderLobbyWaiting(room) {
+  const root = el('div'); root.className = 'vst-view vst-lobby-join'; const heading = el('h1', t('lobby.waitingTitle')); const message = el('p', t('lobby.waiting')); const pairing = el('p'); pairing.className = 'vst-lobby__pairing'; root.append(heading, message, pairing); render(root);
+  view.lobbyStop = pollLobby(room, state => { view.lobbyState = state; const current = state.round?.pairings?.find(pair => pair.a === view.lobbyPlayerId || pair.b === view.lobbyPlayerId); const opponent = current ? (current.a === view.lobbyPlayerId ? current.b : current.a) : null; pairing.textContent = state.round?.active && opponent ? t('lobby.opponent', { name: (state.players || []).find(player => player.id === opponent)?.nickname || '—' }) : t('lobby.waiting'); }, errorValue => { pairing.textContent = lobbyErrorMessage(errorValue); });
+}
 function teacherPanel(state) {
   view.name = 'tournament'; view.subview = 'panel'; view.tournament = state;
   const root = el('div'); root.className = 'vst-view vst-teacher-panel';
@@ -214,6 +280,8 @@ function teacherPanel(state) {
   const rename = field(t('setup.name'), 'text', state.name);
   header.append(el('p', t('panel.kicker')), el('h1', state.name), el('p', t('panel.roundProgress', { round: state.round.number, done: summary.done, total: summary.total - summary.byes })), rename.wrapper, button(t('panel.saveName'), () => { const next = renameTournament(state, rename.input.value); safeSave(next); teacherPanel(next); }, 'vst-secondary'));
   root.append(header);
+  root.append(renderLobbySection(state));
+  ensureLobby(state);
   if (isFinished(state, Date.now())) root.append(button(t('ceremony.open'), () => ceremony(state), 'vst-primary'));
   const podium = el('section'); podium.className = 'vst-panel-podium'; podium.append(el('h2', t('panel.podium')));
   const places = [[0, '🥇', 'panel.first'], [1, '🥈', 'panel.second'], [2, '🥉', 'panel.third']];
@@ -246,7 +314,7 @@ function teacherPanel(state) {
   });
   root.append(round);
   if (!isFinished(state, Date.now())) { const manual = el('section'); manual.className = 'vst-panel-manual'; manual.append(el('h2', t('dashboard.newOpponents'))); manual.append(state.pairingMode === 'random' ? button(t('dashboard.randomize'), () => { const next = namePairingsRandom(state, Math.random); safeSave(next); teacherPanel(next); }, 'vst-primary') : renderManual(state)); root.append(manual); }
-  render(root); view.panelClock = panelClock;
+  render(root); view.panelClock = panelClock; startLobbyPolling(state);
 }
 function renderLadder(state) { const section = el('section'); section.className = 'vst-ladder'; section.append(el('h2', t('dashboard.ladder'))); const list = el('ol'); const lookup = names(state); ladder(state).forEach((player, index) => { const item = el('li'); const mv = player.movement && player.movement.delta !== 0 ? player.movement : null; item.className = mv ? `vst-movement ${mv.delta < 0 ? 'vst-down' : 'vst-up'}` : ''; if (index === 0) item.classList.add('is-leader'); const rank = el('span', String(index + 1)); rank.className = 'vst-rank'; const record = el('span', t('dashboard.record', { wins: player.wins, draws: player.draws, losses: player.losses })); record.className = 'vst-ladder__record'; item.append(rank, el('strong', player.nickname || lookup.get(player.id)), record); if (mv) item.append(el('em', `${mv.delta < 0 ? '↓' : '↑'} ${Math.abs(mv.delta)}`)); list.append(item); }); section.append(list); return section; }
 function renderRound(state) {
@@ -346,5 +414,6 @@ function renderManual(state) {
   return host;
 }
 
-home();
+const roomFromUrl = new URLSearchParams(location.search).get('room');
+if (roomFromUrl) joinLobbyPage(roomFromUrl); else home();
 document.querySelector('#fullscreen')?.addEventListener('click', () => document.documentElement.requestFullscreen?.());
