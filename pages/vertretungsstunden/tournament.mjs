@@ -169,6 +169,50 @@ function applyMovement(ranking, winnerId) {
   return { ranking: next, movement };
 }
 
+export function correctResult(state, pairingId, result, random = Math.random) {
+  if (!['a', 'b', 'draw'].includes(result)) throw new Error(t('error.invalidResult'));
+  const pairing = state.round.pairings.find((item) => item.id === pairingId);
+  if (!pairing) throw new Error(t('error.pairingNotFound'));
+  if (pairing.result === null) throw new Error(t('error.gameNotDecided'));
+  if (pairing.b === null) throw new Error(t('error.byeScored'));
+  if (pairing.result === result) throw new Error(t('error.sameResult'));
+  const next = clone(state);
+  const a = next.players.find((player) => player.id === pairing.a);
+  const b = next.players.find((player) => player.id === pairing.b);
+  const adjust = (outcome, amount) => {
+    if (outcome === 'a') { a.wins += amount; b.losses += amount; }
+    if (outcome === 'b') { b.wins += amount; a.losses += amount; }
+    if (outcome === 'draw') { a.draws += amount; b.draws += amount; }
+  };
+  adjust(pairing.result, -1);
+  adjust(result, 1);
+  const oldWinner = pairing.result === 'draw' ? null : pairing.result === 'a' ? pairing.a : pairing.b;
+  const newWinner = result === 'draw' ? null : result === 'a' ? pairing.a : pairing.b;
+  if (oldWinner && oldWinner !== newWinner) {
+    const index = next.ranking.indexOf(oldWinner);
+    if (index >= 0 && index < next.ranking.length - 1) [next.ranking[index], next.ranking[index + 1]] = [next.ranking[index + 1], next.ranking[index]];
+  }
+  if (newWinner && oldWinner !== newWinner) {
+    const index = next.ranking.indexOf(newWinner);
+    if (index > 0) [next.ranking[index], next.ranking[index - 1]] = [next.ranking[index - 1], next.ranking[index]];
+  }
+  next.round.pairings.find((item) => item.id === pairingId).result = result;
+  const game = next.games.find((item) => item.pairingId === pairingId);
+  if (game) game.result = result;
+  const movement = {};
+  next.ranking.forEach((id, index) => { movement[id] = { from: state.ranking.indexOf(id), to: index, delta: state.ranking.indexOf(id) - index }; });
+  next.lastMovement = movement;
+  if (next.durationMode === 'wins') {
+    const winner = next.players.find((player) => player.wins >= next.targetWins);
+    next.winnerId = winner?.id ?? null;
+    if (next.status === 'finished' || winner) {
+      next.status = winner ? 'finished' : 'running';
+      next.endedAt = winner ? next.endedAt : null;
+    }
+  }
+  return { state: next, pairing, result, previousResult: pairing.result, movement };
+}
+
 export function recordResult(state, pairingId, result, random = Math.random, meta = {}) {
   if (!['a', 'b', 'draw'].includes(result)) throw new Error(t('error.invalidResult'));
   const pairing = state.round.pairings.find((item) => item.id === pairingId);

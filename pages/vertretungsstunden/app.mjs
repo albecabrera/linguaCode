@@ -2,12 +2,13 @@ import { mountGame } from './game.mjs';
 import {
   generateNicknames, validateNickname, createTournament, addPlayer, namePairingsRandom,
   setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, tournamentProgress, isFinished, statusInfo,
-  quoteForLoser, quoteForDraw, saveTournament, loadTournament
+  quoteForLoser, quoteForDraw, saveTournament, loadTournament, correctResult
 } from './tournament.mjs';
 import { languages, t, setLanguage, getLanguage } from './i18n.mjs';
+import { createMatchClock, formatClock } from './clock.mjs';
 
 const app = document.querySelector('#app');
-const view = { name: 'home', tournament: null, game: null, timer: null, generation: 0, quote: null };
+const view = { name: 'home', tournament: null, game: null, timer: null, panelClock: null, generation: 0, quote: null };
 const el = (tag, text) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; return node; };
 const button = (text, action, className = '') => { const node = el('button', text); node.type = 'button'; node.className = className; node.addEventListener('click', action); return node; };
 const field = (label, type = 'text', value = '') => { const wrapper = el('label'); wrapper.className = 'vst-field'; wrapper.append(el('span', label)); const input = el('input'); input.type = type; input.value = value; wrapper.append(input); return { wrapper, input }; };
@@ -28,7 +29,7 @@ const ICONS = {
   list: '<path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
 };
 const icon = (name, className) => { const node = el('span'); node.className = className; node.setAttribute('aria-hidden', 'true'); node.innerHTML = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`; return node; };
-function cleanup() { view.generation += 1; view.game?.destroy?.(); view.game = null; if (view.timer) clearInterval(view.timer); view.timer = null; }
+function cleanup() { view.generation += 1; view.game?.destroy?.(); view.game = null; view.panelClock?.destroy?.(); view.panelClock = null; if (view.timer) clearInterval(view.timer); view.timer = null; }
 function renderLanguageSwitcher() {
   const host = document.querySelector('#vst-language');
   if (!host) return;
@@ -47,7 +48,7 @@ function renderNav() {
   const nav = document.querySelector('#vst-nav');
   if (!nav) return;
   nav.replaceChildren(...NAV_ITEMS.map(item => {
-    const active = view.name === item.id;
+    const active = view.name === item.id || (item.id === 'panel' && view.subview === 'panel');
     const entry = button(t(item.key), item.go, `vst-nav__item${active ? ' is-active' : ''}`);
     entry.setAttribute('aria-current', active ? 'page' : 'false');
     entry.prepend(icon(item.icon, 'vst-nav__icon'));
@@ -55,13 +56,14 @@ function renderNav() {
   }));
 }
 function render(node) { cleanup(); app.replaceChildren(node); renderNav(); }
-function rerenderCurrent() { if (view.name === 'home') home(); else if (view.name === 'tournament') view.subview === 'dashboard' && view.tournament ? dashboard(view.tournament) : setup(); }
+function rerenderCurrent() { if (view.name === 'home') home(); else if (view.name === 'tournament') view.subview === 'panel' && view.tournament ? teacherPanel(view.tournament) : view.subview === 'dashboard' && view.tournament ? dashboard(view.tournament) : setup(); }
 document.addEventListener('vertretung-languagechange', () => { renderNav(); renderLanguageSwitcher(); if (view.name === 'game') view.game?.refreshLanguage?.(); else rerenderCurrent(); });
 function card(title, body, iconName) { const node = el('article'); node.className = 'vst-card'; const head = el('div'); head.className = 'vst-card__head'; if (iconName) head.append(icon(iconName, 'vst-card__icon')); head.append(el('h2', title)); node.append(head, body); return node; }
 
 const NAV_ITEMS = [
   { id: 'home', key: 'nav.home', icon: 'play', go: () => home() },
   { id: 'tournament', key: 'nav.tournament', icon: 'trophy', go: () => { const saved = safeLoad(); if (saved) dashboard(saved); else setup(); } },
+  { id: 'panel', key: 'nav.panel', icon: 'list', go: () => { const saved = safeLoad(); if (saved) teacherPanel(saved); else setup(); } },
   { id: 'share', key: 'nav.share', icon: 'share', go: () => openShare() }
 ];
 
@@ -123,7 +125,7 @@ function startGame(config, onFinish) {
       } else {
         notice.append(el('p', t('result.nextFollows')));
       }
-      notice.append(button(t('result.backTable'), () => dashboard(state), 'vst-primary'));
+      notice.append(button(t('result.backTable'), () => view.subview === 'panel' ? teacherPanel(state) : dashboard(state), 'vst-primary'));
     } else {
       notice.append(el('h2', result.result === 'draw' ? t('game.draw') : t('result.gameOver')), el('p', reasonLabel(result.reason)), button(t('result.back'), view.tournament ? () => dashboard(view.tournament) : home));
     }
@@ -162,6 +164,46 @@ function dashboard(state) {
   if (view.quote) { const quoteCard = el('section'); quoteCard.className = 'vst-quote'; quoteCard.append(el('strong', view.quote.label), el('span', ` ${view.quote.text}`), button(t('dashboard.close'), () => { view.quote = null; dashboard(state); }, 'vst-secondary')); root.append(quoteCard); }
   root.append(renderLadder(state)); if (!isFinished(state, Date.now())) { root.append(renderRound(state)); const next = el('section'); next.className = 'vst-next'; next.append(el('h2', t('dashboard.newOpponents'))); if (state.pairingMode === 'random') next.append(button(t('dashboard.randomize'), () => { state = namePairingsRandom(state, Math.random); view.quote = null; safeSave(state); dashboard(state); }, 'vst-primary')); else next.append(renderManual(state)); root.append(next); }
   render(root); if (state.durationMode === 'time' && !isFinished(state, Date.now())) { view.timer = setInterval(() => { if (isFinished(state, Date.now())) { const finished = { ...state, status: 'finished', endedAt: Date.now(), winnerId: state.winnerId ?? state.ranking[0] ?? null }; safeSave(finished); dashboard(finished); } else dashboard(state); }, 1000); }
+}
+function teacherPanel(state) {
+  view.name = 'tournament'; view.subview = 'panel'; view.tournament = state;
+  const root = el('div'); root.className = 'vst-view vst-teacher-panel';
+  const summary = roundSummary(state); const progress = tournamentProgress(state, Date.now()); const lookup = names(state); const ranking = ladder(state);
+  const header = el('section'); header.className = 'vst-panel-header';
+  header.append(el('p', t('panel.kicker')), el('h1', state.name), el('p', t('panel.roundProgress', { round: state.round.number, done: summary.done, total: summary.total - summary.byes })));
+  root.append(header);
+  const podium = el('section'); podium.className = 'vst-panel-podium'; podium.append(el('h2', t('panel.podium')));
+  const places = [[0, '🥇', 'panel.first'], [1, '🥈', 'panel.second'], [2, '🥉', 'panel.third']];
+  const podiumGrid = el('div'); podiumGrid.className = 'vst-panel-podium__grid';
+  places.forEach(([index, medal, label]) => { const player = ranking[index]; const item = el('article'); item.className = `vst-panel-podium__place${index === 0 ? ' is-leader' : ''}`; item.append(el('span', medal), el('strong', player?.nickname || '—'), el('b', t(label))); podiumGrid.append(item); });
+  podium.append(podiumGrid); root.append(podium);
+  const standings = el('section'); standings.className = 'vst-panel-standings'; standings.append(el('h2', t('panel.standings')));
+  const table = document.createElement('table'); table.innerHTML = `<thead><tr><th>#</th><th>${t('setup.players')}</th><th>${t('dashboard.record', { wins: 'S', draws: 'U', losses: 'N' })}</th></tr></thead>`;
+  const body = document.createElement('tbody'); ranking.forEach(player => { const row = document.createElement('tr'); row.innerHTML = `<td>${player.rank}</td><th scope="row"></th><td></td>`; row.children[1].textContent = player.nickname || lookup.get(player.id); row.children[2].textContent = t('dashboard.record', player); body.append(row); }); table.append(body); standings.append(table); root.append(standings);
+  const clock = el('section'); clock.className = 'vst-panel-clock'; clock.append(el('h2', t('panel.clock')));
+  const time = el('strong'); time.className = 'vst-panel-clock__time'; const detail = el('span'); detail.className = 'vst-panel-clock__detail'; const track = el('div'); track.className = 'vst-panel-clock__track'; const bar = el('span'); bar.className = 'vst-panel-clock__bar'; track.append(bar);
+  const limitLabel = el('label'); limitLabel.append(el('span', t('panel.clockLimit'))); const limit = document.createElement('select'); [null, 5, 10, 15, 30].forEach(value => { const option = el('option', value === null ? t('game.unlimited') : t('game.minutes', { name: value })); option.value = value ?? ''; limit.append(option); }); limitLabel.append(limit);
+  const controls = el('div'); controls.className = 'vst-panel-clock__controls'; controls.append(button(t('panel.clockStart'), () => view.panelClock?.start()), button(t('panel.clockPause'), () => view.panelClock?.stop(), 'vst-secondary'), button(t('panel.clockReset'), () => view.panelClock?.reset(), 'vst-secondary'));
+  const updateClock = snapshot => { const seconds = snapshot.remaining ?? snapshot.elapsed; time.textContent = formatClock(seconds); detail.textContent = snapshot.remaining === null ? t('panel.elapsed') : t('panel.remaining'); bar.style.width = `${snapshot.progress}%`; track.setAttribute('aria-valuenow', String(snapshot.progress)); };
+  const panelClock = createMatchClock({ onTick: updateClock }); limit.addEventListener('change', () => panelClock.setLimit(limit.value)); updateClock(panelClock.getSnapshot());
+  clock.append(time, detail, track, limitLabel, controls); root.append(clock);
+  const round = el('section'); round.className = 'vst-panel-round'; round.append(el('h2', t('dashboard.roundTitle', { number: state.round.number })));
+  state.round.pairings.forEach((pairing, index) => {
+    const item = el('article'); item.className = 'vst-panel-pairing'; item.append(el('span', t('dashboard.boardNumber', { number: index + 1 })));
+    if (pairing.b === null) { item.append(el('strong', lookup.get(pairing.a)), el('span', t('panel.statusBye'))); }
+    else {
+      const a = lookup.get(pairing.a), b = lookup.get(pairing.b); const players = el('div'); players.className = 'vst-panel-pairing__players'; players.append(el('strong', a), el('span', 'vs.'), el('strong', b)); item.append(players);
+      const status = el('span', pairing.result ? t('panel.statusFinished', { name: pairing.result === 'a' ? a : pairing.result === 'b' ? b : t('game.draw') }) : t('panel.statusOpen')); status.className = `vst-pill${pairing.result ? ' is-done' : ''}`; item.append(status);
+      const actions = el('div'); actions.className = 'vst-actions';
+      if (!pairing.result) actions.append(button(t('dashboard.start'), () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto', tournamentName: state.name }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))), button(t('panel.recordA', { name: a }), () => { const outcome = finishPairing(state, pairing, 'a'); if (outcome) teacherPanel(outcome.state); }, 'vst-secondary'), button(t('panel.recordB', { name: b }), () => { const outcome = finishPairing(state, pairing, 'b'); if (outcome) teacherPanel(outcome.state); }, 'vst-secondary'), button(t('dashboard.draw'), () => { const outcome = finishPairing(state, pairing, 'draw'); if (outcome) teacherPanel(outcome.state); }, 'vst-secondary'));
+      else actions.append(button(t('panel.correct'), () => { const choice = window.prompt(`${a} / ${b} / ${t('game.draw')}`, pairing.result); if (!choice) return; const result = choice === a ? 'a' : choice === b ? 'b' : choice.toLowerCase() === 'draw' || choice === t('game.draw').toLowerCase() ? 'draw' : null; if (!result) return; try { const corrected = correctResult(state, pairing.id, result, Math.random); safeSave(corrected.state); teacherPanel(corrected.state); } catch (e) { window.alert(e.message); } }, 'vst-secondary'));
+      item.append(actions);
+    }
+    round.append(item);
+  });
+  root.append(round);
+  if (!isFinished(state, Date.now())) { const manual = el('section'); manual.className = 'vst-panel-manual'; manual.append(el('h2', t('dashboard.newOpponents'))); manual.append(state.pairingMode === 'random' ? button(t('dashboard.randomize'), () => { const next = namePairingsRandom(state, Math.random); safeSave(next); teacherPanel(next); }, 'vst-primary') : renderManual(state)); root.append(manual); }
+  render(root); view.panelClock = panelClock;
 }
 function renderLadder(state) { const section = el('section'); section.className = 'vst-ladder'; section.append(el('h2', t('dashboard.ladder'))); const list = el('ol'); const lookup = names(state); ladder(state).forEach((player, index) => { const item = el('li'); const mv = player.movement && player.movement.delta !== 0 ? player.movement : null; item.className = mv ? `vst-movement ${mv.delta < 0 ? 'vst-down' : 'vst-up'}` : ''; if (index === 0) item.classList.add('is-leader'); const rank = el('span', String(index + 1)); rank.className = 'vst-rank'; const record = el('span', t('dashboard.record', { wins: player.wins, draws: player.draws, losses: player.losses })); record.className = 'vst-ladder__record'; item.append(rank, el('strong', player.nickname || lookup.get(player.id)), record); if (mv) item.append(el('em', `${mv.delta < 0 ? '↓' : '↑'} ${Math.abs(mv.delta)}`)); list.append(item); }); section.append(list); return section; }
 function renderRound(state) {

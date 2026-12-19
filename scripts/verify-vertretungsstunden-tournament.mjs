@@ -10,6 +10,7 @@ import {
   advanceRoundIfComplete,
   setPairingsManual,
   recordResult,
+  correctResult,
   ladder,
   tournamentProgress,
   roundSummary,
@@ -102,8 +103,17 @@ assert.equal(result.state.games[0].quote, result.quote);
 assert.equal(result.state.round.pairings.find((p) => p.id === 'g2').result, 'a');
 assert.deepEqual(rankState, rankBefore);
 assert.throws(() => recordResult(result.state, 'g2', 'a', rng(4)), /bereits/);
-const draw = recordResult(result.state, 'g1', 'draw', rng(5), { now: 21 });
-assert.deepEqual(draw.state.ranking, result.state.ranking);
+const corrected = correctResult(result.state, 'g2', 'b', rng(12));
+assert.equal(corrected.state.round.pairings.find((p) => p.id === 'g2').result, 'b');
+assert.equal(corrected.state.players.find((p) => p.id === 'p2').wins, 0);
+assert.equal(corrected.state.players.find((p) => p.id === 'p2').losses, 1);
+assert.equal(corrected.state.players.find((p) => p.id === 'p3').wins, 1);
+assert.equal(corrected.state.players.find((p) => p.id === 'p3').losses, 0);
+assert.equal(corrected.state.games.find((game) => game.pairingId === 'g2').result, 'b');
+assert.deepEqual(result.state.players.find((p) => p.id === 'p2'), { id: 'p2', nickname: 'Two', wins: 1, losses: 0, draws: 0 });
+assert.throws(() => correctResult(result.state, 'g1', 'a', rng(13)), /kein/);
+const draw = recordResult(corrected.state, 'g1', 'draw', rng(5), { now: 21 });
+assert.deepEqual(draw.state.ranking, corrected.state.ranking);
 assert.equal(draw.state.players.find((p) => p.id === 'p1').draws, 1);
 assert.equal(draw.state.players.find((p) => p.id === 'p4').draws, 1);
 
