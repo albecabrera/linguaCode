@@ -1,0 +1,70 @@
+/* Vertretungsstunden · Schach — dark chess.com-style game surface */
+.vst-game {
+  --vst-ink: #ffffff; --vst-soft: #d3d1cf; --vst-muted: #8f8e8d; --vst-panel: #262522; --vst-card: #21201d;
+  --vst-raised: #2a2926; --vst-hover: #3a3835; --vst-line: #3d3b38; --vst-green: #81b64c; --vst-green-hover: #96c159;
+  --vst-light-square: #ebecd0; --vst-dark-square: #739552; --vst-select: rgba(255, 236, 110, .75); --vst-check: rgba(255, 74, 60, .85);
+  padding: clamp(1rem, 2.5vw, 1.75rem); background: var(--vst-panel); color: var(--vst-ink);
+  border: 1px solid var(--vst-line); border-radius: .75rem; font-size: clamp(1rem, 1.6vw, 1.1rem);
+}
+.vst-game__topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.vst-game__players { display: flex; flex-wrap: wrap; gap: .6rem 1rem; font-weight: 700; }
+.vst-player { padding: .45rem .85rem; border: 1px solid var(--vst-line); border-radius: .5rem; background: var(--vst-raised); color: var(--vst-ink); font-weight: 700; }
+.vst-player--white { border-left: .3rem solid var(--vst-light-square); }
+.vst-player--black { border-left: .3rem solid var(--vst-dark-square); }
+.vst-status { text-align: right; font-weight: 800; color: var(--vst-ink); }
+
+.vst-game__layout { display: grid; grid-template-columns: minmax(0, 560px) minmax(12rem, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.vst-game__board { width: min(92vw, 560px); max-width: 100%; aspect-ratio: 1; position: relative; border-radius: .4rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .45); }
+.vst-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; height: 100%; border-radius: .4rem; overflow: hidden; }
+.vst-board .vst-square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; cursor: pointer; font: inherit; touch-action: manipulation; }
+.vst-board .vst-square--light { background: var(--vst-light-square); }
+.vst-board .vst-square--dark { background: var(--vst-dark-square); }
+.vst-board .vst-square:focus-visible { z-index: 3; outline: .22rem solid var(--vst-green); outline-offset: -.22rem; }
+.vst-piece { position: relative; z-index: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; font-size: clamp(2rem, 8vw, 4rem); line-height: 1; user-select: none; }
+.vst-piece--w { color: #fff; text-shadow: 0 0 .08rem #21201d, .08rem .08rem .1rem #21201d, -.04rem -.04rem .08rem #21201d; }
+.vst-piece--b { color: #21201d; text-shadow: 0 0 .06rem #ffffffcc; }
+.vst-board .vst-square.is-selected { box-shadow: inset 0 0 0 .3rem var(--vst-select); }
+.vst-board .vst-square.is-last-move { background-image: linear-gradient(var(--vst-select), var(--vst-select)); }
+.vst-board .vst-square.is-check { background-image: radial-gradient(circle, var(--vst-check) 0 38%, transparent 41%); }
+.vst-target-marker { position: absolute; z-index: 2; width: 26%; height: 26%; border-radius: 50%; background: rgba(0, 0, 0, .18); pointer-events: none; }
+.vst-board .vst-square.is-capture-target .vst-target-marker { width: 78%; height: 78%; background: transparent; border: .3rem solid rgba(0, 0, 0, .18); }
+
+.vst-game__side { min-height: 10rem; padding: 1rem; background: var(--vst-card); border: 1px solid var(--vst-line); border-radius: .6rem; }
+.vst-game__side h2 { margin: 0 0 .6rem; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--vst-muted); }
+.vst-moves { margin: 0; padding-left: 2.2rem; max-height: 26rem; overflow: auto; line-height: 1.9; color: var(--vst-soft); }
+.vst-moves li::marker { color: var(--vst-muted); font-weight: 700; }
+
+.vst-game__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.vst-button { min-height: 3rem; padding: .65rem 1.1rem; border: 1px solid var(--vst-line); border-radius: .5rem; background: var(--vst-raised); color: var(--vst-soft); font: inherit; font-weight: 800; cursor: pointer; transition: background .16s ease, color .16s ease, border-color .16s ease; }
+.vst-game .vst-button:hover, .vst-game .vst-button:focus-visible { background: var(--vst-hover); border-color: var(--vst-green); color: #fff; }
+.vst-game .vst-button:focus-visible { outline: 2px solid var(--vst-green); outline-offset: 2px; }
+.vst-game .vst-button--primary { background: var(--vst-green); border-color: var(--vst-green); color: #fff; }
+.vst-game .vst-button--primary:hover, .vst-game .vst-button--primary:focus-visible { background: var(--vst-green-hover); border-color: var(--vst-green-hover); color: #fff; }
+
+.vst-game__banner { margin-top: 1rem; padding: 1rem; border-radius: .6rem; background: var(--vst-green); color: #fff; font-size: 1.2em; font-weight: 800; text-align: center; }
+
+.vst-promotion { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: 1rem; border-radius: .4rem; background: rgba(0, 0, 0, .72); }
+.vst-promotion__panel { display: grid; gap: .8rem; width: min(22rem, 100%); padding: 1.2rem; background: var(--vst-panel); border: 1px solid var(--vst-line); border-radius: .7rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .6); }
+.vst-promotion__panel strong { font-size: 1.05em; }
+.vst-promotion__choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+.vst-promotion__choice, .vst-promotion__cancel { min-height: 2.8rem; border: 1px solid var(--vst-line); border-radius: .5rem; background: var(--vst-raised); color: var(--vst-soft); font: inherit; font-weight: 700; cursor: pointer; }
+.vst-game .vst-promotion__choice:hover, .vst-game .vst-promotion__cancel:hover { background: var(--vst-hover); border-color: var(--vst-green); color: #fff; }
+.vst-promotion__cancel { grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+  .vst-game__topline { display: block; }
+  .vst-status { margin-top: .75rem; text-align: left; }
+  .vst-game__layout { display: block; }
+  .vst-game__board { width: min(92vw, 560px); min-width: 320px; margin-inline: auto; }
+  .vst-game__side { margin-top: 1rem; }
+}
+
+@media (max-width: 420px) {
+  .vst-game { padding: .65rem; }
+  .vst-game__board { min-width: 0; }
+  .vst-piece { font-size: clamp(1.7rem, 11vw, 3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vst-game *, .vst-game *::before, .vst-game *::after { animation: none !important; transition: none !important; }
+}

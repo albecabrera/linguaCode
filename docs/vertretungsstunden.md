@@ -1,0 +1,49 @@
+# Vertretungsstunden · Schach-Turnier
+
+Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, Schach zu zweit am Gerät und ein Turnier mit manueller oder zufälliger Paarung, Ladder, Fortschritt und Trostsprüchen. Läuft vollständig auf GitHub Pages, ohne Server, ohne Anmeldung und ohne Übertragung.
+
+## Aufbau
+
+- `pages/vertretungsstunden/` — Einstieg `index.html` mit `app.mjs`, `style.css`, `game.css`.
+- `index.html` liefert die Hülle: linke Navigationsleiste (`Start`, `Turnier`, `Teilen`), `Vollbild`-Schalter und `<main id="app">` für die Ansichten.
+- `chess.mjs` — abhängigkeitsfreie Schachregeln (legale Züge, Rochade, en passant, Umwandlung, Schach, Matt, Patt, Remis, FEN, SAN).
+- `ai.mjs` — Computergegner mit den Stufen `easy`, `medium`, `hard` (Minimax mit Alpha-Beta, Material- und Feldbewertung).
+- `tournament.mjs` — reine Turnierlogik: Spieler (nur Spitznamen), Zufalls- oder Handpaarung, Freilos, Sieg- oder Zeitlimit, Rangliste mit Aufstieg, Fortschritt, Sprüche, Speichern/Laden.
+- `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett.
+- `app.mjs` — Startseite (gegen den Computer, zu zweit, Turnier), Turnier-Setup, Turnier-Dashboard, QR-Teilen.
+- Kurzlink: `pages/s/vt/` leitet auf `pages/vertretungsstunden/` um; die Katalogkarte nutzt `data-share="s/vt/"`.
+
+## Gestaltung
+
+Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseite von chess.com: Seitenhintergrund `#302e2b`, Panels `#262522`, Karten `#21201d`, Felder/Buttons `#2a2926`, Akzentgrün `#81b64c`, gedämpfte Schrift `#8f8e8d`, Brett in `#ebecd0`/`#739552`.
+
+- Seitenleiste mit Symbol-Kacheln; aktiver Bereich grün hinterlegt.
+- Turnier-Dashboard mit Profilkarte (Avatar, Name, Status), zwei Kennzahlen-Karten (`Runde`, `Spieler`), Fortschrittsbalken, Rangliste (führende Zeile grün, Auf-/Abstiegspfeile) und Paarungszeilen mit Ergebnis-Plakette.
+- Alle Ansichten respektieren `prefers-reduced-motion` und `forced-colors`.
+- Mobil (bis 620 px) wird die Seitenleiste zu einer Kopfzeile: Marke + `Vollbild` in Zeile eins, Navigation darunter.
+
+## Bedienung
+
+1. Katalogkarte **Vertretungsstunden · Schach** öffnen oder Kurzlink `/s/vt/` scannen.
+2. **Gegen den Computer**: Spitznamen eingeben, Stufe wählen, spielen.
+3. **Zu zweit**: zwei Spitznamen, beide spielen abwechselnd am selben Gerät.
+4. **Turnier**: Name (optional), Modus wählen — „Bis jemand gewinnt“ (Ziel-Sieganzahl) oder „Zeitlimit“ (Minuten) —, Paarung zufällig oder selbst zusammenstellen, Spitznamen eintragen oder zufällig erzeugen.
+5. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde (z. B. Smartboard oder Lehrer-Laptop). Die Paarungen der Runde werden als Brettspiele am Gerät gespielt oder das Ergebnis wird eingetragen. Nach jeder Partie rückt der Sieger einen Platz in der Leiter nach oben, der Verlierer bekommt einen motivierenden Spruch. „Neue Gegner“ erzeugt neue Paarungen (Zufall) oder öffnet die manuelle Auswahl.
+
+## Datenschutz
+
+- Es werden ausschließlich Spitznamen gespeichert (2–16 Zeichen, eindeutig). Keine echten Namen, keine E-Mail-Adressen, keine Konten.
+- Keine Netzwerkanfragen: kein `fetch`, kein `WebSocket`, kein `EventSource`. Der Spielstand liegt nur im `localStorage` des Browsers (`linguacode-vertretung-v1`) und lässt sich durch Neuladen fortsetzen.
+- QR-Codes werden lokal im Browser erzeugt.
+
+## Grenze der statischen Fassung
+
+GitHub Pages liefert nur statische Dateien. Deshalb gibt es keinen geräteübergreifenden Live-Spielstand: Das Turnier läuft auf einem Gerät (Smartboard/Lehrer-Gerät), während der Kurzlink bzw. QR-Code den Bereich auf jedem Schüler-Gerät öffnet (dort gegen den Computer, zu zweit oder als eigenes lokales Turnier). Für eine zentrale Live-Lobby wäre ein PHP-Backend auf dem Lehrerhost nötig.
+
+## Prüfung ohne Build
+
+```bash
+node scripts/verify-vertretungsstunden-chess.mjs
+node scripts/verify-vertretungsstunden-tournament.mjs
+node scripts/verify-vertretungsstunden-routes.mjs
+```
