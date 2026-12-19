@@ -260,6 +260,15 @@ export function ladder(state) {
   });
 }
 
+export function renameTournament(state, name) {
+  const nextName = typeof name === 'string' ? name.trim() : '';
+  return { ...clone(state), name: nextName || state.name };
+}
+
+export function podiumOrder(state) {
+  return ladder(state).sort((a, b) => b.wins - a.wins || b.draws - a.draws || a.rank - b.rank);
+}
+
 export function tournamentProgress(state, now = Date.now()) {
   const elapsedMs = Math.max(0, now - state.startedAt);
   const timeMode = state.durationMode === 'time';

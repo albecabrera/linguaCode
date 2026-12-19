@@ -16,6 +16,8 @@ import {
   roundSummary,
   isFinished,
   statusInfo,
+  renameTournament,
+  podiumOrder,
   quoteForLoser,
   quoteForDraw,
   saveTournament,
@@ -30,6 +32,24 @@ const rng = (seed = 1) => () => {
 assert.equal(validateNickname(' a ').ok, false);
 assert.equal(validateNickname('a'.repeat(17)).ok, false);
 assert.equal(validateNickname('Schach-Kid').ok, true);
+
+const renameState = createTournament({ name: 'Altes Turnier' });
+const renamed = renameTournament(renameState, '  Neues Turnier  ');
+assert.equal(renamed.name, 'Neues Turnier');
+assert.equal(renameState.name, 'Altes Turnier');
+assert.equal(renameTournament(renamed, '   ').name, 'Neues Turnier');
+
+const podiumState = {
+  ...renameState,
+  players: [
+    { id: 'p1', nickname: 'One', wins: 0, losses: 0, draws: 4 },
+    { id: 'p2', nickname: 'Two', wins: 2, losses: 0, draws: 0 },
+    { id: 'p3', nickname: 'Three', wins: 2, losses: 0, draws: 1 },
+    { id: 'p4', nickname: 'Four', wins: 1, losses: 0, draws: 0 },
+  ],
+  ranking: ['p1', 'p2', 'p3', 'p4'],
+};
+assert.deepEqual(podiumOrder(podiumState).map(({ id }) => id), ['p3', 'p2', 'p4', 'p1']);
 assert.equal(validateNickname('x\u0000y').ok, false);
 
 let state = createTournament({ name: 'Test', durationMode: 'wins', targetWins: 2, now: 1000 });

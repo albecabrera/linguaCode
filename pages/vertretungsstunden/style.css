@@ -112,6 +112,23 @@ fieldset label:not(.vst-field) { display: flex; align-items: center; gap: .5rem;
 .vst-note { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; padding: 1.1rem 1.25rem; background: var(--vst-panel); border: 1px solid var(--vst-line); border-left: 3px solid var(--vst-green); border-radius: var(--vst-radius); color: var(--vst-muted); }
 .vst-note p { margin: 0; }
 
+/* Trophy ceremony ------------------------------------------------------- */
+.vst-ceremony { text-align: center; }
+.vst-ceremony__header { padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(135deg, #262522, #33312e); border: 1px solid var(--vst-line); border-radius: var(--vst-radius); }
+.vst-ceremony__header h1 { margin: .25rem 0 .5rem; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 1; }
+.vst-ceremony__header p { margin: 0; color: var(--vst-muted); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.vst-ceremony__header strong { color: var(--vst-green); font-size: clamp(1.1rem, 2.5vw, 1.7rem); }
+.vst-ceremony__podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: end; margin: 1rem 0; }
+.vst-ceremony__place { display: grid; gap: .35rem; place-items: center; min-height: 15rem; padding: 1.25rem; background: #2a2927; border: 1px solid var(--vst-line); border-radius: var(--vst-radius); }
+.vst-ceremony__place--1 { min-height: 19rem; background: linear-gradient(145deg, rgba(129,182,76,.32), rgba(129,182,76,.08)); border-color: var(--vst-green); }
+.vst-ceremony__place span:first-child { font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1; }
+.vst-ceremony__place b { color: var(--vst-green); font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; }
+.vst-ceremony__place strong { font-size: clamp(1.35rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+.vst-ceremony__place span:last-child { color: var(--vst-soft); font-weight: 800; }
+.vst-ceremony__prize { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; padding: 1.25rem; background: linear-gradient(120deg, rgba(244,197,66,.2), rgba(244,197,66,.05)); border: 1px solid rgba(244,197,66,.5); border-radius: var(--vst-radius); text-align: left; }
+.vst-ceremony__prize p { margin: 0; color: #ffe49a; font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 900; }
+.vst-ceremony__prize-icon { width: 2.5rem; color: #f4c542; font-size: 2.5rem; flex: none; }
+
 /* Tournament dashboard --------------------------------------------------- */
 .vst-profile { display: flex; align-items: center; gap: 1.15rem; padding: 1.5rem 1.75rem; background: var(--vst-panel); border: 1px solid var(--vst-line); border-radius: var(--vst-radius); }
 .vst-profile__avatar { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: var(--vst-radius); background: linear-gradient(160deg, #3a3835, #21201d); border: 1px solid var(--vst-line); color: var(--vst-soft); font-size: 2.4rem; line-height: 1; flex: none; }
@@ -259,6 +276,8 @@ fieldset label:not(.vst-field) { display: flex; align-items: center; gap: .5rem;
   .vst-ladder__record { font-size: .78rem; }
   .vst-stat strong { font-size: 1.6rem; }
   .vst-panel-podium__grid { grid-template-columns: 1fr; }
+  .vst-ceremony__podium { grid-template-columns: 1fr; align-items: stretch; }
+  .vst-ceremony__place, .vst-ceremony__place--1 { min-height: 0; }
   .vst-panel-podium__place, .vst-panel-podium__place.is-leader { min-height: 0; }
   .vst-panel-clock { grid-template-columns: 1fr; }
   .vst-panel-clock h2, .vst-panel-clock__track { grid-column: auto; }

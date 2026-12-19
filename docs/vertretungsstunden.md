@@ -8,7 +8,7 @@ Statischer Schülerbereich für Vertretungsstunden: Schach gegen den Computer, S
 - `index.html` liefert die Hülle: linke Navigationsleiste (`Start`, `Turnier`, `Teilen`), `Vollbild`-Schalter und `<main id="app">` für die Ansichten.
 - `chess.mjs` — abhängigkeitsfreie Schachregeln (legale Züge, Rochade, en passant, Umwandlung, Schach, Matt, Patt, Remis, FEN, SAN).
 - `ai.mjs` — Computergegner mit den Stufen `easy`, `medium`, `hard` (Minimax mit Alpha-Beta, Material- und Feldbewertung).
-- `tournament.mjs` — reine Turnierlogik: Spieler (nur Spitznamen), Zufalls- oder Handpaarung, Freilos, Sieg- oder Zeitlimit, Rangliste mit Aufstieg, Fortschritt, Sprüche, Speichern/Laden.
+- `tournament.mjs` — reine Turnierlogik: Spieler (nur Spitznamen), Zufalls- oder Handpaarung, Freilos, Sieg- oder Zeitlimit, Rangliste mit Aufstieg, Pokalreihenfolge nach Siegen/Remis/Leiter, Turnierumbenennung, Fortschritt, Sprüche, Speichern/Laden.
 - `board.mjs`, `game.mjs`, `game.css` — Spielansicht mit großem, touchfreundlichem Brett, Zugliste, Turn-Sprechblase und Spiel-Vollbild. Bei Siegen zeigt der Ergebnisbereich die Nachricht zur nächsten Stufe und eine kurze lokale Konfetti-Regen-Animation; Remis bleiben ohne Konfetti.
 - `sound.mjs` — lokale Web-Audio-Töne für Züge, Schach und Spielende mit dauerhaftem Stummschalter.
 - `clock.mjs` — reine Uhr-Helfer sowie Match-Uhr für verstrichene Zeit oder Countdown.
@@ -22,7 +22,7 @@ Die Oberfläche ist dunkel und premium gehalten, angelehnt an die Mitgliederseit
 
 - Seitenleiste mit Symbol-Kacheln; aktiver Bereich grün hinterlegt.
 - Turnier-Dashboard mit Profilkarte (Avatar, Name, Status), zwei Kennzahlen-Karten (`Runde`, `Spieler`), Fortschrittsbalken, Rangliste (führende Zeile grün, Auf-/Abstiegspfeile) und einer großen Rundenanzeige fürs Smartboard: jedes Brett zeigt Nummer, beide Spitznamen, Status und die erreichbaren Spiel-/Ergebnisaktionen; die Zusammenfassung nennt beendete Partien und Freilose.
-- Das **Lehrerpanel** öffnet sich über die Seitenleiste. Es zeigt Turniername, Runde und Fortschritt, ein großes Podium, den vollständigen Stand, alle Bretter mit Start-/Ergebnisaktionen, eine steuerbare Rundenuhr (∞, 5, 10, 15 oder 30 Minuten) und die manuelle Paarungsverwaltung. Entschiedene Partien können dort über **Korrigieren** berichtigt werden; `correctResult` passt Ergebnis, Spielstand und Rangbewegung an.
+- Das **Lehrerpanel** öffnet sich über die Seitenleiste. Es zeigt Turniername, Runde und Fortschritt, ein großes Podium, den vollständigen Stand, alle Bretter mit Start-/Ergebnisaktionen, eine steuerbare Rundenuhr (∞, 5, 10, 15 oder 30 Minuten) und die manuelle Paarungsverwaltung. Der laufende Turniername lässt sich dort ändern und speichern. Entschiedene Partien können dort über **Korrigieren** berichtigt werden; `correctResult` passt Ergebnis, Spielstand und Rangbewegung an. Nach dem letzten Sieg öffnet sich automatisch die **Siegerehrung**; sie ist danach auch vom Dashboard und Lehrerpanel erreichbar. Das Podium zeigt bis zu drei Plätze nach Siegen, dann Remis und zuletzt der aktuellen Leiterposition, inklusive S/U/N und Eispreis für Platz 1.
 - Alle Ansichten respektieren `prefers-reduced-motion` und `forced-colors`.
 - Mobil (bis 620 px) wird die Seitenleiste zu einer Kopfzeile: Marke + `Vollbild` in Zeile eins, Navigation darunter.
 

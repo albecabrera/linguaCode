@@ -1,8 +1,8 @@
 import { mountGame } from './game.mjs';
 import {
   generateNicknames, validateNickname, createTournament, addPlayer, namePairingsRandom,
-  setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, tournamentProgress, isFinished, statusInfo,
-  quoteForLoser, quoteForDraw, saveTournament, loadTournament, correctResult
+  setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, podiumOrder, tournamentProgress, isFinished, statusInfo,
+  renameTournament, quoteForLoser, quoteForDraw, saveTournament, loadTournament, correctResult
 } from './tournament.mjs';
 import { languages, t, setLanguage, getLanguage } from './i18n.mjs';
 import { createMatchClock, formatClock } from './clock.mjs';
@@ -72,7 +72,7 @@ function renderNav() {
   }));
 }
 function render(node) { cleanup(); app.replaceChildren(node); renderNav(); }
-function rerenderCurrent() { if (view.name === 'home') home(); else if (view.name === 'tournament') view.subview === 'panel' && view.tournament ? teacherPanel(view.tournament) : view.subview === 'dashboard' && view.tournament ? dashboard(view.tournament) : setup(); }
+function rerenderCurrent() { if (view.name === 'home') home(); else if (view.name === 'tournament') view.subview === 'panel' && view.tournament ? teacherPanel(view.tournament) : view.subview === 'dashboard' && view.tournament ? dashboard(view.tournament) : view.subview === 'ceremony' && view.tournament ? ceremony(view.tournament) : setup(); }
 document.addEventListener('vertretung-languagechange', () => { renderNav(); renderLanguageSwitcher(); if (view.name === 'game') view.game?.refreshLanguage?.(); else rerenderCurrent(); });
 function card(title, body, iconName) { const node = el('article'); node.className = 'vst-card'; const head = el('div'); head.className = 'vst-card__head'; if (iconName) head.append(icon(iconName, 'vst-card__icon')); head.append(el('h2', title)); node.append(head, body); return node; }
 
@@ -152,6 +152,7 @@ function startGame(config, onFinish) {
     root.append(notice);
     if (winner) celebrateWinner(notice);
     notice.scrollIntoView?.({ block: 'nearest' });
+    if (pairingResult?.finished) ceremony(pairingResult.state);
   }, onExit: () => { if (view.tournament) dashboard(view.tournament); else home(); } });
 }
 
@@ -170,6 +171,23 @@ function setup() {
 
 function progressLabel(state, progress) { return state.durationMode === 'time' ? t('tournament.remaining', { time: progress.remainingMs > 0 ? formatTime(Math.ceil(progress.remainingMs / 1000)) : '00:00' }) : progress.label; }
 function formatTime(seconds) { return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; }
+function ceremony(state) {
+  view.name = 'tournament'; view.subview = 'ceremony'; view.tournament = state;
+  const root = el('div'); root.className = 'vst-view vst-ceremony';
+  const header = el('section'); header.className = 'vst-ceremony__header';
+  header.append(el('p', t('setup.kicker')), el('h1', t('ceremony.title')), el('strong', state.name)); root.append(header);
+  const podium = el('section'); podium.className = 'vst-ceremony__podium';
+  podiumOrder(state).slice(0, 3).forEach((player, index) => {
+    const item = el('article'); item.className = `vst-ceremony__place vst-ceremony__place--${index + 1}`;
+    item.append(el('span', ['🏆', '🥈', '🥉'][index]), el('b', `${index + 1}`), el('strong', player.nickname), el('span', t('ceremony.record', player)));
+    podium.append(item);
+  });
+  root.append(podium);
+  const prize = el('section'); prize.className = 'vst-ceremony__prize'; prize.append(icon('trophy', 'vst-ceremony__prize-icon'), el('p', t('ceremony.prize'))); root.append(prize);
+  root.append(button(t('ceremony.back'), () => dashboard(state), 'vst-primary'));
+  render(root);
+}
+
 function dashboard(state) {
   view.name = 'tournament'; view.subview = 'dashboard';
   view.tournament = state; const root = el('div'); root.className = 'vst-view vst-dashboard'; const info = statusInfo(state, Date.now());
@@ -181,18 +199,20 @@ function dashboard(state) {
   [[t('dashboard.round'), String(state.round.number), 'list'], [t('dashboard.players'), String(state.players.length), 'users']].forEach(([label, value, iconName]) => { const tile = el('article'); tile.className = 'vst-stat'; const text = el('div'); text.append(el('span', label), el('strong', value)); tile.append(icon(iconName, 'vst-stat__icon'), text); stats.append(tile); });
   root.append(stats);
   const progressBox = el('section'); progressBox.className = 'vst-progress'; const track = el('div'); track.className = 'vst-progress__track'; track.setAttribute('role', 'progressbar'); track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100'); track.setAttribute('aria-valuenow', String(progress.percent)); const bar = el('div'); bar.className = 'vst-progress-bar'; bar.style.width = `${progress.percent}%`; track.append(bar); progressBox.append(track, el('strong', `${progress.percent}%`), el('span', progressLabel(state, progress))); root.append(progressBox);
-  if (isFinished(state, Date.now())) { const finish = el('section'); finish.className = 'vst-finished'; finish.append(el('h2', t('dashboard.winner', { name: info.winnerNickname || info.winner || '—' })), button(t('dashboard.new'), setup, 'vst-primary')); root.append(finish); }
+  if (isFinished(state, Date.now())) { const finish = el('section'); finish.className = 'vst-finished'; finish.append(el('h2', t('dashboard.winner', { name: info.winnerNickname || info.winner || '—' })), button(t('ceremony.open'), () => ceremony(state), 'vst-primary'), button(t('dashboard.new'), setup, 'vst-secondary')); root.append(finish); }
   if (view.quote) { const quoteCard = el('section'); quoteCard.className = 'vst-quote'; quoteCard.append(el('strong', view.quote.label), el('span', ` ${view.quote.text}`), button(t('dashboard.close'), () => { view.quote = null; dashboard(state); }, 'vst-secondary')); root.append(quoteCard); }
   root.append(renderLadder(state)); if (!isFinished(state, Date.now())) { root.append(renderRound(state)); const next = el('section'); next.className = 'vst-next'; next.append(el('h2', t('dashboard.newOpponents'))); if (state.pairingMode === 'random') next.append(button(t('dashboard.randomize'), () => { state = namePairingsRandom(state, Math.random); view.quote = null; safeSave(state); dashboard(state); }, 'vst-primary')); else next.append(renderManual(state)); root.append(next); }
-  render(root); if (state.durationMode === 'time' && !isFinished(state, Date.now())) { view.timer = setInterval(() => { if (isFinished(state, Date.now())) { const finished = { ...state, status: 'finished', endedAt: Date.now(), winnerId: state.winnerId ?? state.ranking[0] ?? null }; safeSave(finished); dashboard(finished); } else dashboard(state); }, 1000); }
+  render(root); if (state.durationMode === 'time' && !isFinished(state, Date.now())) { view.timer = setInterval(() => { if (isFinished(state, Date.now())) { const finished = { ...state, status: 'finished', endedAt: Date.now(), winnerId: state.winnerId ?? state.ranking[0] ?? null }; safeSave(finished); ceremony(finished); } else dashboard(state); }, 1000); }
 }
 function teacherPanel(state) {
   view.name = 'tournament'; view.subview = 'panel'; view.tournament = state;
   const root = el('div'); root.className = 'vst-view vst-teacher-panel';
   const summary = roundSummary(state); const progress = tournamentProgress(state, Date.now()); const lookup = names(state); const ranking = ladder(state);
   const header = el('section'); header.className = 'vst-panel-header';
-  header.append(el('p', t('panel.kicker')), el('h1', state.name), el('p', t('panel.roundProgress', { round: state.round.number, done: summary.done, total: summary.total - summary.byes })));
+  const rename = field(t('setup.name'), 'text', state.name);
+  header.append(el('p', t('panel.kicker')), el('h1', state.name), el('p', t('panel.roundProgress', { round: state.round.number, done: summary.done, total: summary.total - summary.byes })), rename.wrapper, button(t('panel.saveName'), () => { const next = renameTournament(state, rename.input.value); safeSave(next); teacherPanel(next); }, 'vst-secondary'));
   root.append(header);
+  if (isFinished(state, Date.now())) root.append(button(t('ceremony.open'), () => ceremony(state), 'vst-primary'));
   const podium = el('section'); podium.className = 'vst-panel-podium'; podium.append(el('h2', t('panel.podium')));
   const places = [[0, '🥇', 'panel.first'], [1, '🥈', 'panel.second'], [2, '🥉', 'panel.third']];
   const podiumGrid = el('div'); podiumGrid.className = 'vst-panel-podium__grid';
@@ -216,7 +236,7 @@ function teacherPanel(state) {
       const a = lookup.get(pairing.a), b = lookup.get(pairing.b); const players = el('div'); players.className = 'vst-panel-pairing__players'; players.append(el('strong', a), el('span', 'vs.'), el('strong', b)); item.append(players);
       const status = el('span', pairing.result ? t('panel.statusFinished', { name: pairing.result === 'a' ? a : pairing.result === 'b' ? b : t('game.draw') }) : t('panel.statusOpen')); status.className = `vst-pill${pairing.result ? ' is-done' : ''}`; item.append(status);
       const actions = el('div'); actions.className = 'vst-actions';
-      if (!pairing.result) actions.append(button(t('dashboard.start'), () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto', tournamentName: state.name }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))), button(t('panel.recordA', { name: a }), () => { const outcome = finishPairing(state, pairing, 'a'); if (outcome) teacherPanel(outcome.state); }, 'vst-secondary'), button(t('panel.recordB', { name: b }), () => { const outcome = finishPairing(state, pairing, 'b'); if (outcome) teacherPanel(outcome.state); }, 'vst-secondary'), button(t('dashboard.draw'), () => { const outcome = finishPairing(state, pairing, 'draw'); if (outcome) teacherPanel(outcome.state); }, 'vst-secondary'));
+      if (!pairing.result) actions.append(button(t('dashboard.start'), () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto', tournamentName: state.name }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))), button(t('panel.recordA', { name: a }), () => { const outcome = finishPairing(state, pairing, 'a'); if (outcome) outcome.finished ? ceremony(outcome.state) : teacherPanel(outcome.state); }, 'vst-secondary'), button(t('panel.recordB', { name: b }), () => { const outcome = finishPairing(state, pairing, 'b'); if (outcome) outcome.finished ? ceremony(outcome.state) : teacherPanel(outcome.state); }, 'vst-secondary'), button(t('dashboard.draw'), () => { const outcome = finishPairing(state, pairing, 'draw'); if (outcome) outcome.finished ? ceremony(outcome.state) : teacherPanel(outcome.state); }, 'vst-secondary'));
       else actions.append(button(t('panel.correct'), () => { const choice = window.prompt(`${a} / ${b} / ${t('game.draw')}`, pairing.result); if (!choice) return; const result = choice === a ? 'a' : choice === b ? 'b' : choice.toLowerCase() === 'draw' || choice === t('game.draw').toLowerCase() ? 'draw' : null; if (!result) return; try { const corrected = correctResult(state, pairing.id, result, Math.random); safeSave(corrected.state); teacherPanel(corrected.state); } catch (e) { window.alert(e.message); } }, 'vst-secondary'));
       item.append(actions);
     }
@@ -249,9 +269,9 @@ function renderRound(state) {
       const act = el('div'); act.className = 'vst-actions';
       act.append(
         button(t('dashboard.start'), () => startGame({ whiteName: a, blackName: b, mode: 'hotseat', orientation: 'auto', tournamentName: state.name }, result => finishPairing(state, pairing, result.result === 'w' ? 'a' : result.result === 'b' ? 'b' : 'draw', result.moves))),
-        button(t('dashboard.win', { name: a }), () => { const outcome = finishPairing(state, pairing, 'a'); if (outcome) dashboard(outcome.state); }, 'vst-secondary'),
-        button(t('dashboard.draw'), () => { const outcome = finishPairing(state, pairing, 'draw'); if (outcome) dashboard(outcome.state); }, 'vst-secondary'),
-        button(t('dashboard.win', { name: b }), () => { const outcome = finishPairing(state, pairing, 'b'); if (outcome) dashboard(outcome.state); }, 'vst-secondary')
+        button(t('dashboard.win', { name: a }), () => { const outcome = finishPairing(state, pairing, 'a'); if (outcome) outcome.finished ? ceremony(outcome.state) : dashboard(outcome.state); }, 'vst-secondary'),
+        button(t('dashboard.draw'), () => { const outcome = finishPairing(state, pairing, 'draw'); if (outcome) outcome.finished ? ceremony(outcome.state) : dashboard(outcome.state); }, 'vst-secondary'),
+        button(t('dashboard.win', { name: b }), () => { const outcome = finishPairing(state, pairing, 'b'); if (outcome) outcome.finished ? ceremony(outcome.state) : dashboard(outcome.state); }, 'vst-secondary')
       ); item.append(act);
     }
     section.append(item);
