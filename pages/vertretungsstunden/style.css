@@ -218,8 +218,13 @@ fieldset label:not(.vst-field) { display: flex; align-items: center; gap: .5rem;
 .vst-dialog button:hover { background: var(--vst-green-hover); }
 .vst-dialog > button:last-child { width: 100%; }
 
-.vst-game-result { margin-top: 1rem; padding: 1.25rem; background: var(--vst-panel); border: 1px solid var(--vst-line); border-radius: var(--vst-radius); }
+.vst-game-result { position: relative; isolation: isolate; overflow: hidden; margin-top: 1rem; padding: 1.25rem; background: var(--vst-panel); border: 1px solid var(--vst-line); border-radius: var(--vst-radius); }
 .vst-game-result h2 { margin: 0 0 .35rem; font-size: 1.25rem; }
+.vst-winner-message { position: relative; z-index: 1; margin: .25rem 0 1rem !important; color: var(--vst-green) !important; font-size: 1.15em; font-weight: 900; }
+.vst-confetti { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.vst-confetti__particle { position: absolute; top: -1rem; left: var(--vst-confetti-x); width: .55rem; height: .9rem; background: var(--vst-confetti-color); opacity: 0; transform: translate3d(0, -1rem, 0) rotate(0deg); animation: vst-confetti-rain var(--vst-confetti-duration) cubic-bezier(.2,.8,.4,1) var(--vst-confetti-delay) forwards; }
+@keyframes vst-confetti-rain { 0% { opacity: 1; transform: translate3d(0, -1rem, 0) rotate(0deg); } 100% { opacity: 0; transform: translate3d(var(--vst-confetti-drift), 18rem, 0) rotate(540deg); } }
+@media (forced-colors: active) { .vst-confetti { display: none; } }
 .vst-game-result p { margin: 0 0 1rem; color: var(--vst-muted); }
 .vst-game-result .vst-game-result__rank { margin-bottom: .6rem; color: var(--vst-green); font-weight: 800; }
 .vst-next-opponents { margin: .8rem 0 1rem; padding: 1rem 1.1rem; background: var(--vst-raised); border: 1px solid var(--vst-line); border-left: 3px solid var(--vst-green); border-radius: var(--vst-radius-sm); }

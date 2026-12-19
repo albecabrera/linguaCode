@@ -18,6 +18,22 @@ const safeSave = state => { try { saveTournament(localStorage, state); } catch {
 const names = state => new Map(state.players.map(player => [player.id, player.nickname]));
 const REASON_LABELS = { checkmate: 'game.checkmate', stalemate: 'game.stalemate', 'fifty-move': 'game.fiftyMove', 'insufficient-material': 'game.insufficient', threefold: 'game.threefold', resignation: 'game.resignation' };
 const reasonLabel = reason => REASON_LABELS[reason] ? t(REASON_LABELS[reason]) : reason || '';
+function celebrateWinner(host) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const confetti = el('div'); confetti.className = 'vst-confetti'; confetti.setAttribute('aria-hidden', 'true');
+  const colors = ['#81b64c', '#f4c542', '#e76f51', '#4dabf7', '#c77dff'];
+  for (let index = 0; index < 42; index += 1) {
+    const particle = el('span'); particle.className = 'vst-confetti__particle';
+    particle.style.setProperty('--vst-confetti-x', `${Math.round(Math.random() * 100)}%`);
+    particle.style.setProperty('--vst-confetti-drift', `${Math.round(Math.random() * 180 - 90)}px`);
+    particle.style.setProperty('--vst-confetti-delay', `${Math.round(Math.random() * 180)}ms`);
+    particle.style.setProperty('--vst-confetti-duration', `${900 + Math.round(Math.random() * 500)}ms`);
+    particle.style.setProperty('--vst-confetti-color', colors[index % colors.length]);
+    confetti.append(particle);
+  }
+  host.append(confetti);
+  window.setTimeout(() => confetti.remove(), 1800);
+}
 const glyph = (text, className) => { const node = el('span', text); node.className = className; node.setAttribute('aria-hidden', 'true'); return node; };
 const ICONS = {
   play: '<path d="M8 5v14l11-7-11-7Z" fill="currentColor"/>',
@@ -96,13 +112,17 @@ function startGame(config, onFinish) {
   view.game = mountGame(host, { ...config, onFinish: result => {
     const pairingResult = onFinish?.(result);
     const notice = el('section'); notice.className = 'vst-game-result';
+    const whiteName = config.whiteName || t('default.white');
+    const blackName = config.blackName || (config.mode === 'computer' ? t('default.computer') : t('default.black'));
+    const winner = result.result === 'w' ? whiteName : result.result === 'b' ? blackName : null;
+    const winnerMessage = winner ? el('p', t('result.winnerMessage')) : null;
+    if (winnerMessage) winnerMessage.className = 'vst-winner-message';
     if (pairingResult) {
       view.tournament = pairingResult.state;
       const { pairing, state } = pairingResult;
       const lookup = names(state);
-      const winner = result.result === 'w' ? config.whiteName : result.result === 'b' ? config.blackName : null;
-      const heading = result.result === 'draw' ? t('result.drawBetween', { a: config.whiteName, b: config.blackName }) : t('result.winsAgainst', { winner, loser: winner === config.whiteName ? config.blackName : config.whiteName });
-      notice.append(el('h2', heading), el('p', reasonLabel(result.reason)));
+      const heading = result.result === 'draw' ? t('result.drawBetween', { a: whiteName, b: blackName }) : t('result.winsAgainst', { winner, loser: winner === whiteName ? blackName : whiteName });
+      notice.append(el('h2', heading), ...(winnerMessage ? [winnerMessage] : []), el('p', reasonLabel(result.reason)));
       const ranks = new Map(ladder(state).map(player => [player.id, player.rank]));
       const rankLine = el('p', t('result.place', { a: lookup.get(pairing.a), arank: ranks.get(pairing.a) ?? '–', b: lookup.get(pairing.b), brank: ranks.get(pairing.b) ?? '–' }));
       rankLine.className = 'vst-game-result__rank';
@@ -127,9 +147,10 @@ function startGame(config, onFinish) {
       }
       notice.append(button(t('result.backTable'), () => view.subview === 'panel' ? teacherPanel(state) : dashboard(state), 'vst-primary'));
     } else {
-      notice.append(el('h2', result.result === 'draw' ? t('game.draw') : t('result.gameOver')), el('p', reasonLabel(result.reason)), button(t('result.back'), view.tournament ? () => dashboard(view.tournament) : home));
+      notice.append(el('h2', result.result === 'draw' ? t('game.draw') : t('result.gameOver')), ...(winnerMessage ? [winnerMessage] : []), el('p', reasonLabel(result.reason)), button(t('result.back'), view.tournament ? () => dashboard(view.tournament) : home));
     }
     root.append(notice);
+    if (winner) celebrateWinner(notice);
     notice.scrollIntoView?.({ block: 'nearest' });
   }, onExit: () => { if (view.tournament) dashboard(view.tournament); else home(); } });
 }
