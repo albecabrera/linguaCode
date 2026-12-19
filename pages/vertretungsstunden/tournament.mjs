@@ -121,6 +121,85 @@ export function namePairingsRandom(state, random = Math.random) {
   return { ...clone(state), round: { number: state.round.number + 1, pairings } };
 }
 
+function shuffledIds(ids, random) {
+  const result = [...ids];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.max(0, Math.min(0.999999999, random())) * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+export function nextLobbyRound(state, random = Math.random) {
+  if (state.players.length < 2) throw new Error(t('error.needPlayersPairing'));
+  const players = state.players.map(clone);
+  const byId = new Map(players.map((player) => [player.id, player]));
+  const history = new Set([
+    ...(state.games ?? []).map(({ a, b }) => b ? pairKey(a, b) : null),
+    ...(state.round?.pairings ?? []).map(({ a, b }) => b ? pairKey(a, b) : null),
+  ].filter(Boolean));
+  const maxPoints = Math.max(...players.map(playerPoints));
+  const maxWins = Math.max(...players.map(({ wins = 0 }) => wins));
+  const repeatAllowed = (a, b) => {
+    const first = byId.get(a);
+    const second = byId.get(b);
+    return playerPoints(first) === playerPoints(second)
+      && playerPoints(first) === maxPoints
+      && first.wins === maxWins && second.wins === maxWins;
+  };
+  const edgeCost = (a, b) => history.has(pairKey(a, b)) ? 1 : 0;
+  const ids = players.map(({ id }) => id);
+  const orderedIds = shuffledIds(ids, random);
+
+  const search = (remaining, blockedRepeats, optimize) => {
+    if (remaining.length === 0) return { pairs: [], cost: 0 };
+    const first = remaining[0];
+    const candidates = shuffledIds(remaining.slice(1), random);
+    let best = null;
+    for (const second of candidates) {
+      const repeated = history.has(pairKey(first, second));
+      if (blockedRepeats && repeated) continue;
+      const rest = remaining.filter((id) => id !== first && id !== second);
+      const found = search(rest, blockedRepeats, optimize);
+      if (!found) continue;
+      const cost = found.cost + edgeCost(first, second);
+      if (!best || cost < best.cost) {
+        best = { pairs: [[first, second], ...found.pairs], cost };
+      }
+    }
+    return best;
+  };
+
+  const byeCounts = new Map(ids.map((id) => [id, 0]));
+  for (const game of state.games ?? []) if (game.b === null && byeCounts.has(game.a)) byeCounts.set(game.a, byeCounts.get(game.a) + 1);
+  const byeCandidates = orderedIds.length % 2
+    ? [null, ...[...orderedIds].sort((a, b) => byeCounts.get(a) - byeCounts.get(b))]
+    : [null];
+  let solution = null;
+  for (const bye of byeCandidates) {
+    const remaining = bye ? orderedIds.filter((id) => id !== bye) : orderedIds;
+    const found = search(remaining, true, false);
+    if (found) { solution = { ...found, bye }; break; }
+  }
+  let fallback = false;
+  if (!solution) {
+    fallback = true;
+    for (const bye of byeCandidates) {
+      const remaining = bye ? orderedIds.filter((id) => id !== bye) : orderedIds;
+      const found = search(remaining, false, true);
+      if (found && (!solution || found.cost < solution.cost)) solution = { ...found, bye };
+    }
+  }
+  const rawPairs = solution.pairs.map(([a, b]) => ({ a, b }));
+  if (solution.bye) rawPairs.push({ a: solution.bye, b: null });
+  const pairings = rawPairs.map(({ a, b }, index) => ({
+    id: nextPairingIds(state, rawPairs.length)[index], a, b, result: null,
+  }));
+  const repeats = pairings.filter(({ a, b }) => b !== null && history.has(pairKey(a, b))).map(({ a, b }) => pairKey(a, b));
+  const next = { ...clone(state), round: { number: (state.round?.number ?? 0) + 1, pairings } };
+  return { state: next, pairings, repeats, fallback };
+}
+
 export function roundSummary(state) {
   const pairings = state.round?.pairings ?? [];
   const byes = pairings.filter(({ b }) => b === null).length;

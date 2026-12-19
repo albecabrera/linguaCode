@@ -7,6 +7,7 @@ import {
   addPlayer,
   removePlayer,
   namePairingsRandom,
+  nextLobbyRound,
   advanceRoundIfComplete,
   setPairingsManual,
   recordResult,
@@ -84,6 +85,59 @@ assert.equal(randomState.round.pairings.some((pairing) => pairing.b === null), t
 assert.equal(randomState.round.pairings.every(({ a, b }) => a !== b), true);
 const randomAgain = namePairingsRandom(randomState, rng(3));
 assert.equal(randomAgain.round.number, 2);
+
+let fourPlayerLobby = createTournament({ name: 'Lobby 4' });
+for (const name of ['Aaa', 'Bbb', 'Ccc', 'Ddd']) fourPlayerLobby = addPlayer(fourPlayerLobby, name);
+const fourRoundPairs = [];
+for (let round = 0; round < 3; round += 1) {
+  const next = nextLobbyRound(fourPlayerLobby, rng(round + 20));
+  const pairs = next.pairings.filter(({ b }) => b !== null).map(({ a, b }) => [a, b].sort().join('|'));
+  assert.equal(new Set(pairs).size, pairs.length);
+  assert.equal(pairs.some((pair) => fourRoundPairs.includes(pair)), false);
+  fourRoundPairs.push(...pairs);
+  fourPlayerLobby = { ...next.state, games: [...next.state.games, ...next.pairings] };
+}
+assert.equal(fourRoundPairs.length, 6);
+
+let fivePlayerLobby = createTournament({ name: 'Lobby 5' });
+for (const name of ['Eaa', 'Fbb', 'Gcc', 'Hdd', 'Iee']) fivePlayerLobby = addPlayer(fivePlayerLobby, name);
+const fiveByes = [];
+const fivePairs = [];
+for (let round = 0; round < 5; round += 1) {
+  const next = nextLobbyRound(fivePlayerLobby, rng(round + 40));
+  fiveByes.push(next.pairings.find(({ b }) => b === null).a);
+  const pairs = next.pairings.filter(({ b }) => b !== null).map(({ a, b }) => [a, b].sort().join('|'));
+  assert.equal(pairs.some((pair) => fivePairs.includes(pair)), false);
+  fivePairs.push(...pairs);
+  fivePlayerLobby = { ...next.state, games: [...next.state.games, ...next.pairings] };
+}
+assert.equal(new Set(fiveByes).size, 5);
+
+const repeatBase = createTournament({ name: 'Lobby repeat' });
+const repeatState = {
+  ...repeatBase,
+  players: [
+    { id: 'p1', nickname: 'Top A', wins: 2, losses: 0, draws: 0 },
+    { id: 'p2', nickname: 'Top B', wins: 2, losses: 0, draws: 0 },
+  ],
+  ranking: ['p1', 'p2'],
+  round: { number: 1, pairings: [{ id: 'g1', a: 'p1', b: 'p2', result: 'a' }] },
+  games: [{ id: 'game1', pairingId: 'g1', a: 'p1', b: 'p2', result: 'a' }],
+};
+const allowedRepeat = nextLobbyRound(repeatState, () => 0);
+assert.equal([allowedRepeat.pairings[0].a, allowedRepeat.pairings[0].b].sort().join('|'), 'p1|p2');
+
+const tiedBelow = {
+  ...repeatState,
+  players: [...repeatState.players,
+    { id: 'p3', nickname: 'Below A', wins: 1, losses: 0, draws: 2 },
+    { id: 'p4', nickname: 'Below B', wins: 1, losses: 0, draws: 2 }],
+  ranking: ['p1', 'p2', 'p3', 'p4'],
+  round: { number: 1, pairings: [{ id: 'g1', a: 'p3', b: 'p4', result: 'a' }] },
+  games: [{ id: 'game1', pairingId: 'g1', a: 'p3', b: 'p4', result: 'a' }],
+};
+const deniedRepeat = nextLobbyRound(tiedBelow, () => 0);
+assert.equal(deniedRepeat.pairings.some(({ a, b }) => [a, b].sort().join('|') === 'p3|p4'), false);
 assert.equal(randomAgain.round.pairings.every(({ result }) => result === null), true);
 assert.notDeepEqual(randomState.round.pairings.map(({ a, b }) => [a, b]), randomAgain.round.pairings.map(({ a, b }) => [a, b]));
 
