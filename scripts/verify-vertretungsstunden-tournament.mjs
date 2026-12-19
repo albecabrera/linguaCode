@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import {
+  STORAGE_KEY,
+  generateNicknames,
+  validateNickname,
+  createTournament,
+  addPlayer,
+  removePlayer,
+  namePairingsRandom,
+  setPairingsManual,
+  recordResult,
+  ladder,
+  tournamentProgress,
+  isFinished,
+  statusInfo,
+  quoteForLoser,
+  quoteForDraw,
+  saveTournament,
+  loadTournament,
+} from '../pages/vertretungsstunden/tournament.mjs';
+
+const rng = (seed = 1) => () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 0x100000000;
+};
+
+assert.equal(validateNickname(' a ').ok, false);
+assert.equal(validateNickname('a'.repeat(17)).ok, false);
+assert.equal(validateNickname('Schach-Kid').ok, true);
+assert.equal(validateNickname('x\u0000y').ok, false);
+
+let state = createTournament({ name: 'Test', durationMode: 'wins', targetWins: 2, now: 1000 });
+for (const name of ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo']) state = addPlayer(state, name);
+assert.deepEqual(Object.keys(state.players[0]).sort(), ['draws', 'id', 'losses', 'nickname', 'wins']);
+assert.throws(() => addPlayer(state, ' alpha '), /bereits/);
+const beforeRemove = structuredClone(state);
+const removed = removePlayer(state, 'p5');
+assert.deepEqual(beforeRemove.players.length - 1, removed.players.length);
+assert.deepEqual(beforeRemove.players[4], { id: 'p5', nickname: 'Echo', wins: 0, losses: 0, draws: 0 });
+
+let randomState = namePairingsRandom(state, rng(2));
+assert.equal(randomState.round.number, 1);
+const pairedPlayers = randomState.round.pairings.flatMap(({ a, b }) => [a, b].filter(Boolean));
+assert.equal(new Set(pairedPlayers).size, state.players.length);
+assert.equal(randomState.round.pairings.some((pairing) => pairing.b === null), true);
+assert.equal(randomState.round.pairings.every(({ a, b }) => a !== b), true);
+const randomAgain = namePairingsRandom(randomState, rng(3));
+assert.equal(randomAgain.round.number, 2);
+assert.equal(randomAgain.round.pairings.every(({ result }) => result === null), true);
+assert.notDeepEqual(randomState.round.pairings.map(({ a, b }) => [a, b]), randomAgain.round.pairings.map(({ a, b }) => [a, b]));
+
+assert.throws(() => setPairingsManual(randomAgain, [['p1', 'p1']]), /selbst/);
+assert.throws(() => setPairingsManual(randomAgain, [['p1', 'nope']]), /unbekannten/);
+assert.throws(() => setPairingsManual(randomAgain, [['p1', 'p2'], ['p1', 'p3']]), /mehrfach/);
+const manual = setPairingsManual(randomAgain, [['p1', 'p2'], ['p3', 'p4']]);
+assert.equal(manual.round.pairings.length, 2);
+
+let rankState = createTournament({ durationMode: 'wins', targetWins: 2, now: 10 });
+for (const name of ['One', 'Two', 'Three', 'Four']) rankState = addPlayer(rankState, name);
+rankState = setPairingsManual(rankState, [['p1', 'p4'], ['p2', 'p3']]);
+const rankBefore = structuredClone(rankState);
+const result = recordResult(rankState, 'g2', 'a', rng(4), { now: 20, moves: 7 });
+assert.equal(result.state.players.find((p) => p.id === 'p2').wins, 1);
+assert.equal(result.state.players.find((p) => p.id === 'p3').losses, 1);
+assert.deepEqual(result.state.ranking, ['p2', 'p1', 'p3', 'p4']);
+assert.equal(result.state.lastMovement.p2.delta, 1);
+assert.equal(result.state.lastMovement.p1.delta, -1);
+assert.equal(result.state.games[0].moves, 7);
+assert.equal(result.state.games[0].quote, result.quote);
+assert.equal(result.state.round.pairings.find((p) => p.id === 'g2').result, 'a');
+assert.deepEqual(rankState, rankBefore);
+assert.throws(() => recordResult(result.state, 'g2', 'a', rng(4)), /bereits/);
+const draw = recordResult(result.state, 'g1', 'draw', rng(5), { now: 21 });
+assert.deepEqual(draw.state.ranking, result.state.ranking);
+assert.equal(draw.state.players.find((p) => p.id === 'p1').draws, 1);
+assert.equal(draw.state.players.find((p) => p.id === 'p4').draws, 1);
+
+let topState = createTournament({ durationMode: 'wins', targetWins: 1, now: 0 });
+for (const name of ['Top', 'Bottom']) topState = addPlayer(topState, name);
+topState = setPairingsManual(topState, [['p1', 'p2']]);
+const finished = recordResult(topState, 'g1', 'a', rng(6), { now: 30 });
+assert.equal(finished.state.ranking[0], 'p1');
+assert.equal(finished.state.lastMovement.p1.delta, 0);
+assert.equal(finished.finished, true);
+assert.equal(finished.state.status, 'finished');
+assert.equal(finished.state.winnerId, 'p1');
+assert.equal(statusInfo(finished.state, 30).reason, 'wins-target');
+assert.equal(isFinished(finished.state, 30), true);
+
+let timeState = createTournament({ durationMode: 'time', minutes: 10, now: 1000 });
+for (const name of ['Timer A', 'Timer B']) timeState = addPlayer(timeState, name);
+timeState = setPairingsManual(timeState, [['p1', 'p2']]);
+const progress = tournamentProgress(timeState, 301000);
+assert.equal(progress.percent, 50);
+assert.equal(progress.remainingMs, 300000);
+const timeFinished = recordResult(timeState, 'g1', 'draw', rng(7), { now: 601000 });
+assert.equal(timeFinished.state.status, 'finished');
+assert.equal(timeFinished.state.winnerId, null);
+assert.equal(isFinished(timeFinished.state, 601000), true);
+assert.equal(statusInfo(timeFinished.state, 601000).reason, 'time');
+
+const quoteLosers = new Set(Array.from({ length: 1000 }, (_, i) => quoteForLoser(rng(i * 7919 + 10))));
+const quoteDraws = new Set(Array.from({ length: 1000 }, (_, i) => quoteForDraw(rng(i * 7919 + 40))));
+assert.ok(quoteLosers.size >= 12);
+assert.ok(quoteDraws.size >= 4);
+const names = generateNicknames(24, rng(99));
+assert.equal(names.length, 24);
+assert.equal(new Set(names).size, 24);
+assert.throws(() => generateNicknames(0), /Anzahl/);
+
+const storage = { data: {}, setItem(key, value) { this.data[key] = value; }, getItem(key) { return this.data[key] ?? null; } };
+assert.equal(saveTournament(storage, finished.state), true);
+assert.deepEqual(loadTournament(storage), finished.state);
+storage.data[STORAGE_KEY] = '{bad';
+assert.equal(loadTournament(storage), null);
+storage.data[STORAGE_KEY] = JSON.stringify({ version: 99 });
+assert.equal(loadTournament(storage), null);
+
+const progressLadder = ladder(finished.state);
+assert.equal(progressLadder[0].rank, 1);
+assert.equal(progressLadder[0].movement.delta, 0);
+console.log('vertretungsstunden tournament verification passed');
