@@ -125,7 +125,7 @@ export function createBoard(container, options) {
       } else finish();
       return;
     }
-    if (selected !== null && piece?.color === current.turn) {
+    if (piece?.color === current.turn) {
       const moves = (options.getLegalMoves?.(current) || []).filter((move) => move.from === index);
       if (moves.length) {
         selected = index;

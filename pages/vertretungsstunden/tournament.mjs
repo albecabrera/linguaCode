@@ -1,4 +1,4 @@
-export const STORAGE_KEY = 'vertretungsstunden-turnier';
+export const STORAGE_KEY = 'linguacode-vertretung-v1';
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 16;
 
