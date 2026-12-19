@@ -3,15 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#19252f">
+  <meta name="theme-color" content="#302e2b">
   <title>Vertretungsstunden · Schach · LinguaCode</title>
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="game.css">
 </head>
 <body class="vertretungsstunden">
-  <header class="vst-header"><a class="brand" href="../">Lingua<span>Code</span></a><button id="fullscreen" type="button">Vollbild</button></header>
-  <main id="app"></main>
+  <a class="vst-skip" href="#app">Zum Inhalt springen</a>
+  <div class="vst-shell">
+    <aside class="vst-sidebar" aria-label="Hauptnavigation">
+      <a class="brand vst-brand" href="../"><span class="vst-brand__mark" aria-hidden="true">♞</span><span class="vst-brand__text">Lingua<span>Code</span></span></a>
+      <nav class="vst-nav" id="vst-nav" aria-label="Bereiche"></nav>
+      <div class="vst-sidebar__foot"><button id="fullscreen" class="vst-sidebar__action" type="button">Vollbild</button></div>
+    </aside>
+    <div class="vst-main">
+      <main id="app"></main>
+    </div>
+  </div>
   <script src="../assets/qrcode-generator.min.js"></script>
   <script type="module" src="app.mjs"></script>
 </body>
