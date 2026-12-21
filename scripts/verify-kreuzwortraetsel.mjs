@@ -12,8 +12,8 @@ const exists = async (path) => {
   }
 };
 
-const data = await import(new URL('pages/vertretungsstunden/kreuzwort-data.mjs', root));
-const logic = await import(new URL('pages/vertretungsstunden/kreuzwort.mjs', root));
+const data = await import(new URL('pages/kreuzwortraetsel/kreuzwort-data.mjs', root));
+const logic = await import(new URL('pages/kreuzwortraetsel/kreuzwort.mjs', root));
 
 const { CROSSWORD_META, CROSSWORD_ENTRIES, CROSSWORD_AUFTRAG, CROSSWORD_SOURCES } = data;
 const {
@@ -144,26 +144,53 @@ assert.deepEqual(parseKreuzwortState('kein json', board), { letters: {} });
 
 // --- Dateien, Datenschutz, Doku -------------------------------------------
 for (const file of [
-  'pages/vertretungsstunden/kreuzwort.mjs',
-  'pages/vertretungsstunden/kreuzwort-data.mjs',
-  'pages/vertretungsstunden/kreuzwort-view.mjs',
-  'pages/vertretungsstunden/kreuzwort.css',
-  'pages/vertretungsstunden/bg/kopf.jpg',
-  'pages/vertretungsstunden/bg/startseite.jpg',
+  'pages/kreuzwortraetsel/index.html',
+  'pages/kreuzwortraetsel/app.mjs',
+  'pages/kreuzwortraetsel/i18n.mjs',
+  'pages/kreuzwortraetsel/kreuzwort.mjs',
+  'pages/kreuzwortraetsel/kreuzwort-data.mjs',
+  'pages/kreuzwortraetsel/kreuzwort-view.mjs',
+  'pages/kreuzwortraetsel/kreuzwort.css',
+  'pages/kreuzwortraetsel/bg/kopf.jpg',
+  'pages/kreuzwortraetsel/bg/startseite.jpg',
   'pages/s/kw/index.html',
 ]) {
   assert.equal(await exists(file), true, `${file} fehlt`);
 }
 
-for (const file of ['kreuzwort.mjs', 'kreuzwort-data.mjs', 'kreuzwort-view.mjs', 'kreuzwort.css']) {
-  const source = await read(`pages/vertretungsstunden/${file}`);
+// Eigene Seite: kein Teil des Schach-Moduls mehr.
+const chessApp = await read('pages/vertretungsstunden/app.mjs');
+assert.doesNotMatch(chessApp, /kreuzwort/i, 'das Schach-Modul darf das Rätsel nicht mehr enthalten');
+const chessShell = await read('pages/vertretungsstunden/index.html');
+assert.doesNotMatch(chessShell, /kreuzwort\.css/, 'die Schach-Seite darf das Rätsel-CSS nicht laden');
+const chessI18n = await read('pages/vertretungsstunden/i18n.mjs');
+assert.doesNotMatch(chessI18n, /kreuzwort/i, 'das Schach-Wörterbuch darf keine Rätsel-Schlüssel mehr führen');
+assert.equal(await exists('pages/vertretungsstunden/kreuzwort.css'), false, 'die alte Rätsel-Datei im Schach-Modul ist weg');
+
+const page = await read('pages/kreuzwortraetsel/index.html');
+assert.match(page, /<main id="app">/, 'die Rätselseite braucht den Mountpunkt');
+assert.match(page, /href="kreuzwort\.css"/, 'die Rätselseite lädt ihr eigenes Stylesheet');
+assert.match(page, /qrcode-generator\.min\.js/, 'die Rätselseite lädt den lokalen QR-Generator');
+assert.match(page, /<script type="module" src="app\.mjs">/, 'die Rätselseite lädt app.mjs als Modul');
+assert.match(page, /id="kw-language"/, 'die Rätselseite hat einen Sprachumschalter');
+assert.doesNotMatch(page, /vertretungsstunden/, 'die Rätselseite verweist nicht auf das Schach-Modul');
+
+// Wörterbuch: vier Sprachen mit identischen Schlüsseln.
+const i18n = await import(new URL('pages/kreuzwortraetsel/i18n.mjs', root));
+const keySets = Object.values(i18n.dictionaries).map((dict) => Object.keys(dict).sort().join('|'));
+assert.equal(new Set(keySets).size, 1, 'alle vier Wörterbücher haben dieselben Schlüssel');
+assert.deepEqual(i18n.languages.map((entry) => entry.code), ['de', 'en', 'es', 'uk']);
+assert.ok(Object.keys(i18n.dictionaries.de).every((key) => key.startsWith('kreuzwort.')), 'nur Rätsel-Schlüssel');
+
+for (const file of ['index.html', 'app.mjs', 'i18n.mjs', 'kreuzwort.mjs', 'kreuzwort-data.mjs', 'kreuzwort-view.mjs', 'kreuzwort.css']) {
+  const source = await read(`pages/kreuzwortraetsel/${file}`);
   assert.doesNotMatch(source, /\bfetch\s*\(/, `${file} darf keine Netzwerkanfrage stellen`);
   assert.doesNotMatch(source, /new\s+(WebSocket|EventSource)\b|XMLHttpRequest/, `${file} darf keine Verbindung öffnen`);
   assert.doesNotMatch(source, /https?:\/\/(?!www\.esgbonn\.de|albecabrera\.github\.io)/, `${file} darf nur auf esgbonn.de und den Kurzlink zeigen`);
   assert.doesNotMatch(source, /type="email"|name="email"|name="vorname"|name="nachname"/i, `${file} darf keine echten Namen oder E-Mails abfragen`);
 }
 
-const view = await read('pages/vertretungsstunden/kreuzwort-view.mjs');
+const view = await read('pages/kreuzwortraetsel/kreuzwort-view.mjs');
 assert.match(view, /qrcode\(/, 'der QR-Code wird lokal erzeugt');
 assert.match(view, /shortLinkUrl/, 'am Ende erscheint der Kurzlink');
 assert.match(view, /sentenceText/, 'am Ende erscheint der Satz');
@@ -171,22 +198,28 @@ assert.match(view, /reduced-motion/, 'Animationen respektieren reduzierte Bewegu
 assert.match(CROSSWORD_META.shortLinkUrl, /\/s\/kw\/$/, 'der Kurzlink zeigt auf s/kw/');
 assert.equal(CROSSWORD_META.shortLink, 's/kw/', 'der Kurzlink-Pfad ist s/kw/');
 
-const css = await read('pages/vertretungsstunden/kreuzwort.css');
+const css = await read('pages/kreuzwortraetsel/kreuzwort.css');
 assert.match(css, /bg\/kopf\.jpg/, 'die Kopfzeile der Schulhomepage liegt als Hintergrund-Ebene darunter');
 assert.match(css, /bg\/startseite\.jpg/, 'die Startseite der Schulhomepage liegt als Hintergrund-Ebene darunter');
 assert.match(css, /prefers-reduced-motion/, 'CSS respektiert reduzierte Bewegung');
 assert.match(css, /forced-colors/, 'CSS respektiert erzwungene Farben');
 
 const shortLink = await read('pages/s/kw/index.html');
-assert.match(shortLink, /url=\.\.\/\.\.\/vertretungsstunden\/#raetsel/, 'Kurzlink zeigt auf das Rätsel');
-assert.match(shortLink, /location\.replace\('\.\.\/\.\.\/vertretungsstunden\/#raetsel'\)/);
+assert.match(shortLink, /url=\.\.\/\.\.\/kreuzwortraetsel\//, 'Kurzlink zeigt auf die Rätselseite');
+assert.match(shortLink, /location\.replace\('\.\.\/\.\.\/kreuzwortraetsel\/'\)/);
+assert.match(shortLink, /href="\.\.\/\.\.\/kreuzwortraetsel\/"/, 'der Ersatzlink zeigt auf die Rätselseite');
 
 const catalog = await read('pages/index.html');
 assert.match(catalog, /data-share="s\/kw\/"/, 'Katalogkarte teilt den Kurzlink s/kw/');
-assert.match(catalog, /vertretungsstunden\/#raetsel/, 'Katalogkarte verlinkt das Rätsel');
+assert.match(catalog, /href="kreuzwortraetsel\/"/, 'Katalogkarte verlinkt die eigene Rätselseite');
+assert.match(catalog, /Kreuzworträtsel ESG Bonn/, 'Katalogkarte heißt Kreuzworträtsel ESG Bonn');
+assert.match(catalog, /data-subject="Vertretung"/, 'Katalogkarte steht im Bereich Vertretung');
 
-const docs = await read('docs/vertretungsstunden.md');
-assert.match(docs, /Kreuzworträtsel/);
-assert.match(docs, /verify-vertretungsstunden-kreuzwortraetsel\.mjs/);
+const docs = await read('docs/kreuzwortraetsel.md');
+assert.match(docs, /Kreuzworträtsel ESG Bonn/);
+assert.match(docs, /verify-kreuzwortraetsel\.mjs/);
+const readme = await read('README.md');
+assert.match(readme, /Kreuzworträtsel ESG Bonn/);
+assert.match(readme, /s\/kw\//);
 
-console.log('Kreuzworträtsel: Raster, Satz, Aufträge, Logik, Datenschutz und Doku geprüft.');
+console.log('Kreuzworträtsel: Raster, Satz, Aufträge, Logik, eigene Seite, Datenschutz und Doku geprüft.');

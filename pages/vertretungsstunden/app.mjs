@@ -1,5 +1,4 @@
 import { mountGame } from './game.mjs';
-import { mountKreuzwort } from './kreuzwort-view.mjs';
 import {
   generateNicknames, validateNickname, createTournament, addPlayer, namePairingsRandom,
   setPairingsManual, recordResult, advanceRoundIfComplete, roundSummary, ladder, podiumOrder, playerPoints, tournamentProgress, isFinished, statusInfo,
@@ -12,7 +11,7 @@ import { LOBBY_URL } from './lobby-config.mjs';
 import { buildJoinLink, validateLobbyNickname, createLobby, joinLobby, updateLobby, pollLobby, roundEndsAt, remainingRoundMs, stateDiffers } from './lobby.mjs';
 
 const app = document.querySelector('#app');
-const view = { name: 'home', tournament: null, game: null, kreuzwort: null, timer: null, panelClock: null, lobbyStop: null, lobbyRoom: null, lobbyHostKey: null, lobbyState: null, lobbyTournament: null, generation: 0, quote: null };
+const view = { name: 'home', tournament: null, game: null, timer: null, panelClock: null, lobbyStop: null, lobbyRoom: null, lobbyHostKey: null, lobbyState: null, lobbyTournament: null, generation: 0, quote: null };
 const el = (tag, text) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; return node; };
 const button = (text, action, className = '') => { const node = el('button', text); node.type = 'button'; node.className = className; node.addEventListener('click', action); return node; };
 const field = (label, type = 'text', value = '') => { const wrapper = el('label'); wrapper.className = 'vst-field'; wrapper.append(el('span', label)); const input = el('input'); input.type = type; input.value = value; wrapper.append(input); return { wrapper, input }; };
@@ -47,11 +46,10 @@ const ICONS = {
   bot: '<rect x="4" y="8" width="16" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 4v4m-3 6h.01m6 0h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   users: '<circle cx="9" cy="8" r="3" fill="currentColor"/><path d="M3 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="17.5" cy="9" r="2.3" fill="currentColor"/><path d="M15 19a5 5 0 0 1 6-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
-  list: '<path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  grid: '<rect x="4" y="4" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+  list: '<path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
 };
 const icon = (name, className) => { const node = el('span'); node.className = className; node.setAttribute('aria-hidden', 'true'); node.innerHTML = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`; return node; };
-function cleanup() { view.generation += 1; view.game?.destroy?.(); view.game = null; view.kreuzwort?.destroy?.(); view.kreuzwort = null; view.panelClock?.destroy?.(); view.panelClock = null; view.lobbyStop?.(); view.lobbyStop = null; if (view.timer) clearInterval(view.timer); view.timer = null; }
+function cleanup() { view.generation += 1; view.game?.destroy?.(); view.game = null; view.panelClock?.destroy?.(); view.panelClock = null; view.lobbyStop?.(); view.lobbyStop = null; if (view.timer) clearInterval(view.timer); view.timer = null; }
 function renderLanguageSwitcher() {
   const host = document.querySelector('#vst-language');
   if (!host) return;
@@ -78,7 +76,7 @@ function renderNav() {
   }));
 }
 function render(node) { cleanup(); app.replaceChildren(node); renderNav(); }
-function rerenderCurrent() { if (view.name === 'home') home(); else if (view.name === 'kreuzwort') raetsel(); else if (view.name === 'tournament') view.subview === 'panel' && view.tournament ? teacherPanel(view.tournament) : view.subview === 'dashboard' && view.tournament ? dashboard(view.tournament) : view.subview === 'ceremony' && view.tournament ? ceremony(view.tournament) : setup(); }
+function rerenderCurrent() { if (view.name === 'home') home(); else if (view.name === 'tournament') view.subview === 'panel' && view.tournament ? teacherPanel(view.tournament) : view.subview === 'dashboard' && view.tournament ? dashboard(view.tournament) : view.subview === 'ceremony' && view.tournament ? ceremony(view.tournament) : setup(); }
 document.addEventListener('vertretung-languagechange', () => { renderNav(); renderLanguageSwitcher(); if (view.name === 'game') view.game?.refreshLanguage?.(); else rerenderCurrent(); });
 function card(title, body, iconName) { const node = el('article'); node.className = 'vst-card'; const head = el('div'); head.className = 'vst-card__head'; if (iconName) head.append(icon(iconName, 'vst-card__icon')); head.append(el('h2', title)); node.append(head, body); return node; }
 
@@ -86,7 +84,6 @@ const NAV_ITEMS = [
   { id: 'home', key: 'nav.home', icon: 'play', go: () => home() },
   { id: 'tournament', key: 'nav.tournament', icon: 'trophy', go: () => { const saved = safeLoad(); if (saved) dashboard(saved); else setup(); } },
   { id: 'panel', key: 'nav.panel', icon: 'list', go: () => { const saved = safeLoad(); if (saved) teacherPanel(saved); else setup(); } },
-  { id: 'kreuzwort', key: 'nav.kreuzwort', icon: 'grid', go: () => raetsel() },
   { id: 'share', key: 'nav.share', icon: 'share', go: () => openShare() }
 ];
 
@@ -108,9 +105,7 @@ function home() {
   const grid = el('div'); grid.className = 'vst-card-grid';
   const computer = card(t('home.computer'), el('div'), 'bot'); const nick = field(t('form.nickname')); const level = document.createElement('select'); [['easy','form.easy'],['medium','form.medium'],['hard','form.hard']].forEach(([value, key]) => { const option = el('option', t(key)); option.value = value; level.append(option); }); computer.lastChild.append(nick.wrapper, el('label', t('form.level')), level, button(t('form.start'), () => startGame({ whiteName: nick.input.value.trim(), blackName: '', mode: 'computer', aiLevel: level.value })));
   const hotseat = card(t('home.hotseat'), el('div'), 'users'); const first = field(t('form.whiteNickname')); const second = field(t('form.blackNickname')); hotseat.lastChild.append(first.wrapper, second.wrapper, button(t('form.start'), () => startGame({ whiteName: first.input.value.trim(), blackName: second.input.value.trim(), mode: 'hotseat', orientation: 'auto' })));
-  const tournament = card(t('home.tournament'), el('div'), 'trophy'); tournament.lastChild.append(el('p', t('home.tournamentText')), button(t('setup.start'), setup));
-  const crossword = card(t('home.kreuzwort'), el('div'), 'grid'); crossword.lastChild.append(el('p', t('home.kreuzwortText')), button(t('nav.kreuzwort'), raetsel));
-  grid.append(computer, hotseat, tournament, crossword);
+  const tournament = card(t('home.tournament'), el('div'), 'trophy'); tournament.lastChild.append(el('p', t('home.tournamentText')), button(t('setup.start'), setup)); grid.append(computer, hotseat, tournament);
   const saved = safeLoad(); if (saved) { const resume = card(t('home.resume'), el('div'), 'refresh'); const info = tournamentProgress(saved, Date.now()); resume.lastChild.append(el('p', `${saved.name} · ${info.label || t('tournament.running')}`), button(t('home.continue'), () => dashboard(saved))); grid.append(resume); }
   root.append(hero, grid); const footer = el('section'); footer.className = 'vst-note'; footer.append(el('p', t('home.privacy')), button(t('nav.share'), openShare, 'vst-secondary')); root.append(footer); render(root);
 }
@@ -419,14 +414,6 @@ function renderManual(state) {
   return host;
 }
 
-function raetsel() {
-  view.name = 'kreuzwort'; view.subview = 'kreuzwort';
-  const root = el('div'); root.className = 'vst-view kw-embed';
-  const host = el('div'); root.append(host); render(root);
-  view.kreuzwort = mountKreuzwort(host, {});
-}
-
 const roomFromUrl = new URLSearchParams(location.search).get('room');
-if (roomFromUrl) joinLobbyPage(roomFromUrl); else if (location.hash === '#raetsel') raetsel(); else home();
-window.addEventListener('hashchange', () => { if (location.hash === '#raetsel' && view.name !== 'kreuzwort') raetsel(); });
+if (roomFromUrl) joinLobbyPage(roomFromUrl); else home();
 document.querySelector('#fullscreen')?.addEventListener('click', () => document.documentElement.requestFullscreen?.());

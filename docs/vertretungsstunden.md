@@ -50,18 +50,6 @@ Für die Bereitstellung `server/vertretungsstunden-lobby.php` und den Ordner `se
 - `fetch` ist ausschließlich in `lobby.mjs` erlaubt; `WebSocket`, `EventSource` und `XMLHttpRequest` werden nicht verwendet.
 - QR-Codes werden lokal im Browser erzeugt.
 
-## Kreuzworträtsel · ESG Bonn
-
-Ein zweites Angebot im Bereich Vertretung: ein Kreuzworträtsel, dessen Antworten alle von der Schulhomepage [www.esgbonn.de](https://www.esgbonn.de/) stammen. Kurzlink `https://albecabrera.github.io/linguaCode/s/kw/` (öffnet `vertretungsstunden/#raetsel`), Katalogkarte unter **Vertretung**.
-
-- `kreuzwort-data.mjs` — 24 Antworten mit Frage, Quelle (`startseite`, `leitbild`, `impressum`) und drei **Aufträgen** zu je acht Fragen; elf Antworten sind markiert und liefern je einen Buchstaben des Satzes `ICHDANKEDIR` („Ich danke dir“).
-- `kreuzwort.mjs` — reine Logik ohne DOM und ohne Netz: Raster über `pages/eduplay/crossword.mjs` (deterministisch), `entryStatus` (leer/offen/falsch/gelöst), `sentenceProgress` (Lösungsleiste), `orderProgress`/`currentOrder` (Aufträge der Reihe), `serializeKreuzwortState`/`parseKreuzwortState`.
-- `kreuzwort-view.mjs` — Ansicht mit Raster, Bildschirmtastatur, Auftragsliste, Lösungsleiste, Fortschritt „Auftrag x von 3“, Neustart und dem Abschlussbild: der Satz **„Ich danke dir“** erscheint Buchstabe für Buchstabe, darunter Kurzlink und lokal erzeugter QR-Code.
-- `kreuzwort.css` — dunkle Premium-Optik in den Markenfarben der Schule (`#2563EB`, `#0B1120`, `#C94F35`), Schrift Poppins (nur lokal, kein Web-Font).
-- Hintergrund: `bg/kopf.jpg` (Kopfzeile der Startseite) und `bg/startseite.jpg` (Startseite stark verwischt) sind mit Playwright von esgbonn.de eingefrorene Bilder. Sie liegen im Modul, damit zur Laufzeit keine externe Anfrage nötig ist; die Bildmitte ist bewusst verwischt, damit keine Personen erkennbar sind.
-- Bedienung: Kästchen anklicken (zweiter Klick wechselt die Richtung), Frage anklicken, tippen oder die Bildschirmtastatur benutzen, Pfeiltasten bewegen, `Enter` springt zur nächsten offenen Frage, `Löschen` entfernt Buchstaben. Gelöste Fragen zeigen ein Häkchen und ihre Quelle; die Lösungsleiste füllt sich mit den markierten Buchstaben. Der Fortschritt liegt nur im `localStorage` (`linguacode-vertretung-kreuzwort`).
-- Markierte Kästchen sind blau hinterlegt und bilden die Lösungsleiste; alle Animationen entfallen bei `prefers-reduced-motion`, `forced-colors` hält Raster und Auswahl sichtbar.
-
 ## Grenze der statischen Fassung
 
 GitHub Pages liefert nur statische Dateien. Deshalb gibt es keinen geräteübergreifenden Live-Spielstand: Das Turnier läuft auf einem Gerät (Smartboard/Lehrer-Gerät), während der Kurzlink bzw. QR-Code den Bereich auf jedem Schüler-Gerät öffnet (dort gegen den Computer, zu zweit oder als eigenes lokales Turnier). Für eine zentrale Live-Lobby wäre ein PHP-Backend auf dem Lehrerhost nötig.
@@ -75,5 +63,4 @@ node scripts/verify-vertretungsstunden-clock.mjs
 node scripts/verify-vertretungsstunden-routes.mjs
 node scripts/verify-vertretungsstunden-lobby.mjs
 node scripts/verify-vertretungsstunden-i18n.mjs  # vier vollständige Wörterbücher, Fallback, Interpolation und Persistenz
-node scripts/verify-vertretungsstunden-kreuzwortraetsel.mjs  # Raster, Satz „Ich danke dir“, Aufträge, Logik, Datenschutz, Doku
 ```

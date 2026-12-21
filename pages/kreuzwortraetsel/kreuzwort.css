@@ -3,12 +3,6 @@
    (#2563EB, #0B1120, #C94F35). Die Startseite der Schule liegt als
    eingefrorene, lokale Ebene darunter. */
 
-.vertretungsstunden.kw-active {
-  color-scheme: light;
-  background: #eef3fb;
-  color: #0b1120;
-}
-
 .kw-view {
   --kw-ink: #0b1120;
   --kw-soft: #3f4b63;
@@ -40,45 +34,65 @@
   text-align: inherit;
 }
 
-/* Helle Seitenleiste, solange das Rätsel offen ist */
-.kw-active .vst-sidebar {
-  background: #ffffff;
-  border-right: 1px solid var(--kw-line);
-}
-.kw-active .vst-brand .vst-brand__text { color: #0b1120; }
-.kw-active .vst-brand .vst-brand__text span { color: #2563eb; }
-.kw-active .vst-brand .vst-brand__mark {
-  background: linear-gradient(160deg, #60a5fa, #2563eb);
-  color: #ffffff;
-}
-.kw-active .vst-nav__item { color: #3f4b63; }
-.kw-active .vst-nav__item:hover { background: #f1f5fd; color: #0b1120; }
-.kw-active .vst-nav__item.is-active { background: var(--kw-blue-tint); color: #0b1120; }
-.kw-active .vst-nav__icon { background: #f1f5fd; color: #6b7a94; }
-.kw-active .vst-nav__item:hover .vst-nav__icon { color: #3f4b63; }
-.kw-active .vst-nav__item.is-active .vst-nav__icon {
-  background: linear-gradient(160deg, #3b82f6, #2563eb);
-  color: #ffffff;
-}
-.kw-active .vst-language { color: #6b7a94; }
-.kw-active .vst-language__choice {
-  background: #ffffff;
-  border-color: var(--kw-line);
-  color: #3f4b63;
-}
-.kw-active .vst-language__choice:hover { border-color: #93b4f7; color: #0b1120; }
-.kw-active .vst-language__choice.is-active {
-  border-color: #2563eb;
-  background: var(--kw-blue-tint);
+/* Seitengerüst der eigenen Rätselseite ----------------------------------- */
+.kw-page {
+  margin: 0;
+  min-height: 100vh;
+  background: #eef3fb;
   color: #0b1120;
+  font: 15px/1.55 Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-.kw-active .vst-sidebar__action {
+.kw-page #app { min-height: 100vh; }
+.kw-skip { position: absolute; left: -9999px; }
+.kw-skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  padding: .6rem 1rem;
+  border-radius: .6rem;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.kw-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: .9rem clamp(.75rem, 2.4vw, 2rem) 0;
+}
+.kw-top__brand {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  color: #0b1120;
+  text-decoration: none;
+}
+.kw-top__brand span { color: #2563eb; }
+.kw-top__brand:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; border-radius: .4rem; }
+.kw-top__lang { display: flex; gap: .3rem; flex-wrap: wrap; }
+.kw-top__choice {
+  min-height: 2rem;
+  padding: .3rem .7rem;
+  border: 1px solid #dbe6fb;
+  border-radius: 999px;
   background: #ffffff;
-  border-color: var(--kw-line);
   color: #3f4b63;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
 }
-.kw-active .vst-sidebar__action:hover { background: #f1f5fd; color: #0b1120; }
-.kw-active .vst-skip:focus { background: #2563eb; color: #ffffff; }
+.kw-top__choice:hover { border-color: #93b4f7; color: #0b1120; }
+.kw-top__choice.is-active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+.kw-top__choice:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
 /* Hintergrund: Startseite der Schule ------------------------------------- */
 .kw-bg {
