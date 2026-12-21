@@ -46,6 +46,14 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 - Nur Spitznamen, keine Netzwerkübertragung, Speicherung ausschließlich im Browser. Das Turnier läuft auf dem Gerät, auf dem es gestartet wurde; der QR-/Kurzlink öffnet den Bereich auf jedem Gerät.
 - Prüfung ohne Build: `node scripts/verify-vertretungsstunden-chess.mjs`, `node scripts/verify-vertretungsstunden-tournament.mjs`, `node scripts/verify-vertretungsstunden-routes.mjs`.
 
+## Vertretungsstunden · Kreuzworträtsel ESG Bonn
+
+- Statische Ansicht `pages/vertretungsstunden/#raetsel`, Katalogkarte unter **Vertretung**, Kurzlink `https://albecabrera.github.io/linguaCode/s/kw/` samt QR-Code.
+- 24 Antworten von [www.esgbonn.de](https://www.esgbonn.de/) in drei Aufträgen; elf markierte Antworten füllen die Lösungsleiste und ergeben am Ende den Satz **„Ich danke dir“**.
+- Premium-Optik in den Schulfarben; die Startseite der Schule liegt als eingefrorene, lokal gespeicherte Hintergrund-Ebene darunter (keine externe Anfrage zur Laufzeit), leichte Animationen und Übergänge.
+- Fortschritt, Bildschirmtastatur und Neustart rein lokal im Browser; am Ende erscheinen Kurzlink und QR-Code.
+- Prüfung ohne Build: `node scripts/verify-vertretungsstunden-kreuzwortraetsel.mjs`, `node scripts/verify-vertretungsstunden-routes.mjs`.
+
 ## Simple Past · Englisch
 
 Der Trainer unter `pages/simple-past/` verwendet ausschließlich die Verben der bereitgestellten Wörterliste (S. 292–293). Er bietet große Lernkarten und ein bildschirmfüllendes Spiel mit optionalen Tipps; beim Verb `be` zählt nur `was / were` als richtige Antwort. Fehlerübersicht und Wiederholung bleiben im aktuellen Browser-Tab; es gibt keine Übertragung oder dauerhafte Speicherung. Der Kurzlink `https://albecabrera.github.io/linguaCode/s/sp/` und der QR-Code im Katalog und auf der Übungsseite zeigen auf den Trainer. Prüfungen ohne Build: `node scripts/verify-simple-past.mjs`, `node scripts/verify-simple-past-study.mjs`, `node scripts/verify-simple-past-ui.mjs`.
