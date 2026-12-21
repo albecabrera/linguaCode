@@ -114,13 +114,15 @@ export function mountKreuzwort(host, options = {}) {
   erase.type = 'button';
   erase.addEventListener('click', () => typeLetter(''));
   keyboard.append(erase);
-  gridWrap.append(grid, keyboard);
+  gridWrap.append(grid);
+  const keyboardPanel = el('div', 'kw-keyboard-panel');
+  keyboardPanel.append(keyboard);
 
   const clues = el('section', 'kw-clues');
   clues.setAttribute('aria-label', t('kreuzwort.cluesLabel'));
   const clueList = el('div', 'kw-clue-list');
   clues.append(clueList);
-  body.append(gridWrap, clues);
+  body.append(gridWrap, keyboardPanel, clues);
 
   const actions = el('footer', 'kw-actions');
   const restart = el('button', 'kw-button kw-button--ghost', t('kreuzwort.restart'));
