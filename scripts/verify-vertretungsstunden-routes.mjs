@@ -39,6 +39,9 @@ for (const file of [
   'pages/vertretungsstunden/ai.mjs',
   'pages/vertretungsstunden/tournament.mjs',
   'pages/vertretungsstunden/i18n.mjs',
+  'pages/vertretungsstunden/kreuzwort.mjs',
+  'pages/vertretungsstunden/kreuzwort-data.mjs',
+  'pages/vertretungsstunden/kreuzwort-view.mjs',
 ]) {
   assert.equal(await exists(file), true, `${file} is missing`);
 }
@@ -64,6 +67,9 @@ const sourceFiles = [
   'pages/vertretungsstunden/ai.mjs',
   'pages/vertretungsstunden/tournament.mjs',
   'pages/vertretungsstunden/lobby.mjs',
+  'pages/vertretungsstunden/kreuzwort.mjs',
+  'pages/vertretungsstunden/kreuzwort-data.mjs',
+  'pages/vertretungsstunden/kreuzwort-view.mjs',
 ];
 for (const file of sourceFiles) {
   const source = await read(file);
