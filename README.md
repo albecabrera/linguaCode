@@ -54,6 +54,14 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 - Fortschritt, Bildschirmtastatur, Neustart und Sprachumschalter (de/en/es/uk) rein lokal im Browser; am Ende erscheinen Kurzlink und QR-Code.
 - Prüfung ohne Build: `node scripts/verify-kreuzwortraetsel.mjs`.
 
+## Mathe-Weihnachtsgrüße · Die Formel der Dankbarkeit
+
+- Eigene Seite `pages/mathe-weihnachtsgruesse/` (eigenständig, nicht Teil eines anderen Moduls), Katalogkarte **Mathe-Weihnachtsgrüße** unter der Fachauswahl **Vertretung**, Kurzlink `https://albecabrera.github.io/linguaCode/s/wg/` samt QR-Code; die Seite selbst liegt unter `https://albecabrera.github.io/linguaCode/mathe-weihnachtsgruesse/`.
+- Kleines digitales Weihnachts-Escape-Game: Zahlenfolge (Lösung 32), eindeutig lösbares 4×4-Weihnachts-Sudoku und ein Geheimcode, der auf **DANKE** führt; danach ein animiertes Geschenk mit der persönlichen Weihnachtsbotschaft.
+- Dunkelblaues, goldenes Design mit dezentem Schneefall, leuchtenden Sternen, mathematischen Symbolen und Fortschrittsanzeige über drei Stationen; `prefers-reduced-motion` wird berücksichtigt, ohne Anmeldung, ohne Speicherung und ohne Zeitdruck.
+- QR-Code-Verwaltung außerhalb des Rätselablaufs unter `pages/mathe-weihnachtsgruesse/qr-code/`: exportiert den QR-Code des Kurzlinks als PNG in Druckauflösung und als SVG (schwarz auf weiß) und kopiert den Direktlink.
+- Prüfung ohne Build: `node scripts/verify-mathe-weihnachtsgruesse.mjs`.
+
 ## Simple Past · Englisch
 
 Der Trainer unter `pages/simple-past/` verwendet ausschließlich die Verben der bereitgestellten Wörterliste (S. 292–293). Er bietet große Lernkarten und ein bildschirmfüllendes Spiel mit optionalen Tipps; beim Verb `be` zählt nur `was / were` als richtige Antwort. Fehlerübersicht und Wiederholung bleiben im aktuellen Browser-Tab; es gibt keine Übertragung oder dauerhafte Speicherung. Der Kurzlink `https://albecabrera.github.io/linguaCode/s/sp/` und der QR-Code im Katalog und auf der Übungsseite zeigen auf den Trainer. Prüfungen ohne Build: `node scripts/verify-simple-past.mjs`, `node scripts/verify-simple-past-study.mjs`, `node scripts/verify-simple-past-ui.mjs`.
