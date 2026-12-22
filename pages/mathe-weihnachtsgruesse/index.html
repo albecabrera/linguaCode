@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081537">
+  <title>Mathe-Weihnachtsgrüße · Die Formel der Dankbarkeit · LinguaCode</title>
+  <meta name="description" content="Ein kleines digitales Weihnachts-Escape-Game: Drei mathematische Rätsel führen zu einer persönlichen Weihnachtsbotschaft. Ohne Anmeldung, ohne Zeitdruck.">
+  <link rel="stylesheet" href="weihnachten.css">
+</head>
+<body class="wg-page">
+  <a class="wg-skip" href="#wg-app">Zum Inhalt springen</a>
+
+  <div class="wg-sky" aria-hidden="true">
+    <div class="wg-sky__stars" id="wg-stars"></div>
+    <div class="wg-sky__snow" id="wg-snow"></div>
+  </div>
+  <div class="wg-symbols" aria-hidden="true">
+    <span style="--x:6%;--y:18%;--d:0s">∑</span>
+    <span style="--x:88%;--y:12%;--d:-3s">π</span>
+    <span style="--x:12%;--y:72%;--d:-6s">∞</span>
+    <span style="--x:80%;--y:64%;--d:-9s">√</span>
+    <span style="--x:46%;--y:8%;--d:-12s">Δ</span>
+    <span style="--x:24%;--y:44%;--d:-5s">÷</span>
+    <span style="--x:70%;--y:88%;--d:-8s">×</span>
+    <span style="--x:94%;--y:42%;--d:-2s">≈</span>
+  </div>
+
+  <header class="wg-top">
+    <a class="wg-brand" href="../">Lingua<span>Code</span></a>
+    <button id="wg-restart" class="wg-ghost" type="button" hidden>Neu starten</button>
+  </header>
+
+  <main id="wg-app" class="wg-app" tabindex="-1">
+
+    <!-- Start view -->
+    <section id="wg-start" class="wg-view wg-start" aria-labelledby="wg-start-title">
+      <p class="wg-eyebrow">Ein kleines Weihnachts-Escape-Game</p>
+      <h1 id="wg-start-title" class="wg-title" tabindex="-1">Die Formel der Dankbarkeit</h1>
+      <p class="wg-lead">
+        Manche Geschenke muss man auspacken.<br>
+        Andere muss man errechnen.
+      </p>
+      <p class="wg-lead wg-lead--soft">
+        Drei kleine Rätsel trennen dich von einer persönlichen Weihnachtsbotschaft.
+      </p>
+      <p class="wg-lead wg-lead--soft">Viel Spaß beim Knobeln!</p>
+      <p class="wg-meta">Drei Stationen · ca. 3–5 Minuten · kein Zeitdruck</p>
+      <button id="wg-start-button" class="wg-button wg-button--gold" type="button">Rätsel starten</button>
+    </section>
+
+    <!-- Game view -->
+    <section id="wg-game" class="wg-view wg-game" hidden>
+      <nav class="wg-progress" aria-label="Fortschritt">
+        <ol id="wg-progress-list">
+          <li data-step="1"><span class="wg-progress__dot" aria-hidden="true"></span><span class="wg-progress__label">Zahlenfolge</span></li>
+          <li data-step="2"><span class="wg-progress__dot" aria-hidden="true"></span><span class="wg-progress__label">Sudoku</span></li>
+          <li data-step="3"><span class="wg-progress__dot" aria-hidden="true"></span><span class="wg-progress__label">Geheimcode</span></li>
+        </ol>
+        <p id="wg-progress-status" class="wg-progress__status" role="status">Station 1 von 3</p>
+      </nav>
+
+      <!-- Station 1 -->
+      <section id="wg-station-1" class="wg-card wg-station" aria-labelledby="wg-station-1-title">
+        <p class="wg-eyebrow">Station 1</p>
+        <h2 id="wg-station-1-title" class="wg-h2" tabindex="-1">Die geheimnisvolle Zahlenfolge</h2>
+        <p class="wg-sequence" aria-label="Zahlenfolge: 2, 4, 8, 16, gesucht">
+          <span>2</span><i aria-hidden="true">–</i><span>4</span><i aria-hidden="true">–</i><span>8</span><i aria-hidden="true">–</i><span>16</span><i aria-hidden="true">–</i><b class="wg-sequence__unknown">?</b>
+        </p>
+        <form id="wg-sequence-form" class="wg-form" novalidate>
+          <label class="wg-label" for="wg-sequence-input">Welche Zahl fehlt?</label>
+          <div class="wg-input-row">
+            <input id="wg-sequence-input" class="wg-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-describedby="wg-sequence-feedback">
+            <button class="wg-button" type="submit">Prüfen</button>
+          </div>
+        </form>
+        <p id="wg-sequence-feedback" class="wg-feedback" role="status" aria-live="polite"></p>
+        <details class="wg-tip">
+          <summary>Tipp anzeigen</summary>
+          <p>Jede Zahl ist doppelt so groß wie die vorherige.</p>
+        </details>
+        <div class="wg-burst" id="wg-sequence-stars" aria-hidden="true"></div>
+      </section>
+
+      <!-- Station 2 -->
+      <section id="wg-station-2" class="wg-card wg-station" aria-labelledby="wg-station-2-title" hidden>
+        <p class="wg-eyebrow">Station 2</p>
+        <h2 id="wg-station-2-title" class="wg-h2" tabindex="-1">Das Weihnachts-Sudoku</h2>
+        <p class="wg-hint">Fülle die leeren Felder: Jede Zeile, jede Spalte und jeder 2×2-Block enthält die Zahlen 1 bis 4 genau einmal.</p>
+        <div id="wg-sudoku" class="wg-sudoku" role="group" aria-label="4×4-Sudoku: Zeilen und Spalten mit den Zahlen 1 bis 4 füllen"></div>
+        <div class="wg-keypad" role="group" aria-label="Zahleneingabe">
+          <button class="wg-key" type="button" data-digit="1" aria-label="Zahl 1 einsetzen">1</button>
+          <button class="wg-key" type="button" data-digit="2" aria-label="Zahl 2 einsetzen">2</button>
+          <button class="wg-key" type="button" data-digit="3" aria-label="Zahl 3 einsetzen">3</button>
+          <button class="wg-key" type="button" data-digit="4" aria-label="Zahl 4 einsetzen">4</button>
+          <button class="wg-key wg-key--soft" type="button" data-clear aria-label="Ausgewähltes Feld leeren">Leeren</button>
+        </div>
+        <p id="wg-sudoku-feedback" class="wg-feedback" role="status" aria-live="polite"></p>
+        <div class="wg-actions">
+          <button id="wg-sudoku-help" class="wg-button wg-button--ghost" type="button">Tipp</button>
+        </div>
+        <p id="wg-sudoku-tip" class="wg-tip-text" hidden></p>
+      </section>
+
+      <!-- Station 3 -->
+      <section id="wg-station-3" class="wg-card wg-station" aria-labelledby="wg-station-3-title" hidden>
+        <p class="wg-eyebrow">Station 3</p>
+        <h2 id="wg-station-3-title" class="wg-h2" tabindex="-1">Der mathematische Geheimcode</h2>
+        <p class="wg-hint">Rechne aus und übersetze jede Zahl in einen Buchstaben: A = 1, B = 2, C = 3 … Z = 26.</p>
+        <form id="wg-code-form" class="wg-form" novalidate>
+          <ol id="wg-code-list" class="wg-code-list"></ol>
+          <button class="wg-button wg-button--gold" type="submit">Code entschlüsseln</button>
+        </form>
+        <p id="wg-code-feedback" class="wg-feedback" role="status" aria-live="polite"></p>
+        <details class="wg-tip">
+          <summary>Tipp anzeigen</summary>
+          <p>Zähle im Alphabet: 1 = A, 2 = B, 3 = C, 4 = D … So wird aus jeder Zahl ein Buchstabe.</p>
+        </details>
+      </section>
+
+      <!-- Finale -->
+      <section id="wg-finale" class="wg-view wg-finale" aria-labelledby="wg-finale-title" hidden>
+        <p class="wg-eyebrow">Alle drei Rätsel gelöst</p>
+        <h2 id="wg-finale-title" class="wg-finale__word" tabindex="-1">DANKE</h2>
+        <p class="wg-finale__sub">Ein Geschenk wartet noch auf dich.</p>
+
+        <div id="wg-gift" class="wg-gift" role="img" aria-label="Geschlossenes Weihnachtsgeschenk mit goldener Schleife">
+          <div class="wg-gift__glow" aria-hidden="true"></div>
+          <div class="wg-gift__lid" aria-hidden="true"><span class="wg-gift__bow"></span></div>
+          <div class="wg-gift__box" aria-hidden="true"><span class="wg-gift__ribbon"></span></div>
+        </div>
+
+        <button id="wg-open-gift" class="wg-button wg-button--gold wg-button--wide" type="button">Geschenk öffnen</button>
+
+        <div id="wg-burst" class="wg-burst wg-burst--finale" aria-hidden="true"></div>
+        <div id="wg-message" class="wg-message" hidden></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="wg-foot">
+    <span>LinguaCode · Weihnachtsgruß</span>
+  </footer>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
