@@ -54,6 +54,14 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 - Fortschritt, Bildschirmtastatur, Neustart und Sprachumschalter (de/en/es/uk) rein lokal im Browser; am Ende erscheinen Kurzlink und QR-Code.
 - Prüfung ohne Build: `node scripts/verify-kreuzwortraetsel.mjs`.
 
+## Weihnachtsgrüße Bio 🧬🎄 · Das Geheimnis der Weihnachts-DNA
+
+- Eigene Seite `pages/weihnachtsgruesse-bio/` (eigenständig, nicht Teil eines anderen Moduls), Katalogkarte **Weihnachtsgrüße Bio 🧬🎄** unter der Fachauswahl **Vertretung**, Kurzlink `https://albecabrera.github.io/linguaCode/s/wb/` samt QR-Code; die Seite selbst liegt unter `https://albecabrera.github.io/linguaCode/weihnachtsgruesse-bio/`.
+- Kleines digitales Weihnachts-Escape-Game (ca. 2–3 Minuten): Zellbiologie (Mitochondrium), Genetik (komplementärer DNA-Strang T – A – C – G über anklickbare Basen) und Fotosynthese (Sauerstoff); nach jedem Rätsel wird ein Teil der geheimen Botschaft freigeschaltet, am Ende öffnet Antippen des Geschenks die persönliche Weihnachtsbotschaft.
+- Dunkelgrünes, goldenes Weihnachtsdesign mit sanftem Schneefall, animierter DNA-Doppelhelix mit Weihnachtslichtern, Fortschrittsanzeige über drei Stationen und `prefers-reduced-motion`; ohne Anmeldung, ohne Speicherung und ohne Zeitlimit.
+- QR-Code-Verwaltung außerhalb des Rätselablaufs unter `pages/weihnachtsgruesse-bio/qr-code/`: zeigt den QR-Code des Kurzlinks, lädt die druckfertige PNG-Datei `weihnachtsgruesse-bio-qr.png` (1640 × 1640 px) herunter, erzeugt ein SVG (schwarz auf weiß) und kopiert den Direktlink. Die PNG-Datei wird deterministisch erzeugt mit `node scripts/generate-weihnachtsgruesse-bio-qr.mjs`.
+- Prüfung ohne Build: `node scripts/verify-weihnachtsgruesse-bio.mjs` (Struktur, Daten, QR, Katalogkarte) und `node scripts/verify-weihnachtsgruesse-bio-browser.mjs` (Playwright-Durchlauf aller Rätsel, Animationen, Links und der mobilen Darstellung).
+
 ## Mathe-Weihnachtsgrüße · Die Formel der Dankbarkeit
 
 - Eigene Seite `pages/mathe-weihnachtsgruesse/` (eigenständig, nicht Teil eines anderen Moduls), Katalogkarte **Mathe-Weihnachtsgrüße** unter der Fachauswahl **Vertretung**, Kurzlink `https://albecabrera.github.io/linguaCode/s/wg/` samt QR-Code; die Seite selbst liegt unter `https://albecabrera.github.io/linguaCode/mathe-weihnachtsgruesse/`.
