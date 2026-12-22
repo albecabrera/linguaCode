@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04241a">
+  <title>Weihnachtsgrüße Bio 🧬🎄 · Das Geheimnis der Weihnachts-DNA · LinguaCode</title>
+  <meta name="description" content="Ein kleines digitales Weihnachts-Escape-Game für Biologie: Drei Rätsel zu Zellbiologie, Genetik und Fotosynthese führen zu einer persönlichen Weihnachtsbotschaft. Ohne Anmeldung, ohne Zeitdruck.">
+  <link rel="stylesheet" href="weihnachten-bio.css">
+</head>
+<body class="bio-page">
+  <a class="bio-skip" href="#bio-app">Zum Inhalt springen</a>
+
+  <div class="bio-sky" aria-hidden="true">
+    <div class="bio-sky__stars" id="bio-stars"></div>
+    <div class="bio-sky__snow" id="bio-snow"></div>
+    <div class="bio-sky__helix" id="bio-helix"></div>
+  </div>
+
+  <header class="bio-top">
+    <a class="bio-brand" href="../">Lingua<span>Code</span></a>
+    <button id="bio-restart" class="bio-ghost" type="button" hidden>Neu starten</button>
+  </header>
+
+  <main id="bio-app" class="bio-app" tabindex="-1">
+
+    <!-- Start -->
+    <section id="bio-start" class="bio-view bio-start" aria-labelledby="bio-start-title">
+      <p class="bio-eyebrow">Ein kleines Weihnachts-Escape-Game</p>
+      <h1 id="bio-start-title" class="bio-title" tabindex="-1">Das Geheimnis der Weihnachts-DNA</h1>
+      <p class="bio-lead">
+        Oh nein! Eine geheime Weihnachtsbotschaft wurde in der DNA verschlüsselt. Nur eine echte
+        Biologin kann sie entschlüsseln. Löse die drei kleinen Rätsel und entdecke deine
+        Weihnachtsüberraschung!
+      </p>
+      <p class="bio-meta">Drei Stationen · ca. 2–3 Minuten · kein Zeitlimit</p>
+      <button id="bio-start-button" class="bio-button bio-button--gold" type="button">Mission starten</button>
+    </section>
+
+    <!-- Spiel -->
+    <section id="bio-game" class="bio-view bio-game" hidden>
+      <nav class="bio-progress" aria-label="Fortschritt">
+        <ol id="bio-progress-list">
+          <li data-step="1"><span class="bio-progress__dot" aria-hidden="true"></span><span class="bio-progress__label">Zellbiologie</span></li>
+          <li data-step="2"><span class="bio-progress__dot" aria-hidden="true"></span><span class="bio-progress__label">Genetik</span></li>
+          <li data-step="3"><span class="bio-progress__dot" aria-hidden="true"></span><span class="bio-progress__label">Fotosynthese</span></li>
+        </ol>
+        <p id="bio-progress-status" class="bio-progress__status" role="status">Station 1 von 3</p>
+      </nav>
+
+      <section class="bio-fragments" aria-labelledby="bio-fragments-title">
+        <h2 id="bio-fragments-title" class="bio-fragments__title">Geheime Botschaft</h2>
+        <ol id="bio-fragments-list" class="bio-fragments__list"></ol>
+      </section>
+
+      <!-- Rätsel 1: Zellbiologie -->
+      <section id="bio-station-1" class="bio-card bio-station" aria-labelledby="bio-station-1-title" hidden>
+        <p class="bio-eyebrow">Rätsel 1</p>
+        <h2 id="bio-station-1-title" class="bio-h2" tabindex="-1">Zellbiologie</h2>
+        <p class="bio-question">Welches Organell wird als Kraftwerk der Zelle bezeichnet?</p>
+        <div class="bio-options" role="group" aria-label="Antworten zu Zellbiologie">
+          <button class="bio-option" type="button" data-option="Zellkern">Zellkern</button>
+          <button class="bio-option" type="button" data-option="Mitochondrium">Mitochondrium</button>
+          <button class="bio-option" type="button" data-option="Ribosom">Ribosom</button>
+          <button class="bio-option" type="button" data-option="Golgi-Apparat">Golgi-Apparat</button>
+        </div>
+        <p id="bio-station-1-feedback" class="bio-feedback" role="status" aria-live="polite"></p>
+        <details class="bio-tip">
+          <summary>Tipp anzeigen</summary>
+          <p>Das „Kraftwerk“ gewinnt Energie in Form von ATP und besitzt eine eigene DNA.</p>
+        </details>
+        <div class="bio-burst" id="bio-station-1-burst" aria-hidden="true"></div>
+      </section>
+
+      <!-- Rätsel 2: Genetik -->
+      <section id="bio-station-2" class="bio-card bio-station" aria-labelledby="bio-station-2-title" hidden>
+        <p class="bio-eyebrow">Rätsel 2</p>
+        <h2 id="bio-station-2-title" class="bio-h2" tabindex="-1">Genetik</h2>
+        <p class="bio-question">Ergänze den komplementären DNA-Strang:</p>
+        <div class="bio-dna-board" id="bio-dna-board" aria-hidden="true"></div>
+        <div id="bio-dna-rows" class="bio-dna-rows" role="group" aria-label="Komplementäre Basen auswählen"></div>
+        <p id="bio-dna-feedback" class="bio-feedback" role="status" aria-live="polite"></p>
+        <details class="bio-tip">
+          <summary>Tipp anzeigen</summary>
+          <p>Denk an die Basenpaarung: A paart immer mit T – und G mit C.</p>
+        </details>
+        <div class="bio-burst" id="bio-station-2-burst" aria-hidden="true"></div>
+      </section>
+
+      <!-- Rätsel 3: Fotosynthese -->
+      <section id="bio-station-3" class="bio-card bio-station" aria-labelledby="bio-station-3-title" hidden>
+        <p class="bio-eyebrow">Rätsel 3</p>
+        <h2 id="bio-station-3-title" class="bio-h2" tabindex="-1">Fotosynthese</h2>
+        <p class="bio-question">Welches Gas geben Pflanzen bei der Fotosynthese ab?</p>
+        <div class="bio-options" role="group" aria-label="Antworten zu Fotosynthese">
+          <button class="bio-option" type="button" data-option="Stickstoff">Stickstoff</button>
+          <button class="bio-option" type="button" data-option="Kohlenstoffdioxid">Kohlenstoffdioxid</button>
+          <button class="bio-option" type="button" data-option="Sauerstoff">Sauerstoff</button>
+          <button class="bio-option" type="button" data-option="Wasserstoff">Wasserstoff</button>
+        </div>
+        <p id="bio-station-3-feedback" class="bio-feedback" role="status" aria-live="polite"></p>
+        <details class="bio-tip">
+          <summary>Tipp anzeigen</summary>
+          <p>Bei der Fotosynthese entsteht Traubenzucker – und ein Gas, das wir zum Atmen brauchen.</p>
+        </details>
+        <div class="bio-burst" id="bio-station-3-burst" aria-hidden="true"></div>
+      </section>
+
+      <!-- Überraschung -->
+      <section id="bio-finale" class="bio-view bio-finale" aria-labelledby="bio-finale-title" hidden>
+        <p class="bio-eyebrow">Alle drei Rätsel gelöst</p>
+        <h2 id="bio-finale-title" class="bio-finale__title" tabindex="-1">Botschaft entschlüsselt</h2>
+        <p class="bio-finale__sub">Deine Weihnachtsüberraschung wartet – tippe auf das Geschenk.</p>
+
+        <button id="bio-gift" class="bio-gift" type="button" aria-label="Geschenk öffnen">
+          <span class="bio-gift__glow" aria-hidden="true"></span>
+          <span class="bio-gift__box" aria-hidden="true"><span class="bio-gift__ribbon"></span></span>
+          <span class="bio-gift__lid" aria-hidden="true"><span class="bio-gift__bow"></span></span>
+        </button>
+        <p class="bio-gift__hint" id="bio-gift-hint">Tippe auf das Geschenk</p>
+
+        <div id="bio-burst" class="bio-burst bio-burst--finale" aria-hidden="true"></div>
+        <div id="bio-message" class="bio-message" hidden></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="bio-foot">
+    <span>LinguaCode · Weihnachtsgruß Biologie</span>
+  </footer>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
