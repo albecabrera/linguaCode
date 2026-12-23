@@ -1,0 +1,698 @@
+:root {
+  --pr-pine-950: #032115;
+  --pr-pine-900: #052e1c;
+  --pr-pine-800: #0a4229;
+  --pr-pine-700: #0f5a38;
+  --pr-gold-400: #f5c96b;
+  --pr-gold-300: #ffe4a3;
+  --pr-gold-200: #fff3cf;
+  --pr-red-500: #c84b31;
+  --pr-red-400: #e04f4f;
+  --pr-cream: #fbf5e6;
+  --pr-cream-dim: #d8e6da;
+  --pr-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --pr-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body.pr-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--pr-sans);
+  color: var(--pr-cream);
+  background:
+    radial-gradient(1200px 620px at 50% -10%, rgba(245, 201, 107, 0.16), transparent 60%),
+    radial-gradient(900px 520px at 90% 100%, rgba(200, 75, 49, 0.18), transparent 55%),
+    linear-gradient(180deg, var(--pr-pine-950) 0%, var(--pr-pine-900) 45%, #042417 100%);
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pr-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--pr-gold-400);
+  color: var(--pr-pine-950);
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 0.6rem 0;
+  z-index: 50;
+}
+
+.pr-skip:focus {
+  left: 0;
+}
+
+/* --- Himmel: Sterne und Schnee -------------------------------------------- */
+.pr-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.pr-sky__stars,
+.pr-sky__snow {
+  position: absolute;
+  inset: 0;
+}
+
+.pr-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pr-gold-300);
+  box-shadow: 0 0 8px rgba(245, 201, 107, 0.85);
+  animation: pr-twinkle 3.6s ease-in-out infinite;
+}
+
+.pr-flake {
+  position: absolute;
+  top: -8vh;
+  color: rgba(255, 255, 255, 0.82);
+  animation-name: pr-snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes pr-snow {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(6vw, 112vh, 0) rotate(280deg);
+    opacity: 0.2;
+  }
+}
+
+@keyframes pr-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* --- Kopf und Fuß --------------------------------------------------------- */
+.pr-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+}
+
+.pr-brand {
+  font-family: var(--pr-serif);
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: var(--pr-cream);
+  text-decoration: none;
+}
+
+.pr-brand span {
+  color: var(--pr-gold-400);
+}
+
+.pr-ghost {
+  background: transparent;
+  color: var(--pr-gold-300);
+  border: 1px solid rgba(245, 201, 107, 0.45);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.pr-ghost:hover,
+.pr-ghost:focus-visible {
+  background: rgba(245, 201, 107, 0.12);
+}
+
+.pr-app {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.pr-view[hidden] {
+  display: none;
+}
+
+/* --- Typografie ----------------------------------------------------------- */
+.pr-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  color: var(--pr-gold-300);
+  margin: 0 0 0.8rem;
+}
+
+.pr-title,
+.pr-h2,
+.pr-h3 {
+  font-family: var(--pr-serif);
+  font-weight: 600;
+  color: var(--pr-gold-200);
+  margin: 0 0 0.8rem;
+}
+
+.pr-title {
+  font-size: clamp(2.1rem, 6vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.pr-h2 {
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+}
+
+.pr-h3 {
+  font-size: 1.1rem;
+  color: var(--pr-gold-300);
+}
+
+.pr-lead {
+  max-width: 46rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--pr-cream-dim);
+}
+
+.pr-note {
+  color: var(--pr-cream-dim);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+/* --- Start --------------------------------------------------------------- */
+.pr-start {
+  max-width: 46rem;
+  padding: clamp(1rem, 4vw, 2.5rem) 0;
+}
+
+.pr-topics {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1.5rem 0 2rem;
+}
+
+.pr-topics li {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 201, 107, 0.3);
+  background: rgba(5, 46, 28, 0.55);
+  font-size: 0.85rem;
+  color: var(--pr-gold-200);
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+.pr-button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.75rem 1.4rem;
+  border: 1px solid rgba(245, 201, 107, 0.5);
+  background: rgba(5, 46, 28, 0.75);
+  color: var(--pr-gold-200);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pr-button:hover,
+.pr-button:focus-visible {
+  background: rgba(245, 201, 107, 0.16);
+  transform: translateY(-1px);
+}
+
+.pr-button:focus-visible,
+.pr-key:focus-visible,
+.pr-ghost:focus-visible,
+.pr-cell:focus-visible,
+.pr-sudoku__input:focus-visible {
+  outline: 3px solid var(--pr-gold-400);
+  outline-offset: 2px;
+}
+
+.pr-button--gold {
+  background: linear-gradient(180deg, #ffe4a3, #e7b75a);
+  color: var(--pr-pine-950);
+  border-color: transparent;
+  box-shadow: 0 10px 26px rgba(245, 201, 107, 0.25);
+}
+
+.pr-button--gold:hover,
+.pr-button--gold:focus-visible {
+  background: linear-gradient(180deg, #fff3cf, #f0c76e);
+}
+
+/* --- Fortschritt --------------------------------------------------------- */
+.pr-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.pr-chip {
+  font-size: 0.82rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 230, 218, 0.28);
+  color: var(--pr-cream-dim);
+  background: rgba(3, 33, 21, 0.45);
+}
+
+.pr-chip--done {
+  border-color: var(--pr-gold-400);
+  color: var(--pr-pine-950);
+  background: linear-gradient(180deg, #ffe4a3, #e7b75a);
+  box-shadow: 0 0 18px rgba(245, 201, 107, 0.35);
+}
+
+/* --- Panels -------------------------------------------------------------- */
+.pr-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.pr-panel {
+  background: rgba(3, 33, 21, 0.6);
+  border: 1px solid rgba(245, 201, 107, 0.18);
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  min-width: 0;
+}
+
+/* --- Kreuzworträtsel ----------------------------------------------------- */
+.pr-grid {
+  --pr-cols: 15;
+  display: grid;
+  grid-template-columns: repeat(var(--pr-cols), minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 0 1.2rem;
+  max-width: 640px;
+  user-select: none;
+}
+
+.pr-cellwrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+.pr-cellwrap--empty {
+  background: transparent;
+}
+
+.pr-cell {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(245, 201, 107, 0.35);
+  border-radius: 4px;
+  background: rgba(251, 245, 230, 0.06);
+  color: var(--pr-cream);
+  font-family: var(--pr-sans);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 0;
+  min-width: 0;
+  caret-color: var(--pr-gold-400);
+}
+
+.pr-cell:focus {
+  background: rgba(245, 201, 107, 0.16);
+  border-color: var(--pr-gold-400);
+}
+
+.pr-cell--key {
+  background: rgba(245, 201, 107, 0.2);
+  border-color: var(--pr-gold-400);
+  color: var(--pr-gold-200);
+}
+
+.pr-cell__badge {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--pr-gold-300);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pr-clues {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.2rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.pr-clue {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--pr-cream-dim);
+}
+
+.pr-clue__area {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--pr-gold-300);
+}
+
+/* --- Sudoku -------------------------------------------------------------- */
+.pr-sudoku {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 320px;
+  margin: 0 0 1rem;
+  padding: 3px;
+  border-radius: 0.85rem;
+  background: rgba(245, 201, 107, 0.18);
+  border: 1px solid rgba(245, 201, 107, 0.35);
+}
+
+.pr-sudoku__cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+.pr-sudoku__cell--peer .pr-sudoku__input {
+  background: rgba(245, 201, 107, 0.08);
+}
+
+.pr-sudoku__cell--selected .pr-sudoku__input {
+  box-shadow: inset 0 0 0 2px var(--pr-gold-400);
+  background: rgba(245, 201, 107, 0.2);
+}
+
+.pr-sudoku__input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(245, 201, 107, 0.22);
+  border-radius: 6px;
+  background: rgba(251, 245, 230, 0.05);
+  color: var(--pr-cream);
+  font-family: var(--pr-serif);
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  text-align: center;
+  padding: 0;
+  min-width: 0;
+}
+
+.pr-sudoku__input--given {
+  color: var(--pr-gold-300);
+  background: rgba(5, 46, 28, 0.7);
+}
+
+.pr-sudoku__input--mark {
+  box-shadow: inset 0 0 0 2px rgba(200, 75, 49, 0.75);
+}
+
+.pr-sudoku__input--conflict {
+  border-color: var(--pr-red-400);
+  background: rgba(224, 79, 79, 0.22);
+}
+
+.pr-sudoku__badge {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--pr-red-500);
+  color: var(--pr-cream);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pr-keypad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pr-key {
+  font: inherit;
+  font-weight: 700;
+  min-width: 3rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(245, 201, 107, 0.4);
+  background: rgba(5, 46, 28, 0.8);
+  color: var(--pr-gold-200);
+  cursor: pointer;
+}
+
+.pr-key:hover {
+  background: rgba(245, 201, 107, 0.16);
+}
+
+.pr-key--clear,
+.pr-key--help {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* --- Codewort ------------------------------------------------------------ */
+.pr-keybox {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 2.4vw, 1.4rem);
+  border-radius: 1.25rem;
+  border: 1px dashed rgba(245, 201, 107, 0.4);
+  background: rgba(3, 33, 21, 0.5);
+}
+
+.pr-keycells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+}
+
+.pr-keyslot {
+  position: relative;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(245, 201, 107, 0.5);
+  background: rgba(251, 245, 230, 0.08);
+  font-family: var(--pr-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--pr-gold-200);
+}
+
+.pr-keyslot::before {
+  content: attr(data-key-id);
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 9px;
+  font-family: var(--pr-sans);
+  color: var(--pr-gold-300);
+}
+
+.pr-keyword {
+  font-family: var(--pr-serif);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  letter-spacing: 0.18em;
+  color: var(--pr-gold-400);
+  margin: 0.5rem 0 0;
+  min-height: 1.4em;
+}
+
+.pr-feedback {
+  margin: 0.85rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--pr-gold-300);
+  min-height: 1.4em;
+}
+
+/* --- Finale -------------------------------------------------------------- */
+.pr-finale {
+  max-width: 46rem;
+  margin: 0 auto;
+  text-align: center;
+  padding: clamp(1.5rem, 5vw, 3rem) 0;
+}
+
+.pr-finale__word {
+  font-family: var(--pr-serif);
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  letter-spacing: 0.16em;
+  color: var(--pr-gold-400);
+  margin: 0 0 1.2rem;
+  text-shadow: 0 0 28px rgba(245, 201, 107, 0.4);
+}
+
+.pr-message {
+  font-family: var(--pr-serif);
+  font-size: clamp(1.35rem, 4.4vw, 2rem);
+  line-height: 1.5;
+  color: var(--pr-gold-200);
+  background: rgba(3, 33, 21, 0.65);
+  border: 1px solid rgba(245, 201, 107, 0.35);
+  border-radius: 1.4rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  margin: 0 0 1.5rem;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+  min-height: 4rem;
+}
+
+/* --- Konfetti und Herzen ------------------------------------------------- */
+.pr-confetti,
+.pr-hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.pr-confetti__piece {
+  position: absolute;
+  top: -6vh;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.95;
+  animation-name: pr-confetti-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes pr-confetti-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--pr-drift, 60px), 108vh, 0) rotate(720deg);
+    opacity: 0.85;
+  }
+}
+
+.pr-hearts__heart {
+  position: absolute;
+  bottom: -8vh;
+  color: var(--pr-red-400);
+  text-shadow: 0 0 14px rgba(224, 79, 79, 0.65);
+  line-height: 1;
+  animation-name: pr-heart-float;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+@keyframes pr-heart-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7) rotate(-8deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(4vw, -112vh, 0) scale(1.25) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+/* --- Fuß ----------------------------------------------------------------- */
+.pr-foot {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1.4rem 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: rgba(216, 230, 218, 0.6);
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+@media (min-width: 860px) {
+  .pr-panels {
+    grid-template-columns: 1.35fr 0.9fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 520px) {
+  .pr-grid {
+    gap: 1px;
+  }
+
+  .pr-cell {
+    font-size: 13px;
+    border-radius: 3px;
+  }
+
+  .pr-cell__badge {
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-star,
+  .pr-flake,
+  .pr-confetti__piece,
+  .pr-hearts__heart {
+    animation: none !important;
+  }
+
+  .pr-confetti,
+  .pr-hearts {
+    display: none;
+  }
+
+  .pr-button {
+    transition: none;
+  }
+}

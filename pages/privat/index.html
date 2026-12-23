@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#052e1c">
+  <title>privat · Informatik-Weihnachtsrätsel · LinguaCode</title>
+  <meta name="description" content="Eine Kombination aus Kreuzworträtsel und Sudoku zur Informatik der Sekundarstufe I – von der Geschichte über Verschlüsselung und KI bis zur Programmierung, mit einer persönlichen Weihnachtsbotschaft am Ende.">
+  <link rel="stylesheet" href="privat.css">
+</head>
+<body class="pr-page">
+  <a class="pr-skip" href="#pr-app">Zum Inhalt springen</a>
+
+  <div class="pr-sky" aria-hidden="true">
+    <div id="pr-stars" class="pr-sky__stars"></div>
+    <div id="pr-snow" class="pr-sky__snow"></div>
+  </div>
+
+  <header class="pr-top">
+    <a class="pr-brand" href="../">Lingua<span>Code</span></a>
+    <button id="pr-restart" class="pr-ghost" type="button" hidden>Neu starten</button>
+  </header>
+
+  <main id="pr-app" class="pr-app" tabindex="-1">
+
+    <!-- Start -->
+    <section id="pr-start" class="pr-view pr-start" aria-labelledby="pr-start-title">
+      <p class="pr-eyebrow">Vertretung · Informatik Sekundarstufe I</p>
+      <h1 id="pr-start-title" class="pr-title" tabindex="-1">Weihnachtsrätsel</h1>
+      <p class="pr-lead">
+        Zwei Rätsel, ein Geheimnis: Löse das Kreuzworträtsel rund um die Informatik und knacke das
+        Sudoku. Erst wenn beide geknackt sind, entsteht die Weihnachtsbotschaft.
+      </p>
+      <ul class="pr-topics">
+        <li>Geschichte der Informatik</li>
+        <li>Verschlüsselung</li>
+        <li>KI</li>
+        <li>Programmierung</li>
+      </ul>
+      <button id="pr-begin" class="pr-button pr-button--gold" type="button">Rätsel starten</button>
+    </section>
+
+    <!-- Rätsel -->
+    <section id="pr-puzzle" class="pr-view pr-puzzle" aria-labelledby="pr-puzzle-title" hidden>
+      <div class="pr-progress" aria-label="Fortschritt">
+        <span class="pr-chip" id="pr-chip-crossword" data-step="1">Kreuzworträtsel</span>
+        <span class="pr-chip" id="pr-chip-sudoku" data-step="2">Sudoku</span>
+        <span class="pr-chip" id="pr-chip-key" data-step="3">Codewort</span>
+      </div>
+      <h2 id="pr-puzzle-title" class="pr-h2" tabindex="-1">Kombiniere beide Rätsel</h2>
+      <p class="pr-note">
+        Die vier markierten Felder im Kreuzworträtsel tragen die Zahlen 1–4. Die Lösung des Sudokus
+        sagt dir, in welcher Reihenfolge du diese Buchstaben lesen musst.
+      </p>
+
+      <div class="pr-panels">
+        <section class="pr-panel" aria-labelledby="pr-crossword-title">
+          <h3 id="pr-crossword-title" class="pr-h3">Kreuzworträtsel · Informatik</h3>
+          <div id="pr-crossword" class="pr-grid" role="grid" aria-label="Kreuzworträtsel"></div>
+          <ol id="pr-clues" class="pr-clues"></ol>
+          <button id="pr-check-crossword" class="pr-button" type="button">Kreuzworträtsel prüfen</button>
+          <p id="pr-crossword-feedback" class="pr-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="pr-panel" aria-labelledby="pr-sudoku-title">
+          <h3 id="pr-sudoku-title" class="pr-h3">Sudoku · 4×4</h3>
+          <div id="pr-sudoku" class="pr-sudoku" role="grid" aria-label="Sudoku"></div>
+          <div id="pr-keypad" class="pr-keypad" role="group" aria-label="Zahl auswählen">
+            <button type="button" class="pr-key" data-digit="1">1</button>
+            <button type="button" class="pr-key" data-digit="2">2</button>
+            <button type="button" class="pr-key" data-digit="3">3</button>
+            <button type="button" class="pr-key" data-digit="4">4</button>
+            <button type="button" class="pr-key pr-key--clear" data-clear type="button">Leeren</button>
+            <button type="button" id="pr-sudoku-help" class="pr-key pr-key--help" type="button">Tipp</button>
+          </div>
+          <p id="pr-sudoku-feedback" class="pr-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section class="pr-keybox" aria-labelledby="pr-keybox-title">
+        <h3 id="pr-keybox-title" class="pr-h3">Das Codewort</h3>
+        <div id="pr-key-cells" class="pr-keycells" aria-label="Markierte Buchstaben aus dem Kreuzworträtsel"></div>
+        <p id="pr-key-order" class="pr-note">Die Ziffernfolge aus dem Sudoku erscheint hier.</p>
+        <p id="pr-keyword" class="pr-keyword" aria-live="polite"></p>
+      </section>
+
+      <p id="pr-feedback" class="pr-feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Finale -->
+    <section id="pr-finale" class="pr-view pr-finale" aria-labelledby="pr-finale-title" hidden>
+      <p class="pr-eyebrow">Beide Rätsel geknackt</p>
+      <h2 id="pr-finale-title" class="pr-finale__word" tabindex="-1">LIEB</h2>
+      <div id="pr-message" class="pr-message" hidden></div>
+      <button id="pr-play-again" class="pr-button pr-button--gold" type="button">Noch einmal knobeln</button>
+    </section>
+  </main>
+
+  <div id="pr-confetti" class="pr-confetti" aria-hidden="true"></div>
+  <div id="pr-hearts" class="pr-hearts" aria-hidden="true"></div>
+
+  <footer class="pr-foot">
+    <span>LinguaCode · Vertretung · privat</span>
+  </footer>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
