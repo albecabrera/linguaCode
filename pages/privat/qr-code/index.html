@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#052e1c">
+  <meta name="robots" content="noindex">
+  <title>QR-Code &amp; Direktlink · privat</title>
+  <link rel="stylesheet" href="qr-code.css">
+</head>
+<body class="qr-page">
+  <a class="qr-skip" href="#qr-app">Zum Inhalt springen</a>
+  <header class="qr-top">
+    <a class="qr-brand" href="../">Lingua<span>Code</span></a>
+    <a class="qr-back" href="../">Zur Rätselseite</a>
+  </header>
+
+  <main id="qr-app" class="qr-app">
+    <p class="qr-eyebrow">Für die Weihnachtskarte</p>
+    <h1 class="qr-title">QR-Code &amp; Direktlink</h1>
+    <p class="qr-lead">
+      Diese Seite gehört nicht zum Rätsel. Sie erzeugt den QR-Code für die endgültige öffentliche
+      Adresse des Weihnachtsrätsels – schwarz auf weiß, in Druckauflösung.
+    </p>
+
+    <section class="qr-card qr-card--url" aria-labelledby="qr-url-title">
+      <h2 id="qr-url-title" class="qr-h2">Öffentlicher Direktlink</h2>
+      <label class="qr-label" for="qr-url">Adresse für den QR-Code</label>
+      <div class="qr-url-row">
+        <input id="qr-url" class="qr-url" type="text" readonly value="">
+        <button id="qr-copy" class="qr-button qr-button--gold" type="button">Link kopieren</button>
+      </div>
+      <p id="qr-copy-status" class="qr-status" role="status" aria-live="polite"></p>
+      <p class="qr-note">
+        Der Kurzlink öffnet die Rätselseite sofort – ohne Anmeldung und ohne Umweg über die
+        LinguaCode-Navigation. Die Rätselseite selbst liegt unter
+        <span id="qr-direct" class="qr-mono"></span>.
+      </p>
+    </section>
+
+    <section class="qr-card qr-card--code" aria-labelledby="qr-code-title">
+      <h2 id="qr-code-title" class="qr-h2">QR-Code</h2>
+      <div class="qr-frame">
+        <canvas id="qr-preview" class="qr-preview" role="img" aria-label="QR-Code zum öffentlichen Direktlink"></canvas>
+      </div>
+      <p class="qr-meta" id="qr-meta">Auflösung wird berechnet …</p>
+      <div class="qr-actions">
+        <button id="qr-png" class="qr-button qr-button--gold" type="button">PNG herunterladen</button>
+        <button id="qr-svg" class="qr-button" type="button">SVG herunterladen</button>
+      </div>
+      <p class="qr-status" role="status" aria-live="polite" id="qr-download-status"></p>
+      <ul class="qr-facts">
+        <li>Schwarz auf Weiß mit stillem Rand – gut scanbar auch auf Papier.</li>
+        <li>Hohe Auflösung für den Druck auf einer persönlichen Weihnachtskarte.</li>
+        <li>PNG für Druckereien und Grafikprogramme, SVG verlustfrei skalierbar.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../../assets/qrcode-generator.min.js"></script>
+  <script type="module" src="qr-code.mjs"></script>
+</body>
+</html>

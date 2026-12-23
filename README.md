@@ -74,6 +74,15 @@ Lokale Prüfung ohne Build: `node scripts/verify-ki-wp8-public.mjs`, `node scrip
 
 Der Trainer unter `pages/simple-past/` verwendet ausschließlich die Verben der bereitgestellten Wörterliste (S. 292–293). Er bietet große Lernkarten und ein bildschirmfüllendes Spiel mit optionalen Tipps; beim Verb `be` zählt nur `was / were` als richtige Antwort. Fehlerübersicht und Wiederholung bleiben im aktuellen Browser-Tab; es gibt keine Übertragung oder dauerhafte Speicherung. Der Kurzlink `https://albecabrera.github.io/linguaCode/s/sp/` und der QR-Code im Katalog und auf der Übungsseite zeigen auf den Trainer. Prüfungen ohne Build: `node scripts/verify-simple-past.mjs`, `node scripts/verify-simple-past-study.mjs`, `node scripts/verify-simple-past-ui.mjs`.
 
+## privat · Informatik-Weihnachtsrätsel (Kreuzworträtsel + Sudoku)
+
+- Eigene Seite `pages/privat/` (eigenständig, nicht Teil eines anderen Moduls), Katalogkarte **privat** unter der Fachauswahl **Vertretung**, Kurzlink `https://albecabrera.github.io/linguaCode/s/pv/` samt QR-Code; die Seite selbst liegt unter `https://albecabrera.github.io/linguaCode/privat/`.
+- Kombination aus Kreuzworträtsel und 4×4-Sudoku zur Informatik der Sekundarstufe I: neun Begriffe aus Geschichte der Informatik, Verschlüsselung, KI und Programmierung. Die vier markierten Kreuzworträtsel-Felder tragen die Zahlen 1–4; die Lösung des Sudokus bestimmt ihre Lesereihenfolge und ergibt das Codewort **LIEB**.
+- Sind beide Rätsel geknackt, erscheint die persönliche Weihnachtsbotschaft, zuerst mit Konfetti-Regen, danach mit Herzen; dunkelgrünes, goldenes Weihnachtsdesign mit Schneefall, Sternen und `prefers-reduced-motion`.
+- Fortschritt, Bildschirmtastatur für das Sudoku, Neustart und alle Eingaben bleiben rein lokal im Browser; keine Anmeldung, keine Speicherung, keine Übertragung.
+- QR-Code-Verwaltung außerhalb des Rätselablaufs unter `pages/privat/qr-code/`: PNG in Druckauflösung, SVG (schwarz auf weiß) und Kopieren des Direktlinks.
+- Prüfung ohne Build: `node scripts/verify-privat.mjs`.
+
 ## Öffentlicher PHP-Host und Kurzlinks
 
 Der Lehrerbereich benötigt PHP und SQLite und wird daher **nicht** über GitHub Pages bereitgestellt. Auf dessen öffentlichem PHP-Host müssen vor dem Deployment diese Umgebungsvariablen gesetzt sein:
