@@ -50,6 +50,7 @@ export function mountVillage({open: externalOpen, onBonus: externalBonus, settin
   let cleanup = null; let currentId = null; let pendingOpen = 0;
   const setStatus = (message) => { if (status) status.textContent = message; };
   const reportSave = (result) => { if (result?.status !== 'success') setStatus('Speichern nicht möglich · Änderungen gelten nur für diese Sitzung.'); return result; };
+  const showSnow = (on) => documentLike?.querySelectorAll?.('.snow-layer')?.forEach((layer) => layer.toggleAttribute?.('hidden', !on));
   const hydrateControls = () => {
     const motion = documentLike?.querySelector?.('[data-motion]'); if (motion) motion.checked = Boolean(settings.reducedMotion);
     const snow = documentLike?.querySelector?.('[data-snow]'); if (snow) snow.checked = settings.snowEnabled !== false;
@@ -58,7 +59,7 @@ export function mountVillage({open: externalOpen, onBonus: externalBonus, settin
     const untimed = documentLike?.querySelector?.('[data-untimed]'); if (untimed) untimed.checked = Boolean(settings.untimed);
     const noIntro = documentLike?.querySelector?.('[data-no-intro]'); if (noIntro) noIntro.checked = Boolean(settings.noIntro);
     const volume = documentLike?.querySelector?.('[data-volume]'); if (volume) volume.value = String(settings.volume ?? 0.35);
-    documentLike?.querySelector?.('.snow')?.toggleAttribute?.('hidden', settings.snowEnabled === false);
+    showSnow(settings.snowEnabled !== false);
   };
   const regularStars = () => countRegularStars(state.progress.stars);
   const render = (cards = state.cards, progress = state.progress) => {
@@ -81,7 +82,7 @@ export function mountVillage({open: externalOpen, onBonus: externalBonus, settin
     }
     const token = ++pendingOpen;
     try {
-      await animateDoor(id, {root: documentLike, skip: Boolean(settings.reducedMotion), duration: 2200});
+      await animateDoor(id, {root: documentLike, skip: Boolean(settings.reducedMotion), duration: 1150});
       if (token !== pendingOpen) return false;
       const mission = await loadMission(id);
       if (token !== pendingOpen) return false;
@@ -109,7 +110,7 @@ export function mountVillage({open: externalOpen, onBonus: externalBonus, settin
   bind('[data-untimed]', 'change', (event) => update({untimed: Boolean(event.currentTarget.checked)}));
   bind('[data-no-intro]', 'change', (event) => update({noIntro: Boolean(event.currentTarget.checked)}));
   bind('[data-motion]', 'change', (event) => { update({reducedMotion: Boolean(event.currentTarget.checked)}); documentLike?.documentElement?.classList.toggle('wk-reduced-motion', settings.reducedMotion); });
-  bind('[data-snow]', 'change', (event) => { update({snowEnabled: Boolean(event.currentTarget.checked)}); documentLike?.querySelector?.('.snow')?.toggleAttribute?.('hidden', !settings.snowEnabled); });
+  bind('[data-snow]', 'change', (event) => { update({snowEnabled: Boolean(event.currentTarget.checked)}); showSnow(settings.snowEnabled); });
   dateField?.addEventListener?.('change', () => { state.setNow(now()); render(); });
   let logoClicks = 0; let logoTimer;
   const teacherGesture = () => { logoClicks += 1; clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoClicks = 0; }, 1400); if (logoClicks < 5) return; logoClicks = 0; settings.teacherMode = !settings.teacherMode; state.setTeacherMode(settings.teacherMode); documentLike?.querySelector?.('[data-teacher-panel]')?.toggleAttribute?.('hidden', !settings.teacherMode); render(); setStatus(settings.teacherMode ? 'Lehrermodus aktiviert.' : 'Lehrermodus beendet.'); };

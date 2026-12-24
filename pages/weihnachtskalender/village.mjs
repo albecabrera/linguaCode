@@ -1,3 +1,5 @@
+import { houseArt } from './village-art.mjs';
+
 const INTRO_KEY = 'weihnachtskalender:village-intro-seen';
 const prefersReduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -5,9 +7,18 @@ export async function animateDoor(id, {root = globalThis.document, skip = false,
   const door = root?.querySelector?.(`[data-house-id="${id}"], [data-card-id="${id}"]`);
   if (!door || skip || root.documentElement?.classList.contains('wk-reduced-motion')) return;
   door.classList.add('is-opening');
+  // The camera moves towards the door while it swings open.
+  const map = door.closest?.('.village-map');
+  if (map && door.getBoundingClientRect) {
+    const frame = map.getBoundingClientRect();
+    const box = door.getBoundingClientRect();
+    map.style.setProperty('--dive-x', `${((box.left + box.width / 2 - frame.left) / frame.width) * 100}%`);
+    map.style.setProperty('--dive-y', `${((box.top + box.height * 0.72 - frame.top) / frame.height) * 100}%`);
+    map.classList.add('is-diving');
+  }
   await new Promise((resolve) => {
     let finished = false;
-    const finish = () => { if (finished) return; finished = true; globalThis.clearTimeout?.(timer); root.removeEventListener?.('keydown', cancel); door.classList.remove('is-opening'); resolve(); };
+    const finish = () => { if (finished) return; finished = true; globalThis.clearTimeout?.(timer); root.removeEventListener?.('keydown', cancel); door.classList.remove('is-opening'); map?.classList.remove('is-diving'); resolve(); };
     const cancel = (event) => { if (event.key === 'Escape' || event.key === ' ') finish(); };
     const timer = globalThis.setTimeout(finish, Math.min(3000, Math.max(0, duration)));
     root.addEventListener?.('keydown', cancel);
@@ -32,7 +43,8 @@ export function mountVillage({open = () => {}, onBonus = () => {}, settings = {}
     const button = document.createElement('button');
     button.type = 'button'; button.className = `house house--${card.state} house-id-${card.id}`; button.dataset.houseId = card.id; button.dataset.cardId = card.id; button.dataset.state = card.state;
     button.setAttribute('aria-label', `${card.title}, ${card.state === 'locked' ? 'verschlossen' : 'öffnen'}`);
-    button.innerHTML = `<span class="house-date">${card.unlockDate.slice(8)}.12.</span><span class="house-roof" aria-hidden="true"></span><span class="house-body"><i class="house-window house-window--left" aria-hidden="true"></i><i class="house-window house-window--right" aria-hidden="true"></i><strong>${card.title}</strong><small>${card.state === 'locked' ? 'Bald geöffnet' : card.state === 'completed' ? '✓ Geschafft' : card.state === 'current' ? 'Heute' : 'Öffnen'}</small></span><span class="house-door" aria-hidden="true"></span>`;
+    const label = card.state === 'locked' ? 'Bald geöffnet' : card.state === 'completed' ? '✓ Geschafft' : card.state === 'current' ? 'Heute' : 'Öffnen';
+    button.innerHTML = `<svg class="house-art" viewBox="0 0 200 240" aria-hidden="true" focusable="false">${houseArt(Number(card.id))}</svg><span class="house-sign"><span class="house-date">${card.unlockDate.slice(8)}.12.</span><small>${label}</small></span>`;
     listen(button, 'click', () => openCard(card), houseCleanups); // Der Host entscheidet auch bei verschlossenen Türen.
     return button;
   };
