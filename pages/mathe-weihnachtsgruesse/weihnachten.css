@@ -1108,6 +1108,34 @@ body.wg-page {
 }
 
 /* ---------- Reduced motion ---------- */
+/* ---------- Station change, reading comfort and gift ---------- */
+.wg-station:not([hidden]) {
+  transform-origin: 50% 0;
+  animation: wg-unfold 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes wg-unfold {
+  from { opacity: 0; transform: perspective(1400px) rotateX(-32deg) translateY(-18px); }
+}
+
+.wg-gift:not(.is-open):hover .wg-gift__lid {
+  animation: wg-rattle 0.7s ease-in-out;
+}
+
+@keyframes wg-rattle {
+  20%, 60% { transform: translateX(-50%) translateY(-7px) rotate(-4deg); }
+  40%, 80% { transform: translateX(-50%) translateY(-3px) rotate(4deg); }
+}
+
+@media (max-width: 720px) {
+  .wg-sky__snow { opacity: 0.32; }
+  .wg-app { position: relative; z-index: 1; }
+}
+
+@media (max-width: 720px) {
+  .wg-symbols { opacity: 0.45; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
