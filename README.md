@@ -27,6 +27,12 @@ Die meisten bisherigen Freigaben verwenden kurze Pages-Pfade (`/s/a/`, `/s/z/` u
 - Schrift Recursive liegt lokal unter `assets/fonts/` (SIL OFL 1.1), keine externen Anfragen. `prefers-reduced-motion` schaltet alle Bewegungen ab.
 - Prüfung ohne Build: `node scripts/verify-fachkompass.mjs`, `node scripts/verify-fachkompass-browser.mjs`.
 
+## Fuchs-Intro
+
+- `pages/intro/`: Schulhof und Fuchs sind eine gezeichnete SVG-Szene (`scene.js`, Maße in Metern, eine gemeinsame Perspektive), `intro.js` spielt sie als eine Kamerafahrt ab. Zeitpunkte stehen gesammelt in `T`.
+- Einzelbild ansehen: `intro/?t=6.9` hält den Film bei 6,9 Sekunden an. Bei `prefers-reduced-motion` erscheint nur das fertige Bild ohne automatische Weiterleitung.
+- Prüfung ohne Build: `node scripts/verify-intro-browser.mjs [chromium|firefox|webkit]`.
+
 ## UV Künstliche Intelligenz · WP Informatik 8
 
 Die Karte steht im öffentlichen Katalog unter **Informatik**. Sie öffnet alle sechs Module mit 18 interaktiven Unterrichtsstunden, automatisch erklärten Auswahlaufgaben und Partnerarbeitsphasen. Antworten gelten nur für die offene Seite; es gibt weder Konto noch gespeicherten Lernstand oder einen geschützten Lehrerbereich. Original-PDFs und Lehrerlösungen sind nicht Teil der öffentlichen Ausgabe.

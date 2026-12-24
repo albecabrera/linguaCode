@@ -1,0 +1,32 @@
+@font-face{font-family:"Recursive";src:url("../assets/fonts/recursive-latin-mono.woff2") format("woff2");font-weight:300 1000;font-display:swap}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#172554;color:#172554;font:500 1rem/1.4 "Recursive",system-ui,sans-serif;font-variation-settings:"MONO" 0}
+[hidden]{display:none!important}
+.film,.film>svg,.film>canvas{position:absolute;inset:0;width:100%;height:100%}
+.film{overflow:hidden;height:100dvh}
+.film text{font-family:"Recursive",system-ui,sans-serif}
+#colour{will-change:clip-path}
+.mark{position:absolute;top:0;left:0;display:grid;place-items:center;width:76px;height:76px;margin:-38px;border-radius:50%;background:#fff;color:#172554;font-size:2.9rem;font-weight:900;line-height:1;opacity:0}
+.mark.right{background:#0d7359;color:#fff}
+.bubble{position:absolute;top:0;left:0;width:min(500px,calc(100vw - 32px));margin:0;padding:24px 30px 26px;border-radius:26px;background:#fff;opacity:0;transform-origin:0 85%}
+.bubble::after{content:"";position:absolute;left:-26px;bottom:34px;width:38px;height:34px;background:#fff;clip-path:polygon(100% 0,0 78%,100% 100%)}
+.bubble span{display:block;text-wrap:balance;font-size:clamp(1.25rem,2.1vw,1.75rem);font-weight:700;line-height:1.25;letter-spacing:-.015em}
+.bubble strong{display:block;height:0;opacity:0;font-size:clamp(1.9rem,3.6vw,3rem);font-weight:900;line-height:1.15;letter-spacing:-.035em;color:#1463b5}
+.welcome{position:absolute;top:clamp(20px,5.5vh,70px);left:50%;width:min(1500px,100vw);margin:0;padding:0 24px;transform:translateX(-50%);text-align:center;font-size:clamp(2.1rem,min(6vw,9.5vh),5.6rem);font-weight:880;line-height:1;letter-spacing:-.045em}
+.welcome b{display:inline-block;font-weight:inherit;white-space:nowrap}
+.welcome i{display:inline-block;font-style:normal;opacity:0;will-change:transform}
+.welcome .name{white-space:nowrap}
+.welcome .code{color:#0f4f94;font-variation-settings:"MONO" 1}
+.welcome small{display:block;margin-top:.55em;opacity:0;font-size:clamp(1.05rem,.32em,1.6rem);font-weight:650;letter-spacing:-.01em;line-height:1.3}
+nav{position:fixed;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:10px}
+nav a,nav button{min-height:46px;padding:11px 18px;border:0;border-radius:12px;background:#172554;color:#fff;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;box-shadow:0 0 0 2px #ffffff40;transition:background-color .2s}
+nav a:hover,nav button:hover{background:#1463b5}
+nav :focus-visible{outline:3px solid #ffd452;outline-offset:3px}
+@media(max-aspect-ratio:1/1){
+  .bubble{transform-origin:35% 100%;padding:20px 24px 22px}
+  .bubble::after{left:30%;bottom:-24px;width:34px;height:36px;clip-path:polygon(0 0,100% 0,30% 100%)}
+  .welcome{font-size:clamp(2.3rem,12vw,5rem)}
+  nav{left:20px;justify-content:center}
+}

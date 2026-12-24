@@ -6,6 +6,13 @@
     try {
       if (!sessionStorage.getItem('linguacode-intro-seen') && !new URLSearchParams(location.search).has('intro')) location.replace('intro/');
     } catch { /* Keep the catalog accessible when storage is unavailable. */ }
+    // Fade over from the fox intro, but only on arrival: the exercises do not take part in page transitions.
+    if (new URLSearchParams(location.search).has('intro') && 'onpagereveal' in window) {
+      const fade = document.createElement('style');
+      fade.textContent = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }';
+      document.head.append(fade);
+      addEventListener('pagereveal', () => setTimeout(() => fade.remove()), { once: true });
+    }
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
