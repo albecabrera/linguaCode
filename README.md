@@ -20,6 +20,13 @@ Die Seite enthält nur öffentliche Übungen und keine Schülerdaten. Änderunge
 
 Die meisten bisherigen Freigaben verwenden kurze Pages-Pfade (`/s/a/`, `/s/z/` usw.); der KI-WP8-Kurs nutzt die stabile öffentliche Route `/ki8/`. Dadurch entstehen keine `localhost`-Links. Noch nicht als statische Schülerübung veröffentlichte Dashboard-Entwürfe erhalten bewusst keinen fehlerhaften öffentlichen Link.
 
+## Startseite · Fachkompass
+
+- `pages/index.html` lädt nur `assets/fachkompass.css`, `assets/catalog.js` (Filter, Kartencover, Übergang), `assets/site.js` (Teilen) und `assets/stage.js` (Buchstaben-Animation im Kopfbereich). `assets/site.css` gehört zu den Übungsseiten.
+- Neue Karte: Cover-Paar in `COVERS` in `assets/catalog.js` ergänzen (Schlüssel = `href` der Karte). Karten mit eigener Vorschaugrafik brauchen keins.
+- Schrift Recursive liegt lokal unter `assets/fonts/` (SIL OFL 1.1), keine externen Anfragen. `prefers-reduced-motion` schaltet alle Bewegungen ab.
+- Prüfung ohne Build: `node scripts/verify-fachkompass.mjs`, `node scripts/verify-fachkompass-browser.mjs`.
+
 ## UV Künstliche Intelligenz · WP Informatik 8
 
 Die Karte steht im öffentlichen Katalog unter **Informatik**. Sie öffnet alle sechs Module mit 18 interaktiven Unterrichtsstunden, automatisch erklärten Auswahlaufgaben und Partnerarbeitsphasen. Antworten gelten nur für die offene Seite; es gibt weder Konto noch gespeicherten Lernstand oder einen geschützten Lehrerbereich. Original-PDFs und Lehrerlösungen sind nicht Teil der öffentlichen Ausgabe.
