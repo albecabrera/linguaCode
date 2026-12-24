@@ -3,102 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172554">
+<meta name="theme-color" content="#1b2350">
 <title>Wichtelwerkstatt · Mathematik Klasse 6</title>
 <style>
-:root{--ink:#1c1a26;--night:#22264a;--night2:#2e3563;--paper:#f6f4ff;--gold:#ffd452;--red:#d64550;--green:#2e7d52;--line:#d9d6ec;--muted:#5c5a74}
+@font-face{font-family:"Recursive";src:url("../assets/fonts/recursive-latin-mono.woff2") format("woff2");font-weight:300 1000;font-display:swap}
+:root{--night:#1b2350;--ink:#22264a;--paper:#fffaf0;--gold:#ffd452;--red:#b8323d;--green:#1f6b4f;--muted:#565a78;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.6,.5,1)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;flex-wrap:wrap}
-header a.ghost{background:rgba(255,255,255,.14);border-radius:.8rem;padding:.55rem .95rem;color:#fff}
-
-/* Vollbild: ganze Seite füllen und fürs Smartboard vergrößern */
-html:fullscreen{background:var(--paper);overflow-y:auto}
-html:fullscreen main{max-width:1400px;padding-top:1.5rem}
-html:fullscreen h1{font-size:clamp(2.4rem,5vw,3.6rem)}
-html:fullscreen .scene-text{font-size:clamp(1.6rem,2.6vw,2.3rem)}
-html:fullscreen .scene-tag{font-size:1rem}
-html:fullscreen .lead{font-size:1.25rem}
-html:fullscreen button{padding:.9rem 1.4rem;font-size:1.1rem}
-html:fullscreen .strip-wrap h2{font-size:1.3rem}
-html:fullscreen .strip-wrap p{font-size:1.05rem}
-header .brand{font-weight:800;font-size:1.2rem;text-decoration:none;color:#fff}
+body{margin:0;min-height:100vh;background:var(--night);color:#fff;font:18px/1.6 "Recursive",system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{display:flex;align-items:center;gap:.8rem;padding:.9rem clamp(1rem,3vw,2.4rem);flex-wrap:wrap}
+header .brand{color:#fff;font-size:1.35rem;font-weight:850;letter-spacing:-.04em;text-decoration:none}
 header .brand span{color:var(--gold)}
-.subject-pill{background:rgba(255,255,255,.14);border-radius:999px;padding:.3rem .8rem;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.subject-pill{color:#cfd6f5}
 header .spacer{flex:1}
-main{max-width:900px;margin:auto;padding:2rem 1.25rem 4rem}
-.kicker{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a3542e;margin:.2rem 0 0}
-h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:.35rem 0 1rem;letter-spacing:-.02em}
-.lead{color:var(--muted);margin:0 0 1.5rem}
-.story-figure{margin:0 0 1.5rem;position:relative;overflow:hidden;border-radius:1.25rem;border:1px solid var(--line);box-shadow:0 18px 45px rgba(34,38,74,.18)}
-.story-figure img{display:block;width:100%;transition:transform 2.6s ease-in-out}
-/* Kamerafahrt pro Szene: Fokus auf Bildausschnitt legen */
-.story-figure[data-cam="1"] img{transform:scale(1.06);transform-origin:50% 45%}
-.story-figure[data-cam="2"] img{transform:scale(1.35);transform-origin:42% 34%}
-.story-figure[data-cam="3"] img{transform:scale(1.5);transform-origin:56% 86%}
-.story-figure[data-cam="4"] img{transform:scale(1.16);transform-origin:46% 52%}
-.story-figure[data-cam="5"] img{transform:scale(1.42);transform-origin:60% 84%}}
-.story-figure figcaption{text-align:center;color:var(--muted);font-size:.85rem;margin-top:.5rem}
+header .ghost{display:inline-flex;align-items:center;min-height:46px;border-color:#8f9bd6;color:#fff;font-size:1rem}
+header .ghost:hover{background:#fff;color:var(--ink)}
+main{max-width:1280px;margin:auto;padding:clamp(.6rem,2vw,1.6rem) clamp(1rem,3vw,2.4rem) 3rem}
+h1{margin:0 0 .5rem;font-size:clamp(2rem,3.9vw,3.2rem);font-weight:850;line-height:1.02;letter-spacing:-.05em;text-wrap:balance}
+.lead{max-width:82ch;margin:0 0 1.5rem;color:#d6dcf6;font-size:1.12rem}
+
+/* The open book: picture on the left page, story on the right page. */
+.book{display:grid;grid-template-columns:1.12fr 1fr;border-radius:26px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 10px #8a3030,0 50px 80px -30px #070a22;perspective:2200px}
+.story-figure{position:relative;overflow:hidden;min-height:400px;margin:0;border-radius:26px 0 0 26px;background:#6b3f2a}
+.story-figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 2.6s cubic-bezier(.45,.05,.2,1)}
+/* Kamerafahrt pro Szene: Fokus auf Bildausschnitt legen. Der Maßstab schneidet die schrägen Bildränder ab. */
+.story-figure[data-cam="1"] img{transform:scale(1.28);transform-origin:46% 60%}
+.story-figure[data-cam="2"] img{transform:scale(1.5);transform-origin:42% 34%}
+.story-figure[data-cam="3"] img{transform:scale(1.62);transform-origin:56% 80%}
+.story-figure[data-cam="4"] img{transform:scale(1.36);transform-origin:40% 56%}
+.story-figure[data-cam="5"] img{transform:scale(1.55);transform-origin:60% 78%}
 .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.snow i{position:absolute;top:-4%;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+.snow i{position:absolute;top:-4%;height:100%;animation:fall linear infinite}
+.snow i::before{content:"";display:block;width:var(--size);height:var(--size);border-radius:50%;background:#fff}
 @keyframes fall{to{transform:translateY(110%)}}
 .snow i.drift{animation-name:fall-drift}
 @keyframes fall-drift{25%{transform:translate(14px,28%)}50%{transform:translate(-10px,55%)}75%{transform:translate(10px,80%)}to{transform:translateY(110%)}}
-.stage{background:#fff;border:1px solid var(--line);border-radius:1.25rem;padding:1.5rem;box-shadow:0 10px 35px rgba(28,26,38,.08)}
-.scene-tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.scene-text{font-size:1.25rem;line-height:1.65;margin:.6rem 0 0}
-.scene-text.reveal{animation:reveal .6s ease-out}
-@keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.scene-text .say{font-style:italic}
-.scene-text mark{background:var(--gold);border-radius:.3rem;padding:0 .15rem}
-.emph{font-style:normal;font-weight:800;border-bottom:3px solid transparent;transition:border-color .3s, background .3s}
-.emph.lit{border-color:#d64550;background:#ffd45266;border-radius:.25rem;animation:pulse .9s ease}
-@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
-.emph{display:inline-block}
-.speech{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem}
-button{font:inherit;font-weight:800;border:0;border-radius:.8rem;padding:.7rem 1.1rem;cursor:pointer}
-button:focus-visible{outline:3px solid #20816f;outline-offset:2px}
-.primary{background:#d64550;color:#fff}
-.primary.playing{background:#20816f}
-.ghost{background:#edecf5;color:var(--ink)}
-.nav{display:flex;gap:.6rem;margin-top:1.25rem;align-items:center;flex-wrap:wrap}
+.stage{display:flex;flex-direction:column;min-height:min(520px,52vh);padding:clamp(1.4rem,3.2vw,3rem);border-radius:0 26px 26px 0;background:linear-gradient(90deg,#d9c9a5,var(--paper) 5%);transform-origin:0 50%}
+.scene-tag{margin:0;color:var(--red);font-weight:700}
+.scene-text{margin:.7rem 0 1.4rem;font-size:clamp(1.25rem,1.9vw,1.65rem);line-height:1.55}
+.scene-text.reveal{animation:reveal .7s var(--ease) .18s both}
+@keyframes reveal{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.emph{display:inline-block;padding:0 .15em;border-radius:.3em;font-style:normal;font-weight:800;box-shadow:inset 0 -.16em var(--gold);transition:background-color .3s}
+.emph.lit{background:var(--gold);animation:pulse .9s var(--spring)}
+@keyframes pulse{40%{transform:scale(1.14) rotate(-2deg)}}
+.speech{margin-top:auto}
+button,.ghost{border:2px solid transparent;border-radius:14px;padding:.6rem 1.1rem;font-weight:700;transition:background-color .2s,color .2s,transform .3s var(--spring)}
+button:active{transform:scale(.96)}
+.primary{width:100%;min-height:60px;background:var(--red);color:#fff;font-size:1.2rem}
+.primary:hover{background:#94232d}
+.primary.playing{background:var(--green)}
+#stop{margin-top:.6rem}
+.ghost{border-color:var(--ink);background:transparent;color:var(--ink)}
+.stage .ghost:hover:not(:disabled){background:var(--ink);color:#fff}
+.stage :focus-visible,.strip-wrap :focus-visible{outline-color:var(--green)}
+button:disabled{cursor:default}
+.nav{display:flex;gap:.6rem;margin-top:1rem;align-items:center;flex-wrap:wrap}
 .dots{display:flex;gap:.45rem;margin-left:auto}
-.dots i{width:.65rem;height:.65rem;border-radius:50%;background:var(--line)}
-.dots i.on{background:#d64550}
-.strip-wrap{margin-top:1.25rem;background:#fdf9e8;border:1px dashed #c9b458;border-radius:1rem;padding:1rem 1rem 1.4rem}
-.strip-wrap h2{font-size:1rem;margin:.1rem 0 .2rem}
-.strip-wrap p{margin:0 0 .9rem;color:var(--muted);font-size:.9rem}
-.strip{display:block;width:100%;height:auto}
+.dots i{width:.7rem;height:.7rem;border-radius:99px;background:#cfc7b2;transition:width .4s var(--spring),background-color .3s}
+.dots i.on{width:1.9rem;background:var(--red)}
+
+/* The measuring tape rolls out below the book. */
+.strip-wrap{margin-top:1.8rem;scroll-margin:1rem;padding:1.3rem clamp(1rem,2.5vw,2rem) 1.5rem;border-radius:20px;background:#ffe08a;color:var(--ink)}
+.strip-wrap:not([hidden]){animation:unroll .9s var(--ease) both}
+@keyframes unroll{from{clip-path:inset(0 100% 0 0 round 20px)}to{clip-path:inset(0 round 20px)}}
+.strip-wrap h2{margin:0;font-size:1.45rem;font-weight:850;letter-spacing:-.03em}
+.strip-wrap p{margin:.1rem 0 .9rem}
+.strip{display:block;width:100%;height:auto;overflow:visible}
+.strip text{font-family:inherit}
 .strip .tick{cursor:pointer}
-.strip .tick text{font:700 15px system-ui;fill:#7a6a1f}
-.strip .tick .lbl{opacity:0}
-.strip .tick.on .lbl{opacity:1}
-.strip .tick.on rect{fill:#ffd452}
-.strip .endlabel{font:800 17px system-ui;fill:#22264a}
+.strip .tick text{font-size:16px;font-weight:750;fill:var(--ink)}
+.strip .tick line{transition:stroke .2s}
+.strip .tick:hover line{stroke:var(--red)}
+.strip .tick .lbl{opacity:0;transform:translateY(14px);transition:opacity .25s,transform .4s var(--spring)}
+.strip .tick.on .lbl{opacity:1;transform:none}
+.strip .endlabel{font-size:18px;font-weight:850;fill:var(--ink)}
 .strip .marker rect{stroke-width:3}
-.strip .marker text{font:800 15px system-ui}
+.strip .marker text{font-size:16px;font-weight:800}
 .strip .marker{transition:transform 2.4s cubic-bezier(.45,.05,.35,1)}
-@media (prefers-reduced-motion: reduce){.story-figure img,.snow i,.scene-text.reveal{animation:none}.story-figure img{transform:none;transition:none}.strip .marker{transition:none}.emph.lit{animation:none}}
-.privacy-note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:2rem}
+.privacy-note{margin:2rem 0 0;color:#cfd6f5;font-size:.95rem}
+
+/* Vollbild: ganze Seite füllen und fürs Smartboard vergrößern */
+html:fullscreen{background:var(--night);overflow-y:auto}
+html:fullscreen main{max-width:1760px}
+html:fullscreen .lead{display:none}
+html:fullscreen .scene-text{font-size:clamp(1.6rem,2.5vw,2.6rem)}
+html:fullscreen button{font-size:1.25rem}
+html:fullscreen .strip-wrap h2{font-size:1.8rem}
+html:fullscreen .strip-wrap p{font-size:1.2rem}
+
+@media(max-width:860px){
+  .book{grid-template-columns:1fr;box-shadow:0 0 0 6px #8a3030,0 40px 60px -30px #070a22}
+  .story-figure{min-height:0;aspect-ratio:4/3;border-radius:26px 26px 0 0}
+  .stage{min-height:0;border-radius:0 0 26px 26px;background:linear-gradient(#d9c9a5,var(--paper) 14px);transform-origin:50% 0}
+  .strip-wrap{padding-inline:.6rem}
+  .strip :is(.tick text,.marker text){font-size:25px}.strip .endlabel{font-size:27px}
+}
+@media (prefers-reduced-motion: reduce){.story-figure img{transition:none}.snow i,.scene-text.reveal,.strip-wrap:not([hidden]),.emph.lit{animation:none}.strip .marker,button,.dots i,.strip .tick .lbl{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="../">Lingua<span>Code</span></a>
-  <span class="subject-pill">Mathematik · Klasse 6</span>
+  <span class="subject-pill">Mathematik, Klasse 6</span>
   <span class="spacer"></span>
   <button class="ghost" id="fullscreen" type="button" aria-pressed="false">⛶ Vollbild</button>
-  <a class="ghost" href="../" style="text-decoration:none">← Katalog</a>
+  <a class="ghost" href="../" style="text-decoration:none">Zum Katalog</a>
 </header>
 <main>
-  <p class="kicker">Vorlese-Geschichte · Dezimalzahlen</p>
   <h1>Kurz vor Weihnachten in der Wichtelwerkstatt</h1>
   <p class="lead">Eine Geschichte zum Vorlesen und Mitdenken: Pip und Lumi sollen Geschenke einpacken – aber ihr Messstreifen hat keine Zahlen. Wo sind 0,2&nbsp;m und 0,5&nbsp;m?</p>
 
+  <div class="book">
   <figure class="story-figure">
     <img src="bild.jpg" alt="Illustration: Der Oberwichtel liest einen Zettel vor, während Pip und Lumi in der Wichtelwerkstatt Geschenke mit Band verzieren.">
     <div class="snow" id="snow" aria-hidden="true"></div>
-    <figcaption>In der Wichtelwerkstatt</figcaption>
   </figure>
 
   <section class="stage" aria-live="polite">
@@ -113,12 +132,14 @@ button:focus-visible{outline:3px solid #20816f;outline-offset:2px}
       <button class="ghost" id="next" type="button">Weiter →</button>
       <span class="dots" id="dots" aria-hidden="true"></span>
     </div>
+  </section>
+  </div>
+
     <div class="strip-wrap" id="strip-wrap" hidden>
       <h2>Der Wichtel-Messstreifen</h2>
       <p>Klicke auf die Striche und beschrifte sie – so wie es der Oberwichtel verlangt.</p>
       <svg class="strip" id="strip" viewBox="0 0 840 110" role="img" aria-label="Messstreifen von 0 bis 1 mit zehn unbeschrifteten Strichen"></svg>
     </div>
-  </section>
 
   <p class="privacy-note">Ohne Anmeldung · das Vorlesen läuft direkt im Browser, es wird nichts übertragen.</p>
 </main>
@@ -155,6 +176,14 @@ let current = 0, playing = false;
 
 scenes.forEach(() => { const i = document.createElement("i"); dots.appendChild(i); });
 
+/* Umblättern: die rechte Buchseite schwenkt vom Falz her ein */
+function turnPage(direction) {
+  if (!document.querySelector(".stage").animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const folded = matchMedia("(max-width: 860px)").matches ? "rotateX(" + -direction * 50 + "deg)" : "rotateY(" + -direction * 62 + "deg)";
+  document.querySelector(".stage").animate([{ transform: folded, opacity: 0.3 }, { transform: "none", opacity: 1 }],
+    { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+
 function render() {
   const s = scenes[current];
   sceneTag.textContent = s.tag;
@@ -168,7 +197,9 @@ function render() {
   prevBtn.style.opacity = current === 0 ? .4 : 1;
   nextBtn.style.opacity = current === scenes.length - 1 ? .4 : 1;
   stripWrap.hidden = !s.strip;
-  if (s.strip && !markersShown) { markersShown = true; setTimeout(showMarkers, 400); }
+  /* Die Bänder lösen die Frage aus Szene 5, vorher bleibt der Streifen ohne Zahlen */
+  if (current === scenes.length - 1 && !markersShown) { markersShown = true; setTimeout(showMarkers, 900); }
+  if (s.strip) stripWrap.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   figure.dataset.cam = String(current + 1); /* Kamerafahrt zur Szene */
   clearLits();
   if (!playing) { playBtn.textContent = "▶ Vorlesen"; playBtn.classList.remove("playing"); }
@@ -212,7 +243,7 @@ function readScene() {
   stopBtn.hidden = false;
   const advance = () => {
     if (!playing) return;
-    if (current < scenes.length - 1) { current++; render(); readScene(); }
+    if (current < scenes.length - 1) { current++; render(); turnPage(1); readScene(); }
     else stopReading();
   };
   /* Erste Wahl: eingesprochene Aufnahme mit Anna; Fallback: Sprachausgabe */
@@ -245,8 +276,8 @@ function stopReading() {
 
 playBtn.addEventListener("click", () => { playing ? stopReading() : readScene(); });
 stopBtn.addEventListener("click", stopReading);
-prevBtn.addEventListener("click", () => { stopReading(); if (current > 0) { current--; render(); } });
-nextBtn.addEventListener("click", () => { stopReading(); if (current < scenes.length - 1) { current++; render(); } });
+prevBtn.addEventListener("click", () => { stopReading(); if (current > 0) { current--; render(); turnPage(-1); } });
+nextBtn.addEventListener("click", () => { stopReading(); if (current < scenes.length - 1) { current++; render(); turnPage(1); } });
 
 /* Vollbild für Smartboard und Beamer */
 const fsBtn = document.getElementById("fullscreen");
@@ -313,7 +344,7 @@ if (!reduceMotion) {
   for (let k = 0; k < 22; k++) {
     const f = document.createElement("i");
     const size = 3 + Math.random() * 5;
-    f.style.width = f.style.height = size.toFixed(1) + "px";
+    f.style.setProperty("--size", size.toFixed(1) + "px");
     f.style.left = (Math.random() * 100).toFixed(1) + "%";
     f.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
     f.style.animationDuration = (7 + Math.random() * 9).toFixed(1) + "s";
