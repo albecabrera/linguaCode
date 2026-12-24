@@ -202,6 +202,8 @@
       { clipPath: `inset(${Math.max(rect.top, 0)}px ${Math.max(innerWidth - rect.right, 0)}px ${Math.max(innerHeight - rect.bottom, 0)}px ${Math.max(rect.left, 0)}px round 20px)` },
       { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
     ], { duration: 460, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' });
+    // exercise.js lifts the curtain again on the other side.
+    try { sessionStorage.setItem('linguacode-launch', String(Date.now())); } catch { /* Arrival then has no curtain. */ }
     setTimeout(() => { location.href = link.href; }, 440);
     // If navigation is stopped or fails, give the catalog back.
     setTimeout(() => curtain.remove(), 6000);

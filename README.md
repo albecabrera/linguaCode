@@ -30,8 +30,15 @@ Die meisten bisherigen Freigaben verwenden kurze Pages-Pfade (`/s/a/`, `/s/z/` u
 ## Fuchs-Intro
 
 - `pages/intro/`: Schulhof und Fuchs sind eine gezeichnete SVG-Szene (`scene.js`, Maße in Metern, eine gemeinsame Perspektive), `intro.js` spielt sie als eine Kamerafahrt ab. Zeitpunkte stehen gesammelt in `T`.
-- Einzelbild ansehen: `intro/?t=6.9` hält den Film bei 6,9 Sekunden an. Bei `prefers-reduced-motion` erscheint nur das fertige Bild ohne automatische Weiterleitung.
+- Einzelbild ansehen: `intro/?t=6.9` hält den Film bei 6,9 Sekunden an. Bei `prefers-reduced-motion` erscheint nur das fertige Bild ohne automatische Weiterleitung; die Startseite leitet dann gar nicht erst zum Intro.
 - Prüfung ohne Build: `node scripts/verify-intro-browser.mjs [chromium|firefox|webkit]`.
+
+## Gemeinsame Oberfläche der Übungen
+
+- `pages/assets/exercise.css` und `exercise.js` geben 22 Übungen Fachfarbe, Schrift, Antwort-Reaktionen und den Übergang aus dem Katalog. Die Spiellogik bleibt in der jeweiligen Übung.
+- Einbinden: `data-tone="Mathematik"` (Fach) und `data-skin="light|arcade|dark"` am `<html>`-Element, beide Dateien am Ende von `<head>`. Ohne `data-skin` bleibt das eigene Aussehen erhalten.
+- `exercise.js` reagiert auf Klassen wie `correct`, `incorrect`, `finish-card`; neue Übungen brauchen dafür keinen eigenen Code.
+- Prüfung ohne Build: `node scripts/verify-exercise-layer-browser.mjs [chromium|firefox|webkit]`.
 
 ## UV Künstliche Intelligenz · WP Informatik 8
 

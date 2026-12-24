@@ -11,7 +11,7 @@ const short = read('s/rc/index.html');
 assert.match(short, /url=\.\.\/\.\.\/resumen-comentario\//);
 assert.match(short, /href="\.\.\/\.\.\/resumen-comentario\/"/);
 const lesson = read('resumen-comentario/index.html');
-assert.match(lesson, /<html lang="es">/);
+assert.match(lesson, /<html lang="es"[ >]/);
 for (const id of ['resumen', 'comentario', 'conectores', 'practica', 'checklist', 'compartir']) {
   assert.match(lesson, new RegExp('id="' + id + '"'));
 }

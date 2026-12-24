@@ -1,0 +1,98 @@
+/* Shared premium layer for the exercises. Loaded after an exercise's own stylesheet.
+   data-tone  colour of the subject, same values as the catalog
+   data-skin  "light", "arcade" or "dark"; without it only arrival and answer reactions apply */
+@font-face{font-family:"Recursive";src:url("fonts/recursive-latin-mono.woff2") format("woff2");font-weight:300 1000;font-display:swap}
+
+html{--tone:#172554;--on-tone:#fff;--strong:#172554;--mark:#dce9ff;--lc-ease:cubic-bezier(.2,.8,.2,1);--lc-spring:cubic-bezier(.3,1.6,.5,1)}
+html[data-tone="Spanisch"]{--tone:#bf2f1d;--strong:#bf2f1d;--mark:#ffd9d1}
+html[data-tone="Englisch"]{--tone:#6b2fa0;--strong:#6b2fa0;--mark:#e9d8fa}
+html[data-tone="Informatik"]{--tone:#1463b5;--strong:#1463b5;--mark:#cfe3ff}
+html[data-tone="Mathematik"]{--tone:#ffd452;--on-tone:#172554;--strong:#172554;--mark:#ffe899}
+html[data-tone="Sport"]{--tone:#0d7359;--strong:#0d7359;--mark:#bfeedd}
+
+/* Arrival: the curtain that the catalog closed is lifted here. */
+html.lc-arriving::before{content:"";position:fixed;z-index:2147483000;inset:0;background:var(--tone);animation:lc-lift .62s cubic-bezier(.7,0,.2,1) .06s both;pointer-events:none}
+@keyframes lc-lift{from{clip-path:inset(0)}to{clip-path:inset(0 0 100%)}}
+
+/* Reactions, triggered by exercise.js */
+.lc-glyphs{position:fixed;z-index:2147482000;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ---------- Skin ---------- */
+html[data-skin]{--good:#0d7359;--bad:#b3261e;scroll-behavior:smooth}
+html[data-skin="light"]{--ink:#172554;--muted:#526077;--paper:#f5f7fb;--line:#d9e0ec;--accent:var(--strong);--mint:#c8eddf;--shadow:0 0 0 1px #d9e0ec;--purple:var(--strong);--purple-dark:#172554;--coral:var(--strong);background:#f5f7fb}
+html[data-skin] body,html[data-skin] :is(button,input,select,textarea){font-family:"Recursive",system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-skin="light"] body:not(.dark){background:#f5f7fb;color:#172554}
+html[data-skin] :is(pre,code,kbd){font-family:"Recursive",ui-monospace,monospace;font-variation-settings:"MONO" 1}
+
+/* Header in the colour of the subject */
+html[data-skin][data-tone] body>header{background:var(--tone);color:var(--on-tone);border:0;box-shadow:none;backdrop-filter:none;max-width:none;width:100%;margin:0;padding-inline:max(1rem,calc((100% - 1180px)/2))}
+html[data-skin][data-tone] body>header :is(p,span,b,strong,small,a,div,nav,#xp){color:inherit;letter-spacing:normal}
+html[data-skin][data-tone] body>header .stats span{border:2px solid currentColor;background:transparent;box-shadow:none}
+html[data-skin][data-tone] body>header>a:first-child{font-weight:850;font-size:clamp(1.25rem,2vw,1.6rem);letter-spacing:-.035em;text-decoration:none;text-shadow:none;background:none;border:0}
+html[data-skin][data-tone] body>header>a:first-child span{letter-spacing:inherit;font-variation-settings:"MONO" 1;opacity:.82}
+html[data-skin][data-tone] body>header>:is(p,span),html[data-skin][data-tone] body>header .subject-pill{font-size:.95rem;font-weight:600;text-transform:none;background:none;border:0;box-shadow:none}
+html[data-skin][data-tone] body>header button{min-height:44px;border:2px solid currentColor;border-radius:12px;background:transparent;color:inherit;box-shadow:none;font-weight:650}
+html[data-skin][data-tone] body>header button:hover{background:var(--on-tone);color:var(--tone);transform:none;box-shadow:none}
+html[data-skin][data-tone] body>header button:is(.active,[aria-current="page"]){background:var(--on-tone);color:var(--tone)}
+html[data-skin][data-tone] body>header :focus-visible{outline-color:var(--on-tone)}
+
+/* Type */
+html[data-skin] :is(h1,h2,h3){font-weight:800;letter-spacing:-.035em;line-height:1.08;text-wrap:balance;text-shadow:none}
+html[data-skin] h1{font-weight:850;letter-spacing:-.045em}
+html[data-skin] :is(h2,h3){hyphens:auto;overflow-wrap:break-word}
+html[data-skin] :is(.eyebrow,.kicker,.topbar-label){text-transform:none;letter-spacing:0;font-size:.98rem;font-weight:650}
+html[data-skin="light"] body:not(.dark) :is(.eyebrow,.kicker){color:var(--strong)}
+
+/* Surfaces */
+html[data-skin="light"] body:not(.dark) :is(.panel,.task-card,.card,.finish,.intro-card,.settings,#card,.summary,.challenge,.panel-card,.quiz-card,.lesson-card){border:0;border-radius:20px;box-shadow:0 0 0 1px #d9e0ec,0 24px 48px -36px #17255466}
+
+/* Buttons */
+html[data-skin] :is(main,#app) button{transition:background-color .2s,color .2s,box-shadow .2s,transform .28s var(--lc-spring)}
+html[data-skin] :is(main,#app) button:not(:disabled):active{transform:scale(.95);transition-duration:.08s}
+html[data-skin] :focus-visible{outline:3px solid #1463b5;outline-offset:3px}
+
+/* Answers */
+html[data-skin="light"] body:not(.dark) .choices button{min-height:60px;padding:14px 18px;border:0;border-radius:14px;background:#fff;color:#172554;font-size:1.08rem;font-weight:650;text-align:left;box-shadow:inset 0 0 0 2px #cdd6e6}
+html[data-skin="light"] body:not(.dark) .choices button:not(:disabled):hover{background:var(--mark);box-shadow:inset 0 0 0 2px var(--strong);transform:none}
+html[data-skin] .choices button:disabled{opacity:1}
+html[data-skin="light"] body:not(.dark) .choices button:disabled:not(.correct,.incorrect,.wrong){color:#6b7690;box-shadow:inset 0 0 0 2px #e4e9f2}
+html[data-skin="light"] body:not(.dark) .choices button.correct{background:#0d7359;color:#fff;box-shadow:none}
+html[data-skin="light"] body:not(.dark) .choices button:is(.incorrect,.wrong){background:#fbe3e0;color:#8f1d16;box-shadow:inset 0 0 0 2px #b3261e}
+html[data-skin="light"] body:not(.dark) .choices button.correct::after{content:"✓";float:right;font-weight:900;animation:lc-pop .45s var(--lc-spring)}
+html[data-skin="light"] body:not(.dark) .choices button:is(.incorrect,.wrong)::after{content:"✗";float:right;font-weight:900}
+@keyframes lc-pop{from{transform:scale(0) rotate(-40deg)}}
+
+/* Text fields */
+html[data-skin="light"] body:not(.dark) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea){border:2px solid #8592ab;border-radius:12px;color:#172554;transition:border-color .2s,box-shadow .2s}
+html[data-skin="light"] body:not(.dark) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea):focus{border-color:var(--strong);outline:0;box-shadow:0 0 0 4px var(--mark)}
+
+/* Progress */
+html[data-skin] .progress-track{height:12px;border-radius:99px;overflow:hidden}
+html[data-skin="light"] body:not(.dark) .progress-track{background:#dde4f0}
+html[data-skin] .progress-track>*{border-radius:99px;transition:width .7s var(--lc-ease)}
+html[data-skin="light"] body:not(.dark) .progress-track>*{background:var(--tone);box-shadow:inset 0 0 0 1px #17255426}
+html[data-skin="light"] body:not(.dark) progress{appearance:none;width:100%;height:12px;border:0;border-radius:99px;overflow:hidden;background:#dde4f0}
+html[data-skin="light"] body:not(.dark) progress::-webkit-progress-bar{background:#dde4f0}
+html[data-skin="light"] body:not(.dark) progress::-webkit-progress-value{border-radius:99px;background:var(--strong);transition:width .7s var(--lc-ease)}
+html[data-skin="light"] body:not(.dark) progress::-moz-progress-bar{border-radius:99px;background:var(--strong)}
+
+/* A new task slides in as one piece; its answers follow in reading order. */
+html[data-skin] .screen{animation:lc-screen .45s var(--lc-ease) both}
+html[data-skin] .screen .choices button{animation:lc-screen .42s var(--lc-ease) backwards}
+html[data-skin] .screen .choices button:nth-child(2){animation-delay:.05s}
+html[data-skin] .screen .choices button:nth-child(3){animation-delay:.1s}
+html[data-skin] .screen .choices button:nth-child(n+4){animation-delay:.15s}
+@keyframes lc-screen{from{opacity:0;transform:translateY(18px)}}
+
+/* ---------- Arcade: the maths and hardware games on the navy of the start page ---------- */
+html[data-skin="arcade"]{--pink:#1463b5;--shadow:0 30px 60px -30px #050b24;background:#172554}
+html[data-skin="arcade"] body{background:#172554;color:#fff}
+html[data-skin="arcade"] h1{font-size:clamp(2.6rem,7vw,5.6rem);color:#ffd452;text-shadow:none;-webkit-text-stroke:0;max-width:100%}
+html[data-skin="arcade"] body :is(.primary,.answer.hardware){background:#1463b5;color:#fff}
+html[data-skin="arcade"] body .primary{box-shadow:0 5px 0 #0b3d73}
+html[data-skin="arcade"] body .primary:hover{background:#0f4f92}
+@media(max-width:560px){html[data-skin="arcade"] h1{font-size:clamp(1.9rem,10vw,3.6rem)}}
+
+@media(prefers-reduced-motion:reduce){
+  html[data-skin],html[data-skin] *,html[data-skin] *::before,html[data-skin] *::after,html.lc-arriving::before{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
