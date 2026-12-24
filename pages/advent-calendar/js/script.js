@@ -7,6 +7,8 @@ const modal = document.getElementById('modal');
 const modalDay = document.getElementById('modal-day');
 const modalTitle = document.getElementById('modal-title');
 const modalText = document.getElementById('modal-text');
+const modalPicture = document.getElementById('modal-picture');
+const modalCard = modal.querySelector('.modal-card');
 const modalClose = document.getElementById('modal-close');
 const toast = document.getElementById('toast');
 const themeToggle = document.getElementById('theme-toggle');
@@ -152,6 +154,8 @@ function openModal(num, door = null) {
   modalDay.textContent = `${num}. Dezember`;
   modalTitle.textContent = story.title;
   modalText.textContent = story.text;
+  modalPicture.innerHTML = doorPicture(num);
+  modalPicture.style.setProperty('--paper', DOOR_PAPERS[num % DOOR_PAPERS.length]);
   classGame.classList.toggle('hidden', num !== 2);
   mathBoardGame.classList.toggle('hidden', num !== 3);
   if (num === 1) {
@@ -167,7 +171,22 @@ function openModal(num, door = null) {
     modal.classList.add('open');
     modalClose.focus();
   });
+  growFromDoor(door);
   enterFullscreen();
+}
+
+// The story page grows out of the little door that was just opened.
+function growFromDoor(door) {
+  if (!door || prefersReducedMotion()) return;
+  const from = door.getBoundingClientRect();
+  const to = modalCard.getBoundingClientRect();
+  if (!to.width) return;
+  const x = from.left + from.width / 2 - (to.left + to.width / 2);
+  const y = from.top + from.height / 2 - (to.top + to.height / 2);
+  modalCard.animate([
+    { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})`, opacity: 0.4 },
+    { transform: 'none', opacity: 1 }
+  ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
 function startMemory() {
@@ -239,6 +258,7 @@ function revealMemoryCard(button, card) {
 memoryReset.addEventListener('click', startMemory);
 
 function closeModal() {
+  if (!modal.classList.contains('open')) return;
   clearTimeout(closeTimer);
   modal.classList.remove('open');
   exitFullscreen();
@@ -289,27 +309,20 @@ function buildCalendar() {
 
   order.forEach((num, idx) => {
     const unlocked = admin || isPreviewMode() || (isDecember() && num <= day);
-    const alreadyOpen = opened.includes(num);
 
     const door = document.createElement('div');
     door.className = 'door';
     door.setAttribute('role', 'button');
     door.setAttribute('tabindex', '0');
     door.setAttribute('aria-label', `Türchen ${num}${unlocked ? ' öffnen' : ', noch geschlossen'}`);
-    door.style.animationDelay = `${idx * 30}ms`;
-    if (alreadyOpen) door.classList.add('is-open');
+    door.style.setProperty('--order', idx);
+    if (day === num) door.classList.add('is-today');
+    if (opened.includes(num)) door.classList.add('is-open');
     if (!unlocked) door.classList.add('is-locked');
 
     door.innerHTML = `
-      <div class="door-inner">
-        <div class="door-face door-front">
-          <span class="door-num">${num}</span>
-          <span class="door-star">✦</span>
-        </div>
-        <div class="door-face door-back">
-          <span class="door-back-icon">🎄</span>
-        </div>
-      </div>
+      <span class="door-inside" style="--paper:${DOOR_PAPERS[num % DOOR_PAPERS.length]}">${doorPicture(num)}</span>
+      <span class="door-flap"><span class="door-num">${num}</span></span>
     `;
 
     door.addEventListener('click', () => {
@@ -320,7 +333,7 @@ function buildCalendar() {
         return;
       }
       // Mark opened
-      if (!alreadyOpen) {
+      if (!opened.includes(num)) {
         opened.push(num);
         if (!admin && !isPreviewMode()) saveOpened(opened);
         updateProgress(opened);
@@ -328,9 +341,13 @@ function buildCalendar() {
         door.classList.add('just-opened');
         if (!prefersReducedMotion()) {
           spawnParticles(door);
-          try { new Audio('assets/open.wav').play(); } catch { }
         }
         setTimeout(() => door.classList.remove('just-opened'), 800);
+        // Let the paper door swing open before its story covers it.
+        if (!prefersReducedMotion()) {
+          setTimeout(() => openModal(num, door), 620);
+          return;
+        }
       }
       openModal(num, door);
     });
@@ -343,6 +360,19 @@ function buildCalendar() {
 
     calendarEl.appendChild(door);
   });
+  alignPicture();
+}
+
+// Every door carries its own cut-out of the one big picture (assets/bild.svg, square, fitted like "cover").
+function alignPicture() {
+  const width = calendarEl.clientWidth;
+  const height = calendarEl.clientHeight;
+  const size = Math.max(width, height);
+  calendarEl.style.setProperty('--picture', `${size}px`);
+  for (const door of calendarEl.children) {
+    door.style.setProperty('--px', `${(width - size) / 2 - door.offsetLeft}px`);
+    door.style.setProperty('--py', `${(height - size) / 2 - door.offsetTop}px`);
+  }
 }
 
 // ─── Deterministic shuffle (Fisher-Yates with seeded LCG) ────────────────────
@@ -366,7 +396,7 @@ function spawnParticles(el) {
   const rect = el.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  const colors = ['#6366f1', '#a855f7', '#22d3ee', '#f5c84c'];
+  const colors = ['#ffd35c', '#c0392b', '#ffffff', '#2f6b55'];
   const count = 12;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
@@ -406,6 +436,7 @@ function initSnow() {
   }));
 
   function draw() {
+    if (prefersReducedMotion()) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const light = document.documentElement.getAttribute('data-theme') === 'light';
     flakes.forEach(f => {
@@ -426,33 +457,16 @@ function initSnow() {
   draw();
 }
 
-// ─── Stars background ─────────────────────────────────────────────────────────
-
-function initStars() {
-  const container = document.getElementById('stars');
-  for (let i = 0; i < 70; i++) {
-    const s = document.createElement('span');
-    s.className = 'star';
-    s.style.left = `${Math.random() * 100}%`;
-    s.style.top = `${Math.random() * 100}%`;
-    s.style.animationDelay = `${Math.random() * 4}s`;
-    s.style.animationDuration = `${2 + Math.random() * 3}s`;
-    s.style.width = `${Math.random() * 2 + 1}px`;
-    s.style.height = s.style.width;
-    container.appendChild(s);
-  }
-}
-
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
 function init() {
   initTheme();
-  initStars();
   initSnow();
   countdownDay.textContent = daysUntilDec();
   previewToggle.addEventListener('click', togglePreviewMode);
   updateModeUI();
   buildCalendar();
+  new ResizeObserver(alignPicture).observe(calendarEl);
 }
 
 document.addEventListener('DOMContentLoaded', init);
