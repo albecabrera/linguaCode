@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script>
     try {
-      if (!sessionStorage.getItem('linguacode-intro-seen') && !new URLSearchParams(location.search).has('intro')) location.replace('intro/');
+      if (!sessionStorage.getItem('linguacode-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('intro')) location.replace('intro/');
     } catch { /* Keep the catalog accessible when storage is unavailable. */ }
     // Fade over from the fox intro, but only on arrival: the exercises do not take part in page transitions.
     if (new URLSearchParams(location.search).has('intro') && 'onpagereveal' in window) {
@@ -30,13 +30,13 @@
         <h1>Welches Fach übst du heute?</h1>
         <p class="stage-lead">Wähle dein Fach und entdecke die passenden Übungen. Ohne Anmeldung.</p>
         <div class="stage-subjects" role="group" aria-label="Fach direkt wählen">
-          <button type="button" class="stage-subject" data-pick="Spanisch" aria-pressed="false">Spanisch</button>
-          <button type="button" class="stage-subject" data-pick="Englisch" aria-pressed="false">Englisch</button>
-          <button type="button" class="stage-subject" data-pick="Informatik" aria-pressed="false">Informatik</button>
-          <button type="button" class="stage-subject" data-pick="Mathematik" aria-pressed="false">Mathematik</button>
-          <button type="button" class="stage-subject" data-pick="Sport" aria-pressed="false">Sport</button>
-          <button type="button" class="stage-subject" data-pick="Weihnachten" aria-pressed="false">Weihnachten</button>
-          <button type="button" class="stage-subject" data-pick="Vertretung" aria-pressed="false">Vertretung</button>
+          <button type="button" class="stage-subject" data-pick="Spanisch" aria-label="Spanisch zeigen" aria-pressed="false">Spanisch</button>
+          <button type="button" class="stage-subject" data-pick="Englisch" aria-label="Englisch zeigen" aria-pressed="false">Englisch</button>
+          <button type="button" class="stage-subject" data-pick="Informatik" aria-label="Informatik zeigen" aria-pressed="false">Informatik</button>
+          <button type="button" class="stage-subject" data-pick="Mathematik" aria-label="Mathematik zeigen" aria-pressed="false">Mathematik</button>
+          <button type="button" class="stage-subject" data-pick="Sport" aria-label="Sport zeigen" aria-pressed="false">Sport</button>
+          <button type="button" class="stage-subject" data-pick="Weihnachten" aria-label="Weihnachten zeigen" aria-pressed="false">Weihnachten</button>
+          <button type="button" class="stage-subject" data-pick="Vertretung" aria-label="Vertretung zeigen" aria-pressed="false">Vertretung</button>
         </div>
       </div>
     </section>
